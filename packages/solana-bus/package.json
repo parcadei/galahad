@@ -30,6 +30,9 @@
     "vitest": "3.2.7"
   },
   "overrides": {
-    "vite": "7.3.8"
+    "vite": "7.3.8",
+    "rpc-websockets": {
+      "uuid": "9.0.1"
+    }
   }
 }
