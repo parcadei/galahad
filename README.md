@@ -5,6 +5,7 @@
 Built for the **Solana Perps & Prediction Markets Hackathon** and **`$PREDICT` Spark**.
 
 - **Live Demo (zero wallet required):** https://galahad-phi.vercel.app
+- **Pitch Deck (10 slides):** [galahad-pitch-deck.pdf](./galahad-pitch-deck.pdf)
 - **Solana Stack:** Helius Mainnet RPC · Phoenix Rise · `$PREDICT` pm-AMM · Pyth `PriceUpdateV2` · Jito
 
 Galahad turns leveraged perpetual exposure — **both Long and Short** — into bounded-loss structured protection: live Phoenix Rise perps (`SOL-PERP`, `BTC-PERP`) are hedged with live `$PREDICT` pm-AMM binary strike ladders (`NO` Crash Shield floor for Longs, `YES` Squeeze Shield ceiling for Shorts, plus atomic `Range Band` spreads), backed by Phoenix reduce-only IOC escape fills (bid-side for Longs, ask-side for Shorts) and Jito 2-pass CU-tightened anti-sandwich transaction planning. Core mathematical invariants are specified and kernel-checked in Lean 4.34 (**`41 / 41` theorems**, `0 sorry`, `0 custom axioms`, `0 native_decide`), while the shipped TypeScript FP64 implementation in `packages/math-core` is validated independently by `124` Vitest tests and a Python/SciPy cross-oracle (`max error < 1.5e-14`).
