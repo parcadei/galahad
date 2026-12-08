@@ -9,8 +9,8 @@ import {
 } from '../packages/solana-bus/src/server.js';
 import { BusInputError } from '../packages/solana-bus/src/rpc.js';
 
-// CDN edge cache durations prevent concurrent judge traffic from exhausting public Solana RPC rate limits.
-const READ_FEED_CACHE = 'public, s-maxage=3, stale-while-revalidate=5';
+// CDN edge cache durations prevent concurrent judge traffic from exhausting Helius Free plan (10 RPS) limits.
+const READ_FEED_CACHE = 'public, s-maxage=5, stale-while-revalidate=10';
 const LEAN_RECEIPT_CACHE = 'public, s-maxage=60, stale-while-revalidate=300';
 const SHORT_CACHE_ROUTES = new Set([
   '/api/snapshot',

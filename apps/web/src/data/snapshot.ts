@@ -12,10 +12,10 @@ import type {
 } from '@galahad/shared-types';
 import { digitalProb, mulberry32, type VolSmile } from './math';
 
-export const SNAPSHOT_TAKEN_AT = Date.UTC(2026, 11, 7, 3, 40, 0);
+export const SNAPSHOT_TAKEN_AT = Date.UTC(2026, 11, 8, 20, 40, 0);
 const DAY = 86_400_000;
 export const EXPIRY_MS = Date.UTC(2026, 11, 31, 16, 0, 0);
-export const SNAPSHOT_SLOT = 391_204_877;
+export const SNAPSHOT_SLOT = 479_130_542;
 
 export interface GalahadSnapshot {
   oracles: OraclePrice[];
@@ -26,14 +26,13 @@ export interface GalahadSnapshot {
   smile: Omit<VolSmile, 'spot'>;
 }
 
-/** Strikes listed on the $PREDICT pm-AMM ladder, with persistent mispricing vs the options-implied curve. */
+/** Strikes listed on the $PREDICT pm-AMM ladder, anchored to the live Dec 2026 SOL regime so initial paint never flashes $142. */
 export const LADDER: Array<{ strike: number; offset: number; liquidityL: number }> = [
-  { strike: 125, offset: 0.004, liquidityL: 38_000 },
-  { strike: 135, offset: -0.068, liquidityL: 52_000 },
-  { strike: 145, offset: 0.006, liquidityL: 64_000 },
-  { strike: 150, offset: 0.018, liquidityL: 71_000 },
-  { strike: 160, offset: 0.082, liquidityL: 44_000 },
-  { strike: 175, offset: 0.021, liquidityL: 26_000 },
+  { strike: 50, offset: 0.004, liquidityL: 38_000 },
+  { strike: 55, offset: -0.052, liquidityL: 52_000 },
+  { strike: 60, offset: 0.006, liquidityL: 64_000 },
+  { strike: 65, offset: 0.018, liquidityL: 71_000 },
+  { strike: 70, offset: 0.068, liquidityL: 44_000 },
 ];
 
 export const SMILE: Omit<VolSmile, 'spot'> = { atmVol: 0.78, skew: -0.22, curvature: 0.55, tYears: (EXPIRY_MS - SNAPSHOT_TAKEN_AT) / (365 * DAY) };
@@ -83,10 +82,10 @@ export function buildSnapshot(sol: number, btc: number, nowMs: number, slot: num
   });
   const btcPool: PredictPool = {
     ...pools[0],
-    address: addr('pool-btc-100k'),
-    title: 'BTC ≥ $100k at Dec 31 close',
+    address: addr('pool-btc-50k'),
+    title: 'BTC ≥ $50k at Dec 31 close',
     symbol: 'BTC',
-    strike: 100_000,
+    strike: 50_000,
     yesMint: addr('yes-btc'),
     noMint: addr('no-btc'),
     liquidityL: 90_000,
@@ -94,8 +93,8 @@ export function buildSnapshot(sol: number, btc: number, nowMs: number, slot: num
     priceNo: 0.59,
   };
   const { bids, asks } = makeBook(sol, rand);
-  const p150 = pools.find((p) => p.strike === 150)!.priceYes;
-  const p160 = pools.find((p) => p.strike === 160)!.priceYes;
+  const p60 = pools.find((p) => p.strike === 60)!.priceYes;
+  const p65 = pools.find((p) => p.strike === 65)!.priceYes;
   const quote = (id: string, venue: CrossVenueQuote['venue'], title: string, strike: number, mid: number, half: number, vol: number): CrossVenueQuote => ({
     id,
     venue,
@@ -132,9 +131,9 @@ export function buildSnapshot(sol: number, btc: number, nowMs: number, slot: num
       freshness: 'fresh',
     },
     quotes: [
-      quote('pm-sol-150', 'polymarket', 'SOL above $150 on Dec 31?', 150, p150 + 0.041, 0.006, 1_840_000),
-      quote('kal-sol-150', 'kalshi', 'SOL ≥ 150 · Dec 31', 150, p150 + 0.012, 0.01, 612_000),
-      quote('drift-sol-160', 'drift', 'SOL-160 threshold (BET)', 160, p160 - 0.031, 0.008, 228_000),
+      quote('pm-sol-60', 'polymarket', 'SOL above $60 on Dec 31?', 60, p60 + 0.041, 0.006, 1_840_000),
+      quote('kal-sol-60', 'kalshi', 'SOL ≥ 60 · Dec 31', 60, p60 + 0.012, 0.01, 612_000),
+      quote('drift-sol-65', 'drift', 'SOL-65 threshold (BET)', 65, p65 - 0.031, 0.008, 228_000),
     ],
     feeds: [
       { source: 'pyth_solana_rpc', status: 'fresh', slot, timestampMs: nowMs, latencyMs: 380 },
@@ -150,16 +149,16 @@ export function buildSnapshot(sol: number, btc: number, nowMs: number, slot: num
 /** Seeded random walk that advances the snapshot one 400ms slot at a time (SIM mode only). */
 export function createSimulator(seed = 7) {
   const rand = mulberry32(seed);
-  let sol = 142.37;
-  let btc = 97_412.5;
+  let sol = 59.98;
+  let btc = 47_700;
   let slot = SNAPSHOT_SLOT;
   let now = Date.now();
   return {
     rand,
     step(): GalahadSnapshot {
       const g = () => (rand() + rand() + rand() - 1.5) * 0.82;
-      sol = Math.max(80, sol * (1 + 0.00042 * g() + (142.4 - sol) * 0.000015));
-      btc = Math.max(40_000, btc * (1 + 0.00028 * g()));
+      sol = Math.max(30, sol * (1 + 0.00042 * g() + (60.0 - sol) * 0.000015));
+      btc = Math.max(20_000, btc * (1 + 0.00028 * g()));
       slot += 1;
       now = Date.now();
       return buildSnapshot(sol, btc, now, slot, rand);
@@ -168,7 +167,7 @@ export function createSimulator(seed = 7) {
 }
 
 /** Spot the bundled LADDER strikes were listed around. */
-const LADDER_REF_SPOT = 142.37;
+const LADDER_REF_SPOT = 59.98;
 
 export interface ScenarioQuote {
   strike: number;

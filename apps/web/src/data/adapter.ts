@@ -49,7 +49,8 @@ export interface FeedState {
 }
 
 const SLOT_MS = 400;
-const LIVE_POLL_MS = 2_000;
+/** Poll every 5 s to match Vercel Edge s-maxage=5 and stay well within Helius Free plan (10 RPS) across concurrent judges. */
+const LIVE_POLL_MS = 5_000;
 const RETRY_MS = 8_000;
 const TRANSIENT_RETRY_MS = 2_500;
 /** Hold last verified live section up to 30 s across transient RPC hiccups so live $60 SOL never flashes to $142 offline snapshot. */

@@ -237,6 +237,7 @@ async function handleJitoPlan(rpc: SolanaRpc, fetcher: typeof fetch, readJsonBod
 }
 
 export function createBusDispatch({ rpc = new SolanaRpc(), fetcher = fetch, receiptPath }: BusDispatchOptions = {}) {
+  const oracles = cacheRead(() => fetchPythPrices(rpc), 4_000);
   const pools = cacheRead(() => fetchPredictPools(rpc), 5_000);
   const phoenix = cacheRead(async () => {
     const [sol, btc] = await Promise.all([
@@ -263,10 +264,10 @@ export function createBusDispatch({ rpc = new SolanaRpc(), fetcher = fetch, rece
   }, 3_000);
 
   async function snapshot() {
-    const [slot, oracles, predict, perp, cross] = await Promise.all([rpcSlot(), fetchPythPrices(rpc), pools(), phoenix(), venues()]);
-    const health: FeedHealth[] = [oracles.health, predict.health, perp.health, ...cross.health];
+    const [slot, pyth, predict, perp, cross] = await Promise.all([rpcSlot(), oracles(), pools(), phoenix(), venues()]);
+    const health: FeedHealth[] = [pyth.health, predict.health, perp.health, ...cross.health];
     return {
-      rpcSlot: slot.slot, rpcHealth: slot, oraclePrices: oracles.data, predictPools: predict.data, phoenixBooks: perp.data,
+      rpcSlot: slot.slot, rpcHealth: slot, oraclePrices: pyth.data, predictPools: predict.data, phoenixBooks: perp.data,
       crossVenueQuotes: cross.quotes, derivativeQuotes: cross.derivativeQuotes, health,
     };
   }
