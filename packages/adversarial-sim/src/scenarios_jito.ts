@@ -216,7 +216,7 @@ export interface EvCappedInclusionBudget {
 
 /**
  * Krishna §2.5 first-price sealed-bid EV-capped tip & `70/30` Dual-Path Jito+SWQoS fee sizer (§4.1 & §5.2).
- * Guarantees strict positive surplus `V - T >= (1 - kappa) * V > 0` whenever submitted.
+ * Caps the inclusion bid against estimated EV, not realized surplus.
  */
 export function computeEvCappedInclusionBudget(params: {
   expectedValueUsd: number;
@@ -502,7 +502,7 @@ interface StackPolicyConfig {
   readonly urgentTipPercentile: number;
   readonly staticTipUsd: number;
   readonly staticPublicPrioMicroLamports: number;
-  readonly limitPriceCappedLeak: boolean;
+  readonly maxExtraSlippageBps: number | null;
 }
 
 const ARENA19_STACKS: readonly StackPolicyConfig[] = [
@@ -522,7 +522,7 @@ const ARENA19_STACKS: readonly StackPolicyConfig[] = [
     urgentTipPercentile: 0.25,
     staticTipUsd: 0,
     staticPublicPrioMicroLamports: 0,
-    limitPriceCappedLeak: false,
+    maxExtraSlippageBps: null,
   },
   {
     // Flat 1.4M CU, static 10 bps of $512.25 collateral ($0.51 = 8.33M lamports) tip, single Tip Account #1,
@@ -541,7 +541,7 @@ const ARENA19_STACKS: readonly StackPolicyConfig[] = [
     urgentTipPercentile: 0.95,
     staticTipUsd: 0.51, // 10 bps of $512.25 collateral (matching Arenas 13 & 18)
     staticPublicPrioMicroLamports: 0,
-    limitPriceCappedLeak: false,
+    maxExtraSlippageBps: null,
   },
   {
     // 1.10x CU tightening, jitodontfront, 8-account rotated in-tx tip, EV-capped tip (0.45x) — Jito-only (misses ~5% non-Jito slots)
@@ -559,7 +559,7 @@ const ARENA19_STACKS: readonly StackPolicyConfig[] = [
     urgentTipPercentile: 0.90,
     staticTipUsd: 0,
     staticPublicPrioMicroLamports: 0,
-    limitPriceCappedLeak: true,
+    maxExtraSlippageBps: 50,
   },
   {
     // Full Galahad Mega stack: 1.12x CU tightening + jitodontfront + 8-acct rotated in-tx tip + EV-capped tip (0.40x) + Dual-Path Jito+SWQoS (70/30)
@@ -577,7 +577,7 @@ const ARENA19_STACKS: readonly StackPolicyConfig[] = [
     urgentTipPercentile: 0.92,
     staticTipUsd: 0,
     staticPublicPrioMicroLamports: 0,
-    limitPriceCappedLeak: true,
+    maxExtraSlippageBps: 50,
   },
 ];
 
@@ -635,6 +635,7 @@ export function runJitoBundleFeeOptimization(
 ): JitoBundleFeeOptimizationResult {
   const rng = parentRng.fork(19_001);
   const solPriceUsd = LIVE_SOL_SPOT;
+  const referenceTradeNotionalUsd = 100 * solPriceUsd; // Same 100 SOL position as the wick arena.
   const maxDeadlineSlots = 4; // 1.6s time-critical escape / arb deadline
 
   const accByStack = new Map<JitoStackId, StackAccumulator>(
@@ -734,10 +735,11 @@ export function runJitoBundleFeeOptimization(
     );
 
     // 4. Sample Fake-Trigger / Tip-War Trap (25%, Arena 13) vs Genuine High-Urgency Opportunity (75%)
+    // The displayed opportunity can look equally good for real and spoofed triggers.
+    const apparentEvUsd = rng.uniform(baseRealEvRange[0], baseRealEvRange[1]);
+    const estimatedEvUsd = apparentEvUsd * rng.uniform(0.5, 1.2);
     const isFakeTrigger = rng.bernoulli(0.25);
-    const trueEvUsd = isFakeTrigger
-      ? rng.uniform(0.25, 2.20)
-      : rng.uniform(baseRealEvRange[0], baseRealEvRange[1]);
+    const trueEvUsd = isFakeTrigger ? rng.uniform(0.25, 2.20) : apparentEvUsd;
 
     // 5. Sample Non-Jito Leader Slot (`1 - JITO_LEADER_SHARE = 5%` base; 4-slot Solana leader turn!)
     const isNonJitoSlot0 = rng.bernoulli(1 - JITO_LEADER_SHARE);
@@ -753,8 +755,9 @@ export function runJitoBundleFeeOptimization(
       : isModerate
         ? 0.035
         : UNCLED_SLOT_PROB_CALM;
-    const slotUncled = Array.from({ length: maxDeadlineSlots }, () => rng.bernoulli(pUncle));
-    const uncleRebroadcastHits = rng.bernoulli(0.85);
+    // Include one slot after the execution deadline for a late tip replay.
+    const slotsWithReplay = maxDeadlineSlots + 1;
+    const slotUncled = Array.from({ length: slotsWithReplay }, () => rng.bernoulli(pUncle));
 
     // 8. Sample Orderbook Tree-Walk CU Drift (`Uniform(0.98, 1.07)` + 4% deep-walk tail up to `1.112`)
     const cuDriftRatio = rng.bernoulli(0.04) ? rng.uniform(1.075, 1.112) : rng.uniform(0.98, 1.07);
@@ -766,8 +769,6 @@ export function runJitoBundleFeeOptimization(
 
     const marketJitoCompetitors: KnapsackCompetitor[] = [];
     const marketAgaveCompetitors: KnapsackCompetitor[] = [];
-    const tipFloorP50Lamports = interpolateTipFloorLamports(activeSnapshot, 0.50, congestionMult);
-    const tipFloorP75Lamports = interpolateTipFloorLamports(activeSnapshot, 0.75, congestionMult);
 
     for (let j = 0; j < kMarket; j++) {
       const compCu = rng.int(220_000, 440_000);
@@ -819,7 +820,7 @@ export function runJitoBundleFeeOptimization(
     const publicObserved = rng.bernoulli(0.85);
     const swqosPrivateObserved = rng.bernoulli(0.25);
     const validatorCrossSlotLeak = rng.bernoulli(VALIDATOR_LEAK_CROSS_SLOT_PROB);
-    const publicDeliverySlotDraws = Array.from({ length: maxDeadlineSlots }, () =>
+    const publicDeliverySlotDraws = Array.from({ length: slotsWithReplay }, () =>
       rng.bernoulli(isCrashBurst ? PUBLIC_RPC_CONGESTED_DELIVERY_PROB : isModerate ? 0.58 : 0.88),
     );
     const swqosDeliverySlotDraws = Array.from({ length: maxDeadlineSlots }, () =>
@@ -829,9 +830,11 @@ export function runJitoBundleFeeOptimization(
       ? rng.uniform(0.20, 1.20)
       : trueEvUsd * (isCrashBurst ? rng.uniform(0.18, 0.34) : rng.uniform(0.06, 0.14));
 
-    // Reference baseline calm/congested tip_floor used for fee efficiency checks
-    void tipFloorP50Lamports;
-    void tipFloorP75Lamports;
+    const searcherTxCount = 2; // Frontrun and backrun each pay a signature and local priority fee.
+    const searcherCu = searcherTxCount * MEASURED_GALAHAD_CU.phoenixIoc;
+    const searcherFeesLamports = searcherTxCount * BASE_FEE_LAMPORTS_PER_SIG +
+      Math.ceil(searcherCu * localPrioMicroLamports / 1_000_000);
+    const searcherTipFloorLamports = interpolateTipFloorLamports(activeSnapshot, 0.75, congestionMult);
 
     modeStats[mode].count++;
 
@@ -882,7 +885,7 @@ export function runJitoBundleFeeOptimization(
       if (cfg.evCappedTip) {
         // EV-capped shaded first-price bid (Krishna §2.5 + Galahad §5.2)
         const budget = computeEvCappedInclusionBudget({
-          expectedValueUsd: trueEvUsd,
+          expectedValueUsd: estimatedEvUsd,
           solPriceUsd,
           cuLimit: totalRequestedCu,
           tipFloorLamports: rawTipFloorLamports,
@@ -894,14 +897,7 @@ export function runJitoBundleFeeOptimization(
         jitoTipLamports = budget.jitoTipLamports;
         priorityFeeLamports = budget.priorityFeeLamports;
       } else if (cfg.usesJito) {
-        // `static_jito_1400k`: flat 10 bps collateral ($0.51) static tip; during fake-trigger tip wars,
-        // unshaded reactive escalation chases `tip_floor(p95)` without an EV cap -> tip-war overbid loss!
-        const staticTipLamports = Math.round((cfg.staticTipUsd / solPriceUsd) * LAMPORTS_PER_SOL);
-        const p95PanicLamports = interpolateTipFloorLamports(activeSnapshot, 0.95, congestionMult * 2.5);
-        jitoTipLamports = isFakeTrigger
-          ? Math.max(staticTipLamports, Math.min(p95PanicLamports, staticTipLamports * 6))
-          : staticTipLamports;
-        priorityFeeLamports = 0;
+        jitoTipLamports = Math.round((cfg.staticTipUsd / solPriceUsd) * LAMPORTS_PER_SOL);
       } else {
         // `naive_1400k_public`: zero Jito tip, flat minimal static priority fee
         jitoTipLamports = 0;
@@ -918,7 +914,10 @@ export function runJitoBundleFeeOptimization(
       let nonJitoMissedSlot0 = false;
       let hotAccountPackedOut = false;
       let uncleBanditBurnUsd = 0;
-      let revertFeeBurnUsd = 0;
+      let failedAttemptFeesUsd = 0;
+      const tipUsd = (jitoTipLamports / LAMPORTS_PER_SOL) * solPriceUsd;
+      // A separate transfer has its own signature and can execute without the trade.
+      const standaloneTip = jitoTipLamports > 0 && !cfg.inTxTip;
 
       if (shouldSubmit) {
         for (let slot = 0; slot < maxDeadlineSlots; slot++) {
@@ -1020,21 +1019,22 @@ export function runJitoBundleFeeOptimization(
             continue;
           }
 
-          // Check OOG revert during execution
-          if (isOogThisSlot) {
-            oogTriggered = true;
-            // Under Jito atomic revert protection, tip does NOT burn; on unbundled public/SWQoS, base+prio burns (all-pay!)
-            if (candidatePath !== "jito") {
-              revertFeeBurnUsd += baseFeeUsd + (priorityFeeLamports / LAMPORTS_PER_SOL) * solPriceUsd;
+          if (slotUncled[slot]) {
+            if (candidatePath === "jito" && standaloneTip && !isOogThisSlot) {
+              const replaySlot = slotUncled.findIndex((skipped, idx) => idx > slot && !skipped);
+              if (replaySlot !== -1 && publicDeliverySlotDraws[replaySlot]) {
+                uncleBanditBurnUsd += tipUsd;
+                failedAttemptFeesUsd += (BASE_FEE_LAMPORTS_PER_SIG / LAMPORTS_PER_SOL) * solPriceUsd;
+              }
             }
             continue;
           }
 
-          // Check Skipped / Uncled Slot ("Uncle-Bandit" attack — `docs.jito.wtf/lowlatencytxnsend/`)
-          if (slotUncled[slot]) {
-            if (candidatePath === "jito" && !cfg.inTxTip && uncleRebroadcastHits) {
-              // Standalone tip tx rebroadcast without bundle atomicity -> tip burned!
-              uncleBanditBurnUsd += (jitoTipLamports / LAMPORTS_PER_SOL) * solPriceUsd;
+          // A canonical unbundled revert charges fees. A failed atomic bundle does not.
+          if (isOogThisSlot) {
+            oogTriggered = true;
+            if (candidatePath !== "jito") {
+              failedAttemptFeesUsd += baseFeeUsd + (priorityFeeLamports / LAMPORTS_PER_SOL) * solPriceUsd;
             }
             continue;
           }
@@ -1059,7 +1059,7 @@ export function runJitoBundleFeeOptimization(
       acc.uncleBanditBurnUsd.push(uncleBanditBurnUsd);
 
       // Compute fees paid, tip-war overbid, sandwich loss, latency drift, and net execution EV
-      let totalFeeUsd = revertFeeBurnUsd;
+      let totalFeeUsd = failedAttemptFeesUsd + uncleBanditBurnUsd;
       let sandwichLossUsd = 0;
       let tipWarOverbidUsd = 0;
       let netEvUsd = 0;
@@ -1073,47 +1073,44 @@ export function runJitoBundleFeeOptimization(
         if (cfg.id === "naive_1400k_public") modeStats[mode].naiveLanded++;
         if (cfg.id === "galahad_mega_jito_swqos") modeStats[mode].galahadLanded++;
 
-        // Exact fee paid upon landing (note: dual-path in-tx tip transfers on non-Jito slot too, per §3.6 tradeoff!)
-        const landedTipUsd = cfg.usesJito ? (jitoTipLamports / LAMPORTS_PER_SOL) * solPriceUsd : 0;
+        const paidTip = landedViaPath === "jito" || cfg.inTxTip;
+        const standaloneTipFeeUsd = landedViaPath === "jito" && standaloneTip
+          ? (BASE_FEE_LAMPORTS_PER_SIG / LAMPORTS_PER_SOL) * solPriceUsd
+          : 0;
         const landedPrioUsd = (priorityFeeLamports / LAMPORTS_PER_SOL) * solPriceUsd;
-        totalFeeUsd += baseFeeUsd + landedTipUsd + landedPrioUsd;
-
-        // Tip-war overbid loss: any fee paid strictly exceeding the trade's true EV (negative-EV winner's curse!)
+        totalFeeUsd += baseFeeUsd + (paidTip ? tipUsd : 0) + standaloneTipFeeUsd + landedPrioUsd;
         tipWarOverbidUsd = Math.max(0, totalFeeUsd - trueEvUsd);
 
-        // Sandwich / Frontrun outcome model (§4.1 Eq. 4 + `arXiv:2609.28115`)
-        if (landedViaPath === "public") {
-          if (publicObserved) {
-            sandwichLossUsd = sandwichGrossMevUsd;
-          }
-        } else if (landedViaPath === "jito") {
-          if (!cfg.useJitoDontFront) {
-            // Without `jitodontfront`, Jito searchers wrap `[frontrun, user_tx, backrun]` whenever MEV exceeds bundle tip overhead
-            const searcherTipCostUsd = Math.max(0.75, landedTipUsd * 1.15);
-            if (sandwichGrossMevUsd > searcherTipCostUsd) {
-              sandwichLossUsd = sandwichGrossMevUsd * 0.85;
-            }
-          } else if (validatorCrossSlotLeak) {
-            // `jitodontfront` blocks 100% of intra-bundle frontruns; only residual 4% cross-slot leak remains,
-            // tightly bounded by Exit-Width `recommendedLimitPrice`!
-            sandwichLossUsd = sandwichGrossMevUsd * (cfg.limitPriceCappedLeak ? 0.15 : 0.65);
-          }
-        } else if (landedViaPath === "swqos") {
-          // Non-Jito slot rescued via private staked SWQoS (0.25 obs vs 0.85 public), bounded by `recommendedLimitPrice`
-          if (swqosPrivateObserved) {
-            sandwichLossUsd = sandwichGrossMevUsd * (cfg.limitPriceCappedLeak ? 0.20 : 0.75);
-          }
+        const victimBundleTxCount = txCount + Number(standaloneTip);
+        const canWrapBundle = landedViaPath === "jito" && !cfg.useJitoDontFront &&
+          victimBundleTxCount + searcherTxCount <= JITO_MAX_BUNDLE_TXS;
+        const hasPriorCanonicalSlot = slotUncled.slice(0, landedSlot).includes(false);
+        const hasCrossSlotLeak = landedViaPath === "jito" && validatorCrossSlotLeak && hasPriorCanonicalSlot;
+        const exposed = canWrapBundle || hasCrossSlotLeak ||
+          (landedViaPath === "public" && publicObserved) ||
+          (landedViaPath === "swqos" && swqosPrivateObserved);
+
+        if (exposed) {
+          const attackTipLamports = canWrapBundle && !hasCrossSlotLeak
+            ? Math.max(searcherTipFloorLamports, jitoTipLamports + JITO_MIN_TIP_LAMPORTS)
+            : 0;
+          const attackCostUsd = ((searcherFeesLamports + attackTipLamports) / LAMPORTS_PER_SOL) * solPriceUsd;
+          const limitLossUsd = cfg.maxExtraSlippageBps === null
+            ? Infinity
+            : referenceTradeNotionalUsd * cfg.maxExtraSlippageBps / 10_000;
+          const feasibleLossUsd = Math.min(sandwichGrossMevUsd, limitLossUsd);
+          if (feasibleLossUsd > attackCostUsd) sandwichLossUsd = feasibleLossUsd;
         }
 
         if (sandwichLossUsd > 1e-6) acc.sandwiched++;
 
         const latencyDriftUsd = landedSlot * aftershockDriftUsdPerSlot;
-        netEvUsd = trueEvUsd - latencyDriftUsd - sandwichLossUsd - totalFeeUsd - uncleBanditBurnUsd;
+        netEvUsd = trueEvUsd - latencyDriftUsd - sandwichLossUsd - totalFeeUsd;
       } else {
         // Missed deadline (failed to land within 4 slots / 1.6s): forfeit time-critical opportunity & pay missed-escape drift
         acc.latencies.push(maxDeadlineSlots);
         const missPenaltyUsd = isFakeTrigger ? 0 : aftershockDriftUsdPerSlot * 1.5;
-        netEvUsd = -missPenaltyUsd - totalFeeUsd - uncleBanditBurnUsd;
+        netEvUsd = -missPenaltyUsd - totalFeeUsd;
       }
 
       acc.sandwichLossesUsd.push(sandwichLossUsd);
@@ -1227,8 +1224,8 @@ export function runJitoBundleFeeOptimization(
       `Arena 19 (Jito+CU+SWQoS across 12M/24M hot-account caps, 609x tip_floor tail, fake-trigger tip wars, uncled slots & 5% non-Jito leaders): ` +
       `naive_1400k_public lands ${sNaive.landingRatePct}% (${sNaive.sandwichLossRatePct}% sandwiched, EV $${sNaive.netExecutionEvUsd}); ` +
       `static_jito_1400k lands ${sStatic.landingRatePct}% (${sStatic.sandwichLossRatePct}% sandwiched, ${sStatic.uncleBanditBurnedTipsPct}% uncle-bandit burn, $${sStatic.tipWarOverbidLossUsd} tip overbid, EV $${sStatic.netExecutionEvUsd}); ` +
-      `tightened_jito_only lands ${sTight.landingRatePct}% (${sTight.nonJitoSlotMissRatePct}% non-Jito slot-0 miss, ${sTight.tipPerCuRankAdvantageX}x rank, 0% uncle burn, EV $${sTight.netExecutionEvUsd}); ` +
-      `galahad_mega_jito_swqos dominates at ${sMega.landingRatePct}% landing (${sMega.slot0LandingRatePct}% slot-0), ${sMega.phoenixIocRankAdvantageX}x Phoenix IOC rank (${sMega.tipPerCuRankAdvantageX}x overall), ` +
-      `${sMega.sandwichLossRatePct}% cross-slot leak only, $0 tip overbid, 0% uncle burn, and $${sMega.netExecutionEvUsd} net EV!`,
+      `tightened_jito_only lands ${sTight.landingRatePct}% (${sTight.nonJitoSlotMissRatePct}% non-Jito slot-0 miss, ${sTight.tipPerCuRankAdvantageX}x rank, ${sTight.uncleBanditBurnedTipsPct}% uncle burn, EV $${sTight.netExecutionEvUsd}); ` +
+      `galahad_mega_jito_swqos lands at ${sMega.landingRatePct}% landing (${sMega.slot0LandingRatePct}% slot-0), ${sMega.phoenixIocRankAdvantageX}x Phoenix IOC rank (${sMega.tipPerCuRankAdvantageX}x overall), ` +
+      `${sMega.sandwichLossRatePct}% sandwiched, $${sMega.tipWarOverbidLossUsd} tip overbid, ${sMega.uncleBanditBurnedTipsPct}% uncle burn, and $${sMega.netExecutionEvUsd} net EV.`,
   };
 }

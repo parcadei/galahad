@@ -16,218 +16,218 @@
   "generationTrace": [
     {
       "gen": 0,
-      "bestFitness": 68.122,
-      "bestAllRegimeTotalPnlUsd": 61945.55,
-      "bestCrashSurvPct": 83.33,
-      "bestAdvSurvPct": 91.67,
+      "bestFitness": 17.149,
+      "bestAllRegimeTotalPnlUsd": -15034.74,
+      "bestCrashSurvPct": 100,
+      "bestAdvSurvPct": 100,
       "bestEscapeMode": "adaptive_velocity_flatten",
-      "bestLeverage": 12,
-      "bestShieldCov": 0.84,
-      "bestStrikeFrac": 1.247,
-      "hardestAdvFailureRatePct": 33.3
+      "bestLeverage": 6,
+      "bestShieldCov": 0.57,
+      "bestStrikeFrac": 0.7,
+      "hardestAdvFailureRatePct": 16.7
     },
     {
       "gen": 1,
-      "bestFitness": 80.155,
-      "bestAllRegimeTotalPnlUsd": 83651.82,
+      "bestFitness": 57.613,
+      "bestAllRegimeTotalPnlUsd": -5585.69,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 15,
-      "bestShieldCov": 1,
-      "bestStrikeFrac": 0.814,
+      "bestEscapeMode": "continuous_retrim",
+      "bestLeverage": 4,
+      "bestShieldCov": 0.19,
+      "bestStrikeFrac": 1.547,
       "hardestAdvFailureRatePct": 16.7
     },
     {
       "gen": 2,
-      "bestFitness": 81.951,
-      "bestAllRegimeTotalPnlUsd": 83651.82,
+      "bestFitness": 65.346,
+      "bestAllRegimeTotalPnlUsd": -2083.49,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
       "bestEscapeMode": "full_flatten",
-      "bestLeverage": 15,
-      "bestShieldCov": 1,
-      "bestStrikeFrac": 0.814,
-      "hardestAdvFailureRatePct": 16.7
+      "bestLeverage": 4,
+      "bestShieldCov": 0.18,
+      "bestStrikeFrac": 1.3,
+      "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 3,
-      "bestFitness": 84.385,
-      "bestAllRegimeTotalPnlUsd": 83651.82,
+      "bestFitness": 66.036,
+      "bestAllRegimeTotalPnlUsd": -1613.36,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
       "bestEscapeMode": "full_flatten",
-      "bestLeverage": 15,
-      "bestShieldCov": 1,
-      "bestStrikeFrac": 0.814,
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.422,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 4,
-      "bestFitness": 86.346,
-      "bestAllRegimeTotalPnlUsd": 70617.43,
+      "bestFitness": 65.898,
+      "bestAllRegimeTotalPnlUsd": -1613.36,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
       "bestEscapeMode": "full_flatten",
-      "bestLeverage": 14,
-      "bestShieldCov": 0.42,
-      "bestStrikeFrac": 0.853,
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.422,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 5,
-      "bestFitness": 97.721,
-      "bestAllRegimeTotalPnlUsd": 65289.65,
+      "bestFitness": 65.783,
+      "bestAllRegimeTotalPnlUsd": -1613.36,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
       "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.14,
-      "bestStrikeFrac": 1.342,
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.422,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 6,
-      "bestFitness": 102.1,
-      "bestAllRegimeTotalPnlUsd": 78432.11,
+      "bestFitness": 65.747,
+      "bestAllRegimeTotalPnlUsd": -1613.36,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
       "bestEscapeMode": "full_flatten",
-      "bestLeverage": 14,
-      "bestShieldCov": 0.53,
-      "bestStrikeFrac": 1.342,
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.422,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 7,
-      "bestFitness": 102.484,
-      "bestAllRegimeTotalPnlUsd": 78432.11,
+      "bestFitness": 65.425,
+      "bestAllRegimeTotalPnlUsd": -1613.36,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
       "bestEscapeMode": "full_flatten",
-      "bestLeverage": 14,
-      "bestShieldCov": 0.53,
-      "bestStrikeFrac": 1.342,
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.422,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 8,
-      "bestFitness": 101.398,
-      "bestAllRegimeTotalPnlUsd": 78432.11,
+      "bestFitness": 65.344,
+      "bestAllRegimeTotalPnlUsd": -1367.37,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 14,
-      "bestShieldCov": 0.53,
-      "bestStrikeFrac": 1.342,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0.17,
+      "bestStrikeFrac": 1.65,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 9,
-      "bestFitness": 112.695,
-      "bestAllRegimeTotalPnlUsd": 78443.86,
+      "bestFitness": 67.765,
+      "bestAllRegimeTotalPnlUsd": -342.95,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.18,
-      "bestStrikeFrac": 1.217,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.543,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 10,
-      "bestFitness": 115.281,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 67.552,
+      "bestAllRegimeTotalPnlUsd": -342.95,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.543,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 11,
-      "bestFitness": 115.548,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 67.711,
+      "bestAllRegimeTotalPnlUsd": -342.95,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.543,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 12,
-      "bestFitness": 115.524,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 67.242,
+      "bestAllRegimeTotalPnlUsd": -342.95,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.543,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 13,
-      "bestFitness": 115.224,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 67.284,
+      "bestAllRegimeTotalPnlUsd": -342.95,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.543,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 14,
-      "bestFitness": 114.741,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 67.374,
+      "bestAllRegimeTotalPnlUsd": -342.95,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0,
+      "bestStrikeFrac": 1.543,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 15,
-      "bestFitness": 114.893,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 68.637,
+      "bestAllRegimeTotalPnlUsd": 129.7,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0.31,
+      "bestStrikeFrac": 1.36,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 16,
-      "bestFitness": 114.184,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 68.731,
+      "bestAllRegimeTotalPnlUsd": 129.7,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0.31,
+      "bestStrikeFrac": 1.36,
       "hardestAdvFailureRatePct": 0
     },
     {
       "gen": 17,
-      "bestFitness": 114.754,
-      "bestAllRegimeTotalPnlUsd": 81361.15,
+      "bestFitness": 69.061,
+      "bestAllRegimeTotalPnlUsd": 330.38,
       "bestCrashSurvPct": 100,
       "bestAdvSurvPct": 100,
-      "bestEscapeMode": "full_flatten",
-      "bestLeverage": 13,
-      "bestShieldCov": 0.49,
-      "bestStrikeFrac": 1.324,
+      "bestEscapeMode": "adaptive_velocity_flatten",
+      "bestLeverage": 4,
+      "bestShieldCov": 0.17,
+      "bestStrikeFrac": 1.321,
       "hardestAdvFailureRatePct": 0
     }
   ],
@@ -251,8 +251,8 @@
         "doubleLosses": 0,
         "meanWeeklyPnlUsd": -618.56,
         "totalCumulativePnlUsd": -87835.41,
-        "compoundedEquityFrom10kUsd": 111.2,
-        "maxDrawdownPct": 99.46,
+        "compoundedEquityFrom10kUsd": 0.92,
+        "maxDrawdownPct": 100,
         "winRatePct": 40.14,
         "sortinoLikeRatio": -0.109,
         "meanShieldCostPerWeekUsd": 0,
@@ -270,13 +270,13 @@
       },
       "adversarialMutations": {
         "matchupsTested": 36,
-        "adversarialSurvivalPct": 13.89,
+        "adversarialSurvivalPct": 2.78,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -5356.95,
+        "adversarialMeanPnlUsd": -5880.31,
         "adversarialWorstPnlUsd": -6000,
-        "worstBreakerSummary": "2026-02-06 (cliff, 1.12x spd, 12% depth, 29% sweep, +4s) -> no_escape_liquidated"
+        "worstBreakerSummary": "2025-02-24 (day, 1.71x spd, 28% depth, 35% sweep, +2s) -> no_escape_liquidated"
       },
-      "compositeFitness": -200.81
+      "compositeFitness": -210.813
     },
     {
       "label": "unshielded_5x_baseline",
@@ -316,13 +316,13 @@
       },
       "adversarialMutations": {
         "matchupsTested": 36,
-        "adversarialSurvivalPct": 94.44,
+        "adversarialSurvivalPct": 2.78,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -1629.01,
+        "adversarialMeanPnlUsd": -5852.91,
         "adversarialWorstPnlUsd": -6000,
-        "worstBreakerSummary": "2026-12-04 (cliff, 1.57x spd, 26% depth, 0% sweep, +3s) -> no_escape_liquidated"
+        "worstBreakerSummary": "2025-02-24 (day, 1.71x spd, 28% depth, 35% sweep, +2s) -> no_escape_liquidated"
       },
-      "compositeFitness": -48.115
+      "compositeFitness": -97.813
     },
     {
       "label": "naive_static_shield_12x",
@@ -343,8 +343,8 @@
         "doubleLosses": 22,
         "meanWeeklyPnlUsd": -664.92,
         "totalCumulativePnlUsd": -94419.25,
-        "compoundedEquityFrom10kUsd": 115.37,
-        "maxDrawdownPct": 99.35,
+        "compoundedEquityFrom10kUsd": 3.5,
+        "maxDrawdownPct": 99.98,
         "winRatePct": 29.58,
         "sortinoLikeRatio": -0.149,
         "meanShieldCostPerWeekUsd": 2328.06,
@@ -362,13 +362,13 @@
       },
       "adversarialMutations": {
         "matchupsTested": 36,
-        "adversarialSurvivalPct": 13.89,
-        "adversarialDoubleLossPct": 8.33,
-        "adversarialMeanPnlUsd": -3164.79,
+        "adversarialSurvivalPct": 2.78,
+        "adversarialDoubleLossPct": 2.78,
+        "adversarialMeanPnlUsd": -2688.16,
         "adversarialWorstPnlUsd": -8474.51,
-        "worstBreakerSummary": "2026-02-06 (day, 1.29x spd, 16% depth, 29% sweep, +3s) -> no_escape_liquidated"
+        "worstBreakerSummary": "2026-02-06 (day, 1.63x spd, 28% depth, 34% sweep, +1s) -> no_escape_liquidated"
       },
-      "compositeFitness": -434.873
+      "compositeFitness": -441.709
     },
     {
       "label": "galahad_handcrafted_12x_jito",
@@ -384,19 +384,19 @@
       },
       "allRegime142Weeks": {
         "weeks": 142,
-        "survivalRatePct": 100,
-        "liquidations": 0,
+        "survivalRatePct": 98.59,
+        "liquidations": 2,
         "doubleLosses": 0,
-        "meanWeeklyPnlUsd": -88.78,
-        "totalCumulativePnlUsd": -12606.57,
-        "compoundedEquityFrom10kUsd": 253.03,
-        "maxDrawdownPct": 98.68,
-        "winRatePct": 59.15,
-        "sortinoLikeRatio": -0.018,
+        "meanWeeklyPnlUsd": -292.66,
+        "totalCumulativePnlUsd": -41557.79,
+        "compoundedEquityFrom10kUsd": 66.96,
+        "maxDrawdownPct": 99.62,
+        "winRatePct": 50.7,
+        "sortinoLikeRatio": -0.063,
         "meanShieldCostPerWeekUsd": 2328.06,
-        "bullWeekMeanPnlUsd": 5907.26,
-        "fakeoutWeekMeanPnlUsd": -5400.01,
-        "crashWeekMeanPnlUsd": 564.82
+        "bullWeekMeanPnlUsd": 5876.58,
+        "fakeoutWeekMeanPnlUsd": -5655.28,
+        "crashWeekMeanPnlUsd": 168.82
       },
       "real12CrashesAndCliffs": {
         "fullDay12SurvivalPct": 100,
@@ -410,11 +410,11 @@
         "matchupsTested": 36,
         "adversarialSurvivalPct": 100,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -1695.02,
-        "adversarialWorstPnlUsd": -6615.64,
-        "worstBreakerSummary": "2026-01-31 (cliff, 1.10x spd, 12% depth, 18% sweep, +4s) -> survived"
+        "adversarialMeanPnlUsd": -226.76,
+        "adversarialWorstPnlUsd": -6661.61,
+        "worstBreakerSummary": "2026-02-06 (day, 1.63x spd, 28% depth, 34% sweep, +1s) -> survived"
       },
-      "compositeFitness": -45.487
+      "compositeFitness": -76.269
     },
     {
       "label": "galahad_browser_5s_12x",
@@ -433,16 +433,16 @@
         "survivalRatePct": 98.59,
         "liquidations": 2,
         "doubleLosses": 0,
-        "meanWeeklyPnlUsd": -293.81,
-        "totalCumulativePnlUsd": -41721.68,
-        "compoundedEquityFrom10kUsd": 138.9,
-        "maxDrawdownPct": 99.19,
-        "winRatePct": 51.41,
-        "sortinoLikeRatio": -0.062,
+        "meanWeeklyPnlUsd": -363.35,
+        "totalCumulativePnlUsd": -51595.63,
+        "compoundedEquityFrom10kUsd": 41.56,
+        "maxDrawdownPct": 99.75,
+        "winRatePct": 44.37,
+        "sortinoLikeRatio": -0.081,
         "meanShieldCostPerWeekUsd": 2328.06,
-        "bullWeekMeanPnlUsd": 5861.92,
-        "fakeoutWeekMeanPnlUsd": -5641.83,
-        "crashWeekMeanPnlUsd": 202.65
+        "bullWeekMeanPnlUsd": 5857.15,
+        "fakeoutWeekMeanPnlUsd": -5758.74,
+        "crashWeekMeanPnlUsd": 70.2
       },
       "real12CrashesAndCliffs": {
         "fullDay12SurvivalPct": 100,
@@ -456,11 +456,11 @@
         "matchupsTested": 36,
         "adversarialSurvivalPct": 100,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -1260.46,
-        "adversarialWorstPnlUsd": -7834.35,
-        "worstBreakerSummary": "2026-01-31 (cliff, 1.10x spd, 12% depth, 18% sweep, +4s) -> survived"
+        "adversarialMeanPnlUsd": -359.87,
+        "adversarialWorstPnlUsd": -6860.91,
+        "worstBreakerSummary": "2025-02-24 (cliff, 1.31x spd, 32% depth, 31% sweep, +4s) -> survived"
       },
-      "compositeFitness": -66.572
+      "compositeFitness": -76.866
     },
     {
       "label": "galahad_public_30s_12x",
@@ -476,19 +476,19 @@
       },
       "allRegime142Weeks": {
         "weeks": 142,
-        "survivalRatePct": 85.92,
-        "liquidations": 20,
-        "doubleLosses": 5,
-        "meanWeeklyPnlUsd": -973.16,
-        "totalCumulativePnlUsd": -138189,
-        "compoundedEquityFrom10kUsd": 104.82,
-        "maxDrawdownPct": 99.19,
-        "winRatePct": 28.17,
-        "sortinoLikeRatio": -0.214,
+        "survivalRatePct": 98.59,
+        "liquidations": 2,
+        "doubleLosses": 0,
+        "meanWeeklyPnlUsd": -448.18,
+        "totalCumulativePnlUsd": -63641.03,
+        "compoundedEquityFrom10kUsd": 23.37,
+        "maxDrawdownPct": 99.85,
+        "winRatePct": 40.85,
+        "sortinoLikeRatio": -0.101,
         "meanShieldCostPerWeekUsd": 2328.06,
-        "bullWeekMeanPnlUsd": 5745.33,
-        "fakeoutWeekMeanPnlUsd": -6664.82,
-        "crashWeekMeanPnlUsd": -951.06
+        "bullWeekMeanPnlUsd": 5833.84,
+        "fakeoutWeekMeanPnlUsd": -5882.89,
+        "crashWeekMeanPnlUsd": -48.14
       },
       "real12CrashesAndCliffs": {
         "fullDay12SurvivalPct": 100,
@@ -500,25 +500,25 @@
       },
       "adversarialMutations": {
         "matchupsTested": 36,
-        "adversarialSurvivalPct": 100,
+        "adversarialSurvivalPct": 94.44,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -1604.51,
-        "adversarialWorstPnlUsd": -6725.36,
-        "worstBreakerSummary": "2026-01-31 (cliff, 1.10x spd, 12% depth, 18% sweep, +4s) -> survived"
+        "adversarialMeanPnlUsd": -429.52,
+        "adversarialWorstPnlUsd": -6759.02,
+        "worstBreakerSummary": "2026-02-06 (day, 1.63x spd, 28% depth, 34% sweep, +1s) -> survived"
       },
-      "compositeFitness": -125.86
+      "compositeFitness": -85.92
     }
   ],
   "evolvedChampion": {
     "label": "evolved_champion",
     "genome": {
-      "leverage": 13,
-      "escapeTriggerFracOfLiq": 0.362,
-      "escapeMode": 2,
-      "retrimHeadroomMult": 1.8,
-      "velocityFlattenPct5s": 2.12,
-      "shieldStrikeFracOfLiq": 1.324,
-      "shieldCoverageRatio": 0.49,
+      "leverage": 4,
+      "escapeTriggerFracOfLiq": 0.35,
+      "escapeMode": 3,
+      "retrimHeadroomMult": 2.41,
+      "velocityFlattenPct5s": 2.59,
+      "shieldStrikeFracOfLiq": 1.574,
+      "shieldCoverageRatio": 0.06,
       "execStack": 2
     },
     "allRegime142Weeks": {
@@ -526,46 +526,46 @@
       "survivalRatePct": 100,
       "liquidations": 0,
       "doubleLosses": 0,
-      "meanWeeklyPnlUsd": 572.97,
-      "totalCumulativePnlUsd": 81361.15,
-      "compoundedEquityFrom10kUsd": 19326.32,
-      "maxDrawdownPct": 84.86,
-      "winRatePct": 45.77,
-      "sortinoLikeRatio": 0.222,
-      "meanShieldCostPerWeekUsd": 708.5,
-      "bullWeekMeanPnlUsd": 6996.02,
-      "fakeoutWeekMeanPnlUsd": -2562.67,
-      "crashWeekMeanPnlUsd": -54.48
+      "meanWeeklyPnlUsd": 4.88,
+      "totalCumulativePnlUsd": 692.28,
+      "compoundedEquityFrom10kUsd": 5341.18,
+      "maxDrawdownPct": 73.92,
+      "winRatePct": 45.07,
+      "sortinoLikeRatio": 0.003,
+      "meanShieldCostPerWeekUsd": 0.24,
+      "bullWeekMeanPnlUsd": 3438.73,
+      "fakeoutWeekMeanPnlUsd": 827.21,
+      "crashWeekMeanPnlUsd": -2292.47
     },
     "real12CrashesAndCliffs": {
       "fullDay12SurvivalPct": 100,
       "fullDay12DoubleLosses": 0,
-      "fullDay12MeanPnlUsd": -994.83,
-      "fullDay12WorstPnlUsd": -3258.85,
+      "fullDay12MeanPnlUsd": -2356.6,
+      "fullDay12WorstPnlUsd": -4161.75,
       "cliff12SurvivalPct": 100,
-      "cliff12MeanPnlUsd": -2714.82
+      "cliff12MeanPnlUsd": -1150.07
     },
     "adversarialMutations": {
       "matchupsTested": 36,
       "adversarialSurvivalPct": 100,
       "adversarialDoubleLossPct": 0,
-      "adversarialMeanPnlUsd": -3806.18,
-      "adversarialWorstPnlUsd": -4434.48,
-      "worstBreakerSummary": "2026-02-06 (cliff, 1.12x spd, 12% depth, 29% sweep, +4s) -> survived"
+      "adversarialMeanPnlUsd": -2442.47,
+      "adversarialWorstPnlUsd": -2760.34,
+      "worstBreakerSummary": "2025-02-24 (day, 1.71x spd, 28% depth, 35% sweep, +2s) -> survived"
     },
-    "compositeFitness": 114.525
+    "compositeFitness": 69.127
   },
   "paretoFrontier": [
     {
       "label": "evolved_champion",
       "genome": {
-        "leverage": 13,
-        "escapeTriggerFracOfLiq": 0.362,
-        "escapeMode": 2,
-        "retrimHeadroomMult": 1.8,
-        "velocityFlattenPct5s": 2.12,
-        "shieldStrikeFracOfLiq": 1.324,
-        "shieldCoverageRatio": 0.49,
+        "leverage": 4,
+        "escapeTriggerFracOfLiq": 0.35,
+        "escapeMode": 3,
+        "retrimHeadroomMult": 2.41,
+        "velocityFlattenPct5s": 2.59,
+        "shieldStrikeFracOfLiq": 1.574,
+        "shieldCoverageRatio": 0.06,
         "execStack": 2
       },
       "allRegime142Weeks": {
@@ -573,91 +573,91 @@
         "survivalRatePct": 100,
         "liquidations": 0,
         "doubleLosses": 0,
-        "meanWeeklyPnlUsd": 572.97,
-        "totalCumulativePnlUsd": 81361.15,
-        "compoundedEquityFrom10kUsd": 19326.32,
-        "maxDrawdownPct": 84.86,
-        "winRatePct": 45.77,
-        "sortinoLikeRatio": 0.222,
-        "meanShieldCostPerWeekUsd": 708.5,
-        "bullWeekMeanPnlUsd": 6996.02,
-        "fakeoutWeekMeanPnlUsd": -2562.67,
-        "crashWeekMeanPnlUsd": -54.48
+        "meanWeeklyPnlUsd": 4.88,
+        "totalCumulativePnlUsd": 692.28,
+        "compoundedEquityFrom10kUsd": 5341.18,
+        "maxDrawdownPct": 73.92,
+        "winRatePct": 45.07,
+        "sortinoLikeRatio": 0.003,
+        "meanShieldCostPerWeekUsd": 0.24,
+        "bullWeekMeanPnlUsd": 3438.73,
+        "fakeoutWeekMeanPnlUsd": 827.21,
+        "crashWeekMeanPnlUsd": -2292.47
       },
       "real12CrashesAndCliffs": {
         "fullDay12SurvivalPct": 100,
         "fullDay12DoubleLosses": 0,
-        "fullDay12MeanPnlUsd": -994.83,
-        "fullDay12WorstPnlUsd": -3258.85,
+        "fullDay12MeanPnlUsd": -2356.6,
+        "fullDay12WorstPnlUsd": -4161.75,
         "cliff12SurvivalPct": 100,
-        "cliff12MeanPnlUsd": -2714.82
+        "cliff12MeanPnlUsd": -1150.07
       },
       "adversarialMutations": {
         "matchupsTested": 36,
         "adversarialSurvivalPct": 100,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -3806.18,
-        "adversarialWorstPnlUsd": -4434.48,
-        "worstBreakerSummary": "2026-02-06 (cliff, 1.12x spd, 12% depth, 29% sweep, +4s) -> survived"
+        "adversarialMeanPnlUsd": -2442.47,
+        "adversarialWorstPnlUsd": -2760.34,
+        "worstBreakerSummary": "2025-02-24 (day, 1.71x spd, 28% depth, 35% sweep, +2s) -> survived"
       },
-      "compositeFitness": 114.525
+      "compositeFitness": 69.127
     },
     {
       "label": "evolved_high_lev_10x_plus",
       "genome": {
-        "leverage": 14,
-        "escapeTriggerFracOfLiq": 0.396,
-        "escapeMode": 2,
-        "retrimHeadroomMult": 1.6,
-        "velocityFlattenPct5s": 2.39,
-        "shieldStrikeFracOfLiq": 1.333,
-        "shieldCoverageRatio": 0.41,
+        "leverage": 13,
+        "escapeTriggerFracOfLiq": 0.626,
+        "escapeMode": 3,
+        "retrimHeadroomMult": 2.55,
+        "velocityFlattenPct5s": 0.79,
+        "shieldStrikeFracOfLiq": 1.199,
+        "shieldCoverageRatio": 0.98,
         "execStack": 2
       },
       "allRegime142Weeks": {
         "weeks": 142,
-        "survivalRatePct": 100,
-        "liquidations": 0,
+        "survivalRatePct": 98.59,
+        "liquidations": 2,
         "doubleLosses": 0,
-        "meanWeeklyPnlUsd": 630.82,
-        "totalCumulativePnlUsd": 89576.18,
-        "compoundedEquityFrom10kUsd": 19573.02,
-        "maxDrawdownPct": 85.3,
-        "winRatePct": 25.35,
-        "sortinoLikeRatio": 0.288,
-        "meanShieldCostPerWeekUsd": 645.9,
-        "bullWeekMeanPnlUsd": 7664.76,
-        "fakeoutWeekMeanPnlUsd": -2631.33,
-        "crashWeekMeanPnlUsd": -300.83
+        "meanWeeklyPnlUsd": -183.81,
+        "totalCumulativePnlUsd": -26101.11,
+        "compoundedEquityFrom10kUsd": 81.8,
+        "maxDrawdownPct": 99.58,
+        "winRatePct": 51.41,
+        "sortinoLikeRatio": -0.039,
+        "meanShieldCostPerWeekUsd": 1616.14,
+        "bullWeekMeanPnlUsd": 6459.82,
+        "fakeoutWeekMeanPnlUsd": -4919.72,
+        "crashWeekMeanPnlUsd": 490.12
       },
       "real12CrashesAndCliffs": {
-        "fullDay12SurvivalPct": 100,
+        "fullDay12SurvivalPct": 91.67,
         "fullDay12DoubleLosses": 0,
-        "fullDay12MeanPnlUsd": -1427.7,
-        "fullDay12WorstPnlUsd": -3387.75,
+        "fullDay12MeanPnlUsd": -1622.18,
+        "fullDay12WorstPnlUsd": -7463.2,
         "cliff12SurvivalPct": 100,
-        "cliff12MeanPnlUsd": -2878.27
+        "cliff12MeanPnlUsd": -4493.21
       },
       "adversarialMutations": {
         "matchupsTested": 36,
         "adversarialSurvivalPct": 100,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -4068.08,
-        "adversarialWorstPnlUsd": -4726.75,
-        "worstBreakerSummary": "2026-02-06 (cliff, 1.12x spd, 12% depth, 29% sweep, +4s) -> survived"
+        "adversarialMeanPnlUsd": 48,
+        "adversarialWorstPnlUsd": -5332.43,
+        "worstBreakerSummary": "2026-02-06 (day, 1.63x spd, 28% depth, 34% sweep, +1s) -> survived"
       },
-      "compositeFitness": 114.131
+      "compositeFitness": -78.958
     },
     {
       "label": "evolved_adaptive_velocity",
       "genome": {
-        "leverage": 12,
-        "escapeTriggerFracOfLiq": 0.356,
+        "leverage": 4,
+        "escapeTriggerFracOfLiq": 0.35,
         "escapeMode": 3,
-        "retrimHeadroomMult": 2.48,
-        "velocityFlattenPct5s": 1.02,
-        "shieldStrikeFracOfLiq": 1.247,
-        "shieldCoverageRatio": 0.84,
+        "retrimHeadroomMult": 2.58,
+        "velocityFlattenPct5s": 2.6,
+        "shieldStrikeFracOfLiq": 1.321,
+        "shieldCoverageRatio": 0.17,
         "execStack": 2
       },
       "allRegime142Weeks": {
@@ -665,45 +665,45 @@
         "survivalRatePct": 100,
         "liquidations": 0,
         "doubleLosses": 0,
-        "meanWeeklyPnlUsd": 436.24,
-        "totalCumulativePnlUsd": 61945.55,
-        "compoundedEquityFrom10kUsd": 9302.5,
-        "maxDrawdownPct": 90.01,
-        "winRatePct": 43.66,
-        "sortinoLikeRatio": 0.142,
-        "meanShieldCostPerWeekUsd": 1187.33,
-        "bullWeekMeanPnlUsd": 5857.28,
-        "fakeoutWeekMeanPnlUsd": -2779.49,
-        "crashWeekMeanPnlUsd": 834.43
+        "meanWeeklyPnlUsd": 2.33,
+        "totalCumulativePnlUsd": 330.38,
+        "compoundedEquityFrom10kUsd": 5260.87,
+        "maxDrawdownPct": 74.15,
+        "winRatePct": 45.07,
+        "sortinoLikeRatio": 0.001,
+        "meanShieldCostPerWeekUsd": 2.79,
+        "bullWeekMeanPnlUsd": 3435.34,
+        "fakeoutWeekMeanPnlUsd": 825.89,
+        "crashWeekMeanPnlUsd": -2295.01
       },
       "real12CrashesAndCliffs": {
-        "fullDay12SurvivalPct": 83.33,
+        "fullDay12SurvivalPct": 100,
         "fullDay12DoubleLosses": 0,
-        "fullDay12MeanPnlUsd": -3077.13,
-        "fullDay12WorstPnlUsd": -6315.95,
+        "fullDay12MeanPnlUsd": -2272.24,
+        "fullDay12WorstPnlUsd": -4162.45,
         "cliff12SurvivalPct": 100,
-        "cliff12MeanPnlUsd": -3244.47
+        "cliff12MeanPnlUsd": -1150.77
       },
       "adversarialMutations": {
         "matchupsTested": 36,
-        "adversarialSurvivalPct": 97.22,
-        "adversarialDoubleLossPct": 2.78,
-        "adversarialMeanPnlUsd": -4401.14,
-        "adversarialWorstPnlUsd": -7358.15,
-        "worstBreakerSummary": "2024-08-05 (day, 1.22x spd, 20% depth, 4% sweep, +1s) -> post_partial_trim_liquidated (mode=adaptive_velocity_flatten)"
+        "adversarialSurvivalPct": 100,
+        "adversarialDoubleLossPct": 0,
+        "adversarialMeanPnlUsd": -2443.17,
+        "adversarialWorstPnlUsd": -2761.04,
+        "worstBreakerSummary": "2025-02-24 (day, 1.71x spd, 28% depth, 35% sweep, +2s) -> survived"
       },
-      "compositeFitness": 67.739
+      "compositeFitness": 68.722
     },
     {
       "label": "evolved_100pct_invincible",
       "genome": {
-        "leverage": 14,
+        "leverage": 4,
         "escapeTriggerFracOfLiq": 0.35,
-        "escapeMode": 2,
-        "retrimHeadroomMult": 1.65,
-        "velocityFlattenPct5s": 2.11,
-        "shieldStrikeFracOfLiq": 1.357,
-        "shieldCoverageRatio": 0.47,
+        "escapeMode": 3,
+        "retrimHeadroomMult": 2.36,
+        "velocityFlattenPct5s": 2.61,
+        "shieldStrikeFracOfLiq": 1.36,
+        "shieldCoverageRatio": 0.31,
         "execStack": 2
       },
       "allRegime142Weeks": {
@@ -711,45 +711,45 @@
         "survivalRatePct": 100,
         "liquidations": 0,
         "doubleLosses": 0,
-        "meanWeeklyPnlUsd": 582.05,
-        "totalCumulativePnlUsd": 82650.92,
-        "compoundedEquityFrom10kUsd": 17991.37,
-        "maxDrawdownPct": 86.77,
-        "winRatePct": 45.77,
-        "sortinoLikeRatio": 0.231,
-        "meanShieldCostPerWeekUsd": 731.64,
-        "bullWeekMeanPnlUsd": 6826.47,
-        "fakeoutWeekMeanPnlUsd": -2510.51,
-        "crashWeekMeanPnlUsd": 165.54
+        "meanWeeklyPnlUsd": 0.91,
+        "totalCumulativePnlUsd": 129.7,
+        "compoundedEquityFrom10kUsd": 5216.9,
+        "maxDrawdownPct": 74.27,
+        "winRatePct": 45.07,
+        "sortinoLikeRatio": 0,
+        "meanShieldCostPerWeekUsd": 4.2,
+        "bullWeekMeanPnlUsd": 3433.33,
+        "fakeoutWeekMeanPnlUsd": 825.29,
+        "crashWeekMeanPnlUsd": -2296.41
       },
       "real12CrashesAndCliffs": {
         "fullDay12SurvivalPct": 100,
         "fullDay12DoubleLosses": 0,
-        "fullDay12MeanPnlUsd": -980.52,
-        "fullDay12WorstPnlUsd": -3370.98,
+        "fullDay12MeanPnlUsd": -2202.41,
+        "fullDay12WorstPnlUsd": -4162.63,
         "cliff12SurvivalPct": 100,
-        "cliff12MeanPnlUsd": -2737.76
+        "cliff12MeanPnlUsd": -1150.95
       },
       "adversarialMutations": {
         "matchupsTested": 36,
         "adversarialSurvivalPct": 100,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -3452.11,
-        "adversarialWorstPnlUsd": -4006.47,
-        "worstBreakerSummary": "2026-02-06 (cliff, 1.17x spd, 12% depth, 30% sweep, +4s) -> survived"
+        "adversarialMeanPnlUsd": -2443.35,
+        "adversarialWorstPnlUsd": -2761.22,
+        "worstBreakerSummary": "2025-02-24 (day, 1.71x spd, 28% depth, 35% sweep, +2s) -> survived"
       },
-      "compositeFitness": 112.072
+      "compositeFitness": 68.567
     },
     {
       "label": "evolved_shielded_hybrid",
       "genome": {
-        "leverage": 13,
-        "escapeTriggerFracOfLiq": 0.369,
+        "leverage": 4,
+        "escapeTriggerFracOfLiq": 0.35,
         "escapeMode": 2,
-        "retrimHeadroomMult": 1.74,
-        "velocityFlattenPct5s": 1.77,
-        "shieldStrikeFracOfLiq": 1.359,
-        "shieldCoverageRatio": 0.45,
+        "retrimHeadroomMult": 2.33,
+        "velocityFlattenPct5s": 2.69,
+        "shieldStrikeFracOfLiq": 1.312,
+        "shieldCoverageRatio": 0.4,
         "execStack": 2
       },
       "allRegime142Weeks": {
@@ -757,169 +757,565 @@
         "survivalRatePct": 100,
         "liquidations": 0,
         "doubleLosses": 0,
-        "meanWeeklyPnlUsd": 560.49,
-        "totalCumulativePnlUsd": 79589.03,
-        "compoundedEquityFrom10kUsd": 17923.92,
-        "maxDrawdownPct": 84.71,
-        "winRatePct": 38.73,
-        "sortinoLikeRatio": 0.235,
-        "meanShieldCostPerWeekUsd": 631.08,
-        "bullWeekMeanPnlUsd": 7065.79,
-        "fakeoutWeekMeanPnlUsd": -2519.43,
-        "crashWeekMeanPnlUsd": -215.71
+        "meanWeeklyPnlUsd": -18.5,
+        "totalCumulativePnlUsd": -2626.72,
+        "compoundedEquityFrom10kUsd": 4653.74,
+        "maxDrawdownPct": 76.45,
+        "winRatePct": 45.07,
+        "sortinoLikeRatio": -0.01,
+        "meanShieldCostPerWeekUsd": 7.14,
+        "bullWeekMeanPnlUsd": 3429.56,
+        "fakeoutWeekMeanPnlUsd": 716.54,
+        "crashWeekMeanPnlUsd": -2205.72
       },
       "real12CrashesAndCliffs": {
         "fullDay12SurvivalPct": 100,
         "fullDay12DoubleLosses": 0,
-        "fullDay12MeanPnlUsd": -1062.19,
-        "fullDay12WorstPnlUsd": -3173.4,
+        "fullDay12MeanPnlUsd": -2063.24,
+        "fullDay12WorstPnlUsd": -3021.79,
         "cliff12SurvivalPct": 100,
-        "cliff12MeanPnlUsd": -2695.88
+        "cliff12MeanPnlUsd": -1152.02
       },
       "adversarialMutations": {
         "matchupsTested": 36,
         "adversarialSurvivalPct": 100,
         "adversarialDoubleLossPct": 0,
-        "adversarialMeanPnlUsd": -3812.23,
-        "adversarialWorstPnlUsd": -4349.03,
-        "worstBreakerSummary": "2026-02-06 (cliff, 1.12x spd, 12% depth, 29% sweep, +4s) -> survived"
+        "adversarialMeanPnlUsd": -2444.42,
+        "adversarialWorstPnlUsd": -2762.29,
+        "worstBreakerSummary": "2025-02-24 (day, 1.71x spd, 28% depth, 35% sweep, +2s) -> survived"
       },
-      "compositeFitness": 111.976
+      "compositeFitness": 63.822
     }
   ],
   "hardestAdversaryBreakers": [
     {
       "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1.12,
-        "depthRetention": 0.12,
-        "mevBidSweepFrac": 0.29,
-        "latencySpikeSec": 4,
-        "useVerticalCliff": true
+        "crashIdx": 7,
+        "crashSpeedMult": 1.71,
+        "depthRetention": 0.28,
+        "mevBidSweepFrac": 0.35,
+        "latencySpikeSec": 2,
+        "useVerticalCliff": false
       },
-      "crashDate": "2026-02-06",
+      "crashDate": "2025-02-24",
       "championSurvived": true,
-      "championPnlUsd": -4434.48,
+      "championPnlUsd": -2760.34,
       "naive12xSurvived": false,
       "handcrafted12xSurvived": true,
       "reason": "survived"
     },
     {
       "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1.1,
+        "crashIdx": 5,
+        "crashSpeedMult": 1.61,
         "depthRetention": 0.12,
-        "mevBidSweepFrac": 0.29,
-        "latencySpikeSec": 4,
-        "useVerticalCliff": true
+        "mevBidSweepFrac": 0.12,
+        "latencySpikeSec": 2,
+        "useVerticalCliff": false
       },
-      "crashDate": "2026-02-06",
+      "crashDate": "2024-04-12",
       "championSurvived": true,
-      "championPnlUsd": -4391.82,
+      "championPnlUsd": -2722.99,
       "naive12xSurvived": false,
       "handcrafted12xSurvived": true,
       "reason": "survived"
     },
     {
       "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1.08,
+        "crashIdx": 5,
+        "crashSpeedMult": 1.6,
         "depthRetention": 0.12,
-        "mevBidSweepFrac": 0.18,
-        "latencySpikeSec": 4,
-        "useVerticalCliff": true
-      },
-      "crashDate": "2026-02-06",
-      "championSurvived": true,
-      "championPnlUsd": -4342.83,
-      "naive12xSurvived": false,
-      "handcrafted12xSurvived": true,
-      "reason": "survived"
-    },
-    {
-      "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1.01,
-        "depthRetention": 0.12,
-        "mevBidSweepFrac": 0.17,
-        "latencySpikeSec": 4,
-        "useVerticalCliff": true
-      },
-      "crashDate": "2026-02-06",
-      "championSurvived": true,
-      "championPnlUsd": -4307.42,
-      "naive12xSurvived": false,
-      "handcrafted12xSurvived": true,
-      "reason": "survived"
-    },
-    {
-      "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1,
-        "depthRetention": 0.12,
-        "mevBidSweepFrac": 0.26,
+        "mevBidSweepFrac": 0.15,
         "latencySpikeSec": 3,
-        "useVerticalCliff": true
+        "useVerticalCliff": false
       },
-      "crashDate": "2026-02-06",
+      "crashDate": "2024-04-12",
       "championSurvived": true,
-      "championPnlUsd": -4290.14,
+      "championPnlUsd": -2707.28,
       "naive12xSurvived": false,
       "handcrafted12xSurvived": true,
       "reason": "survived"
     },
     {
       "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1,
+        "crashIdx": 5,
+        "crashSpeedMult": 1.52,
         "depthRetention": 0.12,
+        "mevBidSweepFrac": 0.07,
+        "latencySpikeSec": 1,
+        "useVerticalCliff": false
+      },
+      "crashDate": "2024-04-12",
+      "championSurvived": true,
+      "championPnlUsd": -2697.01,
+      "naive12xSurvived": false,
+      "handcrafted12xSurvived": true,
+      "reason": "survived"
+    },
+    {
+      "adversary": {
+        "crashIdx": 7,
+        "crashSpeedMult": 1.66,
+        "depthRetention": 0.24,
+        "mevBidSweepFrac": 0.34,
+        "latencySpikeSec": 1,
+        "useVerticalCliff": false
+      },
+      "crashDate": "2025-02-24",
+      "championSurvived": true,
+      "championPnlUsd": -2684.52,
+      "naive12xSurvived": false,
+      "handcrafted12xSurvived": true,
+      "reason": "survived"
+    },
+    {
+      "adversary": {
+        "crashIdx": 5,
+        "crashSpeedMult": 1.6,
+        "depthRetention": 0.26,
+        "mevBidSweepFrac": 0.28,
+        "latencySpikeSec": 2,
+        "useVerticalCliff": false
+      },
+      "crashDate": "2024-04-12",
+      "championSurvived": true,
+      "championPnlUsd": -2683.85,
+      "naive12xSurvived": false,
+      "handcrafted12xSurvived": true,
+      "reason": "survived"
+    },
+    {
+      "adversary": {
+        "crashIdx": 5,
+        "crashSpeedMult": 1.52,
+        "depthRetention": 0.21,
+        "mevBidSweepFrac": 0.13,
+        "latencySpikeSec": 3,
+        "useVerticalCliff": false
+      },
+      "crashDate": "2024-04-12",
+      "championSurvived": true,
+      "championPnlUsd": -2677.06,
+      "naive12xSurvived": false,
+      "handcrafted12xSurvived": true,
+      "reason": "survived"
+    },
+    {
+      "adversary": {
+        "crashIdx": 5,
+        "crashSpeedMult": 1.59,
+        "depthRetention": 0.24,
         "mevBidSweepFrac": 0.22,
-        "latencySpikeSec": 4,
-        "useVerticalCliff": true
+        "latencySpikeSec": 3,
+        "useVerticalCliff": false
       },
-      "crashDate": "2026-02-06",
+      "crashDate": "2024-04-12",
       "championSurvived": true,
-      "championPnlUsd": -4287.84,
-      "naive12xSurvived": false,
-      "handcrafted12xSurvived": true,
-      "reason": "survived"
-    },
-    {
-      "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1,
-        "depthRetention": 0.12,
-        "mevBidSweepFrac": 0.2,
-        "latencySpikeSec": 4,
-        "useVerticalCliff": true
-      },
-      "crashDate": "2026-02-06",
-      "championSurvived": true,
-      "championPnlUsd": -4286.69,
-      "naive12xSurvived": false,
-      "handcrafted12xSurvived": true,
-      "reason": "survived"
-    },
-    {
-      "adversary": {
-        "crashIdx": 11,
-        "crashSpeedMult": 1,
-        "depthRetention": 0.12,
-        "mevBidSweepFrac": 0.19,
-        "latencySpikeSec": 4,
-        "useVerticalCliff": true
-      },
-      "crashDate": "2026-02-06",
-      "championSurvived": true,
-      "championPnlUsd": -4286.11,
+      "championPnlUsd": -2667.95,
       "naive12xSurvived": false,
       "handcrafted12xSurvived": true,
       "reason": "survived"
     }
   ],
+  "shortSqueezeEvo": {
+    "schemaVersion": "galahad-historical-short-squeeze-evo-v1",
+    "seed": 20261207,
+    "episodesCount": 12,
+    "squeezeDates": [
+      "2025-03-02",
+      "2025-01-18",
+      "2026-02-25",
+      "2024-08-06",
+      "2025-04-09",
+      "2026-02-06",
+      "2024-11-06",
+      "2024-03-20",
+      "2026-08-19",
+      "2024-08-08",
+      "2025-01-19",
+      "2024-03-17"
+    ],
+    "adversarialGenerations": 8,
+    "adversarialGauntletSize": 36,
+    "naiveShort12x": {
+      "strategy": "naiveShort12x",
+      "leverage": 12,
+      "real12FullDay": {
+        "episodes": 12,
+        "survivalRatePct": 0,
+        "liquidatedCount": 12,
+        "doubleLossCount": 0,
+        "meanPnlUsd": -6000,
+        "worstPnlUsd": -6000,
+        "meanAskSlippageBps": 0,
+        "meanYesShieldCostUsd": 0
+      },
+      "real12VerticalCliff": {
+        "episodes": 12,
+        "survivalRatePct": 75,
+        "liquidatedCount": 3,
+        "doubleLossCount": 0,
+        "meanPnlUsd": -2862.52,
+        "worstPnlUsd": -6000,
+        "meanAskSlippageBps": 0
+      },
+      "adversarialGauntlet": {
+        "matchupsTested": 36,
+        "survivalRatePct": 27.78,
+        "liquidatedCount": 26,
+        "doubleLossCount": 0,
+        "meanPnlUsd": -5011.23,
+        "worstPnlUsd": -6000,
+        "meanAskSlippageBps": 0
+      }
+    },
+    "galahadShort12x": {
+      "strategy": "galahadShort12x",
+      "leverage": 12,
+      "real12FullDay": {
+        "episodes": 12,
+        "survivalRatePct": 100,
+        "liquidatedCount": 0,
+        "doubleLossCount": 0,
+        "meanPnlUsd": -1460.12,
+        "worstPnlUsd": -3659.32,
+        "meanAskSlippageBps": 68.95,
+        "meanYesShieldCostUsd": 699.28
+      },
+      "real12VerticalCliff": {
+        "episodes": 12,
+        "survivalRatePct": 100,
+        "liquidatedCount": 0,
+        "doubleLossCount": 0,
+        "meanPnlUsd": -2644.37,
+        "worstPnlUsd": -3425.66,
+        "meanAskSlippageBps": 68.95
+      },
+      "adversarialGauntlet": {
+        "matchupsTested": 36,
+        "survivalRatePct": 100,
+        "liquidatedCount": 0,
+        "doubleLossCount": 0,
+        "meanPnlUsd": -3106.41,
+        "worstPnlUsd": -4315.61,
+        "meanAskSlippageBps": 156.47
+      }
+    },
+    "perEpisodeFullDay12x": [
+      {
+        "date": "2025-03-02",
+        "entryPriceUsd": 143.66,
+        "dayHighUsd": 179.85,
+        "openToHighPct": 25.1914,
+        "settlementCloseUsd": 126.51,
+        "shortLiq12xUsd": 152.58,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -3659.32,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 0
+      },
+      {
+        "date": "2025-01-18",
+        "entryPriceUsd": 219.52,
+        "dayHighUsd": 270.67,
+        "openToHighPct": 23.3008,
+        "settlementCloseUsd": 256.41,
+        "shortLiq12xUsd": 233.15,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -324.84,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 2940
+      },
+      {
+        "date": "2026-02-25",
+        "entryPriceUsd": 78.99,
+        "dayHighUsd": 92.1,
+        "openToHighPct": 16.597,
+        "settlementCloseUsd": 90.85,
+        "shortLiq12xUsd": 83.89,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -151.71,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 2940
+      },
+      {
+        "date": "2024-08-06",
+        "entryPriceUsd": 129.79,
+        "dayHighUsd": 149.59,
+        "openToHighPct": 15.2554,
+        "settlementCloseUsd": 146.65,
+        "shortLiq12xUsd": 137.85,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": 65.98,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 2940
+      },
+      {
+        "date": "2025-04-09",
+        "entryPriceUsd": 105.4,
+        "dayHighUsd": 121,
+        "openToHighPct": 14.8008,
+        "settlementCloseUsd": 131.33,
+        "shortLiq12xUsd": 111.94,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": 209.73,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 2940
+      },
+      {
+        "date": "2026-02-06",
+        "entryPriceUsd": 78.34,
+        "dayHighUsd": 89.84,
+        "openToHighPct": 14.6796,
+        "settlementCloseUsd": 84.33,
+        "shortLiq12xUsd": 83.2,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -1520.66,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 1470
+      },
+      {
+        "date": "2024-11-06",
+        "entryPriceUsd": 166.63,
+        "dayHighUsd": 190.01,
+        "openToHighPct": 14.0311,
+        "settlementCloseUsd": 215.13,
+        "shortLiq12xUsd": 176.98,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -422.11,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 2940
+      },
+      {
+        "date": "2024-03-20",
+        "entryPriceUsd": 169.82,
+        "dayHighUsd": 193.19,
+        "openToHighPct": 13.7616,
+        "settlementCloseUsd": 186.33,
+        "shortLiq12xUsd": 180.36,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -1638.43,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 1470
+      },
+      {
+        "date": "2026-08-19",
+        "entryPriceUsd": 77.05,
+        "dayHighUsd": 87.21,
+        "openToHighPct": 13.1862,
+        "settlementCloseUsd": 102.07,
+        "shortLiq12xUsd": 81.83,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -393.01,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 2940
+      },
+      {
+        "date": "2024-08-08",
+        "entryPriceUsd": 144.78,
+        "dayHighUsd": 163.7,
+        "openToHighPct": 13.0681,
+        "settlementCloseUsd": 142.58,
+        "shortLiq12xUsd": 153.77,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -3098.29,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 0
+      },
+      {
+        "date": "2025-01-19",
+        "entryPriceUsd": 261.97,
+        "dayHighUsd": 295.83,
+        "openToHighPct": 12.9251,
+        "settlementCloseUsd": 240.5,
+        "shortLiq12xUsd": 278.24,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -3303.17,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 0
+      },
+      {
+        "date": "2024-03-17",
+        "entryPriceUsd": 182.05,
+        "dayHighUsd": 205.2,
+        "openToHighPct": 12.7163,
+        "settlementCloseUsd": 183.88,
+        "shortLiq12xUsd": 193.35,
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -3285.61,
+        "galahadAskSlippageBps": 68.95,
+        "yesShieldCostUsd": 699.28,
+        "yesShieldPayoutUsd": 0
+      }
+    ],
+    "hardestAdversaryBreakers": [
+      {
+        "adversary": {
+          "squeezeIdx": 11,
+          "squeezeSpeedMult": 1.47,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.01,
+          "latencySpikeSec": 4,
+          "useVerticalCliff": true
+        },
+        "squeezeDate": "2024-03-17",
+        "naiveShort12xSurvived": true,
+        "naiveShort12xPnlUsd": -2439.36,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4315.61,
+        "reason": "survived"
+      },
+      {
+        "adversary": {
+          "squeezeIdx": 11,
+          "squeezeSpeedMult": 1.45,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.01,
+          "latencySpikeSec": 4,
+          "useVerticalCliff": true
+        },
+        "squeezeDate": "2024-03-17",
+        "naiveShort12xSurvived": true,
+        "naiveShort12xPnlUsd": -2406.86,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4283.52,
+        "reason": "survived"
+      },
+      {
+        "adversary": {
+          "squeezeIdx": 10,
+          "squeezeSpeedMult": 1.27,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.32,
+          "latencySpikeSec": 3,
+          "useVerticalCliff": false
+        },
+        "squeezeDate": "2025-01-19",
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4249.72,
+        "reason": "survived"
+      },
+      {
+        "adversary": {
+          "squeezeIdx": 10,
+          "squeezeSpeedMult": 1.26,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.32,
+          "latencySpikeSec": 4,
+          "useVerticalCliff": false
+        },
+        "squeezeDate": "2025-01-19",
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4247.91,
+        "reason": "survived"
+      },
+      {
+        "adversary": {
+          "squeezeIdx": 10,
+          "squeezeSpeedMult": 1.42,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.28,
+          "latencySpikeSec": 3,
+          "useVerticalCliff": false
+        },
+        "squeezeDate": "2025-01-19",
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4166.97,
+        "reason": "survived"
+      },
+      {
+        "adversary": {
+          "squeezeIdx": 10,
+          "squeezeSpeedMult": 1.24,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.35,
+          "latencySpikeSec": 1,
+          "useVerticalCliff": false
+        },
+        "squeezeDate": "2025-01-19",
+        "naiveShort12xSurvived": false,
+        "naiveShort12xPnlUsd": -6000,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4133.92,
+        "reason": "survived"
+      },
+      {
+        "adversary": {
+          "squeezeIdx": 9,
+          "squeezeSpeedMult": 1.16,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.21,
+          "latencySpikeSec": 4,
+          "useVerticalCliff": true
+        },
+        "squeezeDate": "2024-08-08",
+        "naiveShort12xSurvived": true,
+        "naiveShort12xPnlUsd": -2500.97,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4114.72,
+        "reason": "survived"
+      },
+      {
+        "adversary": {
+          "squeezeIdx": 8,
+          "squeezeSpeedMult": 1.5,
+          "askDepthRetention": 0.12,
+          "mevAskSweepFrac": 0.35,
+          "latencySpikeSec": 2,
+          "useVerticalCliff": true
+        },
+        "squeezeDate": "2026-08-19",
+        "naiveShort12xSurvived": true,
+        "naiveShort12xPnlUsd": -2696.75,
+        "galahadShort12xSurvived": true,
+        "galahadShort12xPnlUsd": -4078.62,
+        "reason": "survived"
+      }
+    ]
+  },
   "keyFindings": [
-    "Execution Stack Evolution: Evolution converged 100% on execStack=jito_swqos_1s (eliminating +5s browser and +30s public RPC strategies under real 1-second crash & adversarial mutations).",
-    "All-Regime 1,000-Day Reality (142 real 7-day weeks, 2024-03-13 -> 2026-12-07): Unshielded 12x compounded $10,000 -> $111.2 (76 liquidations, 99.46% max DD); Handcrafted 12x Full-Shield paid $2328.06/wk premium drag ($253.03 equity); Evolved Champion (13x, full_flatten, trig=36% of liq, shield=49% @ 1.324x liq) compounded $10,000 -> $19326.32 with 0 liquidations, 100% real crash survival, and 100% adversarial 1.8x-speed survival!",
-    "OTM vs ATM Shield Discovery: Buying 100% near-the-money (-4%) weekly Crash Shield EVERY single week (even calm/bull weeks) costs ~$2,100-$2,500/wk in premium drag; evolution discovered combining fast <1s Jito/SWQoS Exit Safety with targeted OTM / partial Crash Shield coverage captures bull rallies while still crushing crash & 1.8x adversarial tail risk!"
+    "Execution stack selected by the evolved champion: jito_swqos_1s.",
+    "All-Regime 1,000-Day Reality (142 real 7-day weeks, 2024-03-13 -> 2026-12-07): Unshielded 12x compounded $10,000 -> $0.92 (76 liquidations, 100% max DD); Handcrafted 12x Full-Shield paid $2328.06/wk premium drag ($66.96 equity); Evolved Champion (4x, adaptive_velocity_flatten, trig=35% of liq, shield=6% @ 1.574x liq) compounded $10,000 -> $5341.18 with 0 liquidations, 73.92% maximum drawdown (maxDrawdownPct), 100% real crash survival, and 100% adversarial 1.8x-speed survival!"
   ]
 }

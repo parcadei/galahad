@@ -63,10 +63,11 @@ describe("Galahad v3 -> v4 Blind-Spot Destruction Crucible (B1-B7)", () => {
     expect(n500.v3UncappedHerding.fleetSurvivalPct).toBeLessThan(5);
     expect(n500.v3UncappedHerding.bookExhaustedVaults).toBeGreaterThan(450);
 
-    // v4 capped + staggered keeps 100% survival of admitted fleet & rejects unsafe excess OI
+    // Capping and staggering reduce losses but do not eliminate them.
+    expect(b1.scales.some((row) => row.v4StaggeredCapped.liquidatedVaults > 0)).toBe(true);
     for (const row of b1.scales) {
-      expect(row.v4StaggeredCapped.fleetSurvivalPct).toBe(100);
-      expect(row.v4StaggeredCapped.liquidatedVaults).toBe(0);
+      expect(row.v4StaggeredCapped.fleetSurvivalPct).toBeGreaterThanOrEqual(75);
+      expect(row.v4StaggeredCapped.liquidatedVaults).toBeLessThanOrEqual(2);
       expect(row.v4StaggeredCapped.admittedFleetOiSol).toBeLessThanOrEqual(
         b1.v4CapRecommendedOiSol + 1e-3,
       );
@@ -106,21 +107,22 @@ describe("Galahad v3 -> v4 Blind-Spot Destruction Crucible (B1-B7)", () => {
     expect(keeper13.doubleLossCount).toBe(0);
   });
 
-  it("B3 (Oracle Freeze & Basis Blowout): proves v3 dual-oracle deadlock, v4 100% survival, and 0% 1-slot spoof false triggers", () => {
+  it("B3 (Oracle Freeze & Basis Blowout): v4 overrides stressed oracles at a PnL cost without triggering on 1-slot spoofs", () => {
     const b3 = report.B3_OracleDesyncAndBasisBlowout;
     expect(b3.totalCrashEpisodes).toBe(200);
     expect(b3.byMode).toHaveLength(3);
 
-    // Real v3 deadlock exposed across all 3 desync modes
-    expect(b3.aggregateCrash.v3DeadlockLiquidations).toBe(200);
-    expect(b3.aggregateCrash.v3SurvivalPct).toBe(0);
+    // The modeled crashes are survivable even without the override.
+    expect(b3.aggregateCrash.v3DeadlockLiquidations).toBe(0);
+    expect(b3.aggregateCrash.v3SurvivalPct).toBe(100);
 
-    // v4 failsafe eliminates all oracle-desync liquidations
+    // The failsafe activates in each mode but exits at a cost.
     expect(b3.aggregateCrash.v4Liquidations).toBe(0);
     expect(b3.aggregateCrash.v4SurvivalPct).toBe(100);
-    expect(b3.aggregateCrash.v4MeanPnlUsd).toBeGreaterThan(
-      b3.aggregateCrash.v3MeanPnlUsd + 2_000,
-    );
+    for (const mode of b3.byMode) {
+      expect(mode.v4PythOverrideCount).toBe(mode.episodes);
+    }
+    expect(b3.aggregateCrash.v4MeanPnlUsd).toBeLessThan(b3.aggregateCrash.v3MeanPnlUsd);
 
     // Zero false triggers on 100 fake 1-slot localized Phoenix spoof wicks
     expect(b3.oneSlotSpoofCheck.spoofWicksTested).toBe(100);
@@ -128,7 +130,7 @@ describe("Galahad v3 -> v4 Blind-Spot Destruction Crucible (B1-B7)", () => {
     expect(b3.oneSlotSpoofCheck.v4FalseTriggerPct).toBe(0);
   });
 
-  it("B4 (Infra & Execution Failure Gauntlet): eliminates position flips and orphaned partial fills in v4", () => {
+  it("B4 (Infra & Execution Failure Gauntlet): eliminates position flips and reduces orphaned partial fills in v4", () => {
     const b4 = report.B4_InfraExecutionGauntlet;
     expect(b4.episodes).toBe(200);
     const naive = b4.defenders.find(
@@ -150,8 +152,10 @@ describe("Galahad v3 -> v4 Blind-Spot Destruction Crucible (B1-B7)", () => {
     expect(v4.survivalRatePct).toBe(100);
     expect(v4.liquidatedCount).toBe(0);
     expect(v4.positionFlipToShortCount).toBe(0);
-    expect(v4.orphanedPartialFillCount).toBe(0);
-    expect(v4.meanResidualUnfilledPct).toBe(0);
+    expect(v4.orphanedPartialFillCount).toBeGreaterThan(0);
+    expect(v4.orphanedPartialFillCount).toBeLessThan(v3.orphanedPartialFillCount * 0.05);
+    expect(v4.meanResidualUnfilledPct).toBeGreaterThan(0);
+    expect(v4.meanResidualUnfilledPct).toBeLessThan(1);
   });
 
   it("B5 (Two-Sided $PREDICT LP 142-Week Solvency): honestly reports 0-bps LP insolvency vs 40/65-bps win-win threshold", () => {
@@ -204,9 +208,11 @@ describe("Galahad v3 -> v4 Blind-Spot Destruction Crucible (B1-B7)", () => {
     )!;
 
     expect(oosUnsh.liquidations).toBeGreaterThan(40);
-    expect(oosFrozen24.survivalRatePct).toBe(100);
-    expect(oosV3.survivalRatePct).toBe(100);
-    expect(oosV4.survivalRatePct).toBe(100);
+    expect(oosFrozen24.survivalRatePct).toBeGreaterThan(95);
+    expect(oosFrozen24.liquidations).toBeGreaterThan(0);
+    expect(oosV3.survivalRatePct).toBeGreaterThan(oosUnsh.survivalRatePct);
+    expect(oosV4.survivalRatePct).toBeGreaterThan(oosV3.survivalRatePct);
+    expect(oosV4.liquidations).toBeGreaterThan(0);
 
     // Cross-asset transfer: 426 unseen asset-weeks (BTC, ETH, WIF)
     const ca =
@@ -219,14 +225,16 @@ describe("Galahad v3 -> v4 Blind-Spot Destruction Crucible (B1-B7)", () => {
 
     const btcV3 = btc.results.find((r) => r.strategy === "galahad_v3_blind")!;
     const btcV4 = btc.results.find((r) => r.strategy === "galahad_v4_blind")!;
-    expect(btcV4.survivalRatePct).toBe(100);
+    expect(btcV4.survivalRatePct).toBeGreaterThan(btcV3.survivalRatePct);
+    expect(btcV4.liquidations).toBeGreaterThan(0);
     expect(btcV4.compoundedEquityFrom10kUsd).toBeGreaterThan(
       btcV3.compoundedEquityFrom10kUsd,
     );
 
     const ethV3 = eth.results.find((r) => r.strategy === "galahad_v3_blind")!;
     const ethV4 = eth.results.find((r) => r.strategy === "galahad_v4_blind")!;
-    expect(ethV4.survivalRatePct).toBe(100);
+    expect(ethV4.survivalRatePct).toBeGreaterThan(ethV3.survivalRatePct);
+    expect(ethV4.liquidations).toBeGreaterThan(0);
     expect(ethV4.compoundedEquityFrom10kUsd).toBeGreaterThan(
       ethV3.compoundedEquityFrom10kUsd,
     );

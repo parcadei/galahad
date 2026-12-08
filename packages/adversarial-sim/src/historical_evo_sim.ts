@@ -423,9 +423,7 @@ function evaluateStrategyOnRealWeek(
   const shieldNet = (shieldPays ? shieldPayoutCap : 0) - shieldCost;
 
   const openFee = initSize * entry * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-  // Realistic execution slippage & latency miss penalty on daily-bar drawdowns by stack
-  const stackExtraSlipFrac = g.execStack === 2 ? 0.0020 : g.execStack === 1 ? 0.0055 : 0.0145;
-  const stackMissVelocityDrop = g.execStack === 2 ? 0.28 : g.execStack === 1 ? 0.14 : 0.075;
+  const stackSlipFrac = (g.execStack === 2 ? 40 : g.execStack === 1 ? 55 : 73) / 10_000;
 
   let remSize = initSize;
   let realizedPnl = -openFee;
@@ -442,28 +440,25 @@ function evaluateStrategyOnRealWeek(
     const curLiq = (remSize * entry - remCol) / (remSize * (1 - LIVE_PHOENIX_MMR));
     const dayIntradayDrop = (bar.o - bar.l) / bar.o;
 
-    // If unshielded/no escape OR single-day drop exceeded stack's escape velocity margin -> liquidated!
     const hasEscape = g.escapeTriggerFracOfLiq < 0.99;
+    const canTrim = hasEscape && (trims === 0 || g.escapeMode === 1 || g.escapeMode === 3);
     const curTrig = trims === 0 ? triggerPrice : curLiq * 1.022;
+    const fillMark = (trigger: number) => {
+      const reference = Math.min(bar.o, trigger);
+      // shortcut: daily OHLC has no arrival quote; weight the remaining gap to the low by intraday severity.
+      const gap = Math.max(0, reference - bar.l) * dayIntradayDrop;
+      return (reference - gap) * (1 - stackSlipFrac);
+    };
+    const execMark = canTrim && bar.l <= curTrig ? fillMark(curTrig) : null;
 
-    if (bar.l <= curLiq) {
-      // Did Escape fire BEFORE bar.l hit curLiq?
-      const canEscapeBeforeLiq =
-        hasEscape &&
-        bar.o > curLiq &&
-        dayIntradayDrop < stackMissVelocityDrop &&
-        (trims === 0 || g.escapeMode === 1 || g.escapeMode === 3);
-
-      if (!canEscapeBeforeLiq) {
-        liquidated = true;
-        remSize = 0;
-        realizedPnl = -MARGIN_USD;
-        break;
-      }
+    if (remCol <= 0 || (bar.l <= curLiq && (execMark === null || execMark <= curLiq))) {
+      liquidated = true;
+      remSize = 0;
+      realizedPnl = -MARGIN_USD;
+      break;
     }
 
-    if (hasEscape && bar.l <= curTrig && (trims === 0 || g.escapeMode === 1 || g.escapeMode === 3)) {
-      const execMark = Math.max(curLiq * 1.003, Math.min(bar.o, curTrig) * (1 - stackExtraSlipFrac));
+    if (execMark !== null) {
       // Decide trim fraction based on escapeMode
       let trimFrac = 1.0;
       if (g.escapeMode === 0) {
@@ -490,19 +485,11 @@ function evaluateStrategyOnRealWeek(
           const postCol = MARGIN_USD + realizedPnl;
           const postLiq = (remSize * entry - postCol) / (remSize * (1 - LIVE_PHOENIX_MMR));
           if (bar.l <= postLiq || postCol <= 0) {
-            if (g.escapeMode === 1 || g.escapeMode === 3) {
-              // Continuous/adaptive second trim fires before postLiq unless stack too slow
-              if (dayIntradayDrop < stackMissVelocityDrop) {
-                const exec2 = Math.max(postLiq * 1.004, (postLiq * 1.015) * (1 - stackExtraSlipFrac));
-                const fee2 = remSize * exec2 * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-                realizedPnl += remSize * (exec2 - entry) - fee2;
-                remSize = 0;
-              } else {
-                liquidated = true;
-                remSize = 0;
-                realizedPnl = -MARGIN_USD;
-                break;
-              }
+            const exec2 = fillMark(Math.min(execMark, postLiq * 1.015));
+            if (postCol > 0 && (g.escapeMode === 1 || g.escapeMode === 3) && exec2 > postLiq) {
+              const fee2 = remSize * exec2 * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
+              realizedPnl += remSize * (exec2 - entry) - fee2;
+              remSize = 0;
             } else {
               liquidated = true;
               remSize = 0;
@@ -761,7 +748,7 @@ function evaluateStrategyFull(
     else if (wk.regime === "crash") crashWkPnls.push(r.pnlUsd);
 
     const weekRetOnMargin = r.pnlUsd / MARGIN_USD;
-    equity = Math.max(100, equity * (1 + 0.25 * weekRetOnMargin));
+    equity = Math.max(0, equity * (1 + 0.25 * weekRetOnMargin));
     if (equity > peakEq) peakEq = equity;
     const dd = ((peakEq - equity) / peakEq) * 100;
     if (dd > maxDdPct) maxDdPct = dd;
@@ -1121,21 +1108,13 @@ function evaluateShortOnSqueezeTape(
     const landingNow = pendingArrivalTs !== null && bar.ts >= pendingArrivalTs;
 
     if (bar.high >= curLiq || remCol <= 0) {
-      if (pendingArrivalTs === null || !landingNow) {
-        const prevClose = i > 0 ? tape[i - 1].close : entry;
-        const barSpanPct = (bar.high - prevClose) / Math.max(1e-6, entry);
-        // Outside 1s cliff window, a 1m bar that rose smoothly across trigger (<8% 1m jump) lets 1s keeper escape first
-        const canBeatInside1m = !bar.is1s && pendingArrivalTs === null && delayMs < 60_000 && barSpanPct < 0.08;
-        if (!canBeatInside1m) {
-          liquidated = true;
-          failReason = pendingArrivalTs !== null
-            ? `short_liquidated_in_flight(delay=${delaySec}s,speed=${speedMult.toFixed(2)}x)`
-            : `short_gap_liquidation(speed=${speedMult.toFixed(2)}x)`;
-          remSize = 0;
-          realizedPnl = -MARGIN_USD;
-          break;
-        }
-      }
+      liquidated = true;
+      failReason = pendingArrivalTs !== null
+        ? `short_liquidated_in_flight(delay=${delaySec}s,speed=${speedMult.toFixed(2)}x)`
+        : `short_gap_liquidation(speed=${speedMult.toFixed(2)}x)`;
+      remSize = 0;
+      realizedPnl = -MARGIN_USD;
+      break;
     }
 
     if (landingNow) {
@@ -1588,9 +1567,8 @@ export function runHistoricalEvoSim(seed = 20261207): HistoricalEvoReport {
   const champ = evolvedChampion;
 
   const keyFindings = [
-    `Execution Stack Evolution: Evolution converged 100% on execStack=${EXEC_STACK_NAMES[champ.genome.execStack]} (eliminating +5s browser and +30s public RPC strategies under real 1-second crash & adversarial mutations).`,
-    `All-Regime 1,000-Day Reality (142 real 7-day weeks, 2024-03-13 -> 2026-12-07): Unshielded 12x compounded $10,000 -> $${unsh12.allRegime142Weeks.compoundedEquityFrom10kUsd} (${unsh12.allRegime142Weeks.liquidations} liquidations, ${unsh12.allRegime142Weeks.maxDrawdownPct}% max DD); Handcrafted 12x Full-Shield paid $${hc12.allRegime142Weeks.meanShieldCostPerWeekUsd}/wk premium drag ($${hc12.allRegime142Weeks.compoundedEquityFrom10kUsd} equity); Evolved Champion (${champ.genome.leverage}x, ${ESCAPE_MODE_NAMES[champ.genome.escapeMode]}, trig=${Math.round(champ.genome.escapeTriggerFracOfLiq * 100)}% of liq, shield=${Math.round(champ.genome.shieldCoverageRatio * 100)}% @ ${champ.genome.shieldStrikeFracOfLiq}x liq) compounded $10,000 -> $${champ.allRegime142Weeks.compoundedEquityFrom10kUsd} with ${champ.allRegime142Weeks.liquidations} liquidations, ${champ.real12CrashesAndCliffs.fullDay12SurvivalPct}% real crash survival, and ${champ.adversarialMutations.adversarialSurvivalPct}% adversarial 1.8x-speed survival!`,
-    `OTM vs ATM Shield Discovery: Buying 100% near-the-money (-4%) weekly Crash Shield EVERY single week (even calm/bull weeks) costs ~$2,100-$2,500/wk in premium drag; evolution discovered combining fast <1s Jito/SWQoS Exit Safety with targeted OTM / partial Crash Shield coverage captures bull rallies while still crushing crash & 1.8x adversarial tail risk!`,
+    `Execution stack selected by the evolved champion: ${EXEC_STACK_NAMES[champ.genome.execStack]}.`,
+    `All-Regime 1,000-Day Reality (142 real 7-day weeks, 2024-03-13 -> 2026-12-07): Unshielded 12x compounded $10,000 -> $${unsh12.allRegime142Weeks.compoundedEquityFrom10kUsd} (${unsh12.allRegime142Weeks.liquidations} liquidations, ${unsh12.allRegime142Weeks.maxDrawdownPct}% max DD); Handcrafted 12x Full-Shield paid $${hc12.allRegime142Weeks.meanShieldCostPerWeekUsd}/wk premium drag ($${hc12.allRegime142Weeks.compoundedEquityFrom10kUsd} equity); Evolved Champion (${champ.genome.leverage}x, ${ESCAPE_MODE_NAMES[champ.genome.escapeMode]}, trig=${Math.round(champ.genome.escapeTriggerFracOfLiq * 100)}% of liq, shield=${Math.round(champ.genome.shieldCoverageRatio * 100)}% @ ${champ.genome.shieldStrikeFracOfLiq}x liq) compounded $10,000 -> $${champ.allRegime142Weeks.compoundedEquityFrom10kUsd} with ${champ.allRegime142Weeks.liquidations} liquidations, ${champ.allRegime142Weeks.maxDrawdownPct}% maximum drawdown (maxDrawdownPct), ${champ.real12CrashesAndCliffs.fullDay12SurvivalPct}% real crash survival, and ${champ.adversarialMutations.adversarialSurvivalPct}% adversarial 1.8x-speed survival!`,
   ];
 
   return {

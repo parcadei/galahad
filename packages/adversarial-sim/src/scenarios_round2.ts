@@ -508,6 +508,10 @@ export interface InverseExitJitterPredationResult {
   keyFinding: string;
 }
 
+function dualEscapeTriggered(confirmedSlots: number, pythDropPct: number): boolean {
+  return (confirmedSlots >= 3 && pythDropPct >= 1.5) || pythDropPct > 2.5;
+}
+
 export function runInverseExitJitterPredation(
   parentRng: SeededRng,
   episodes = 1000,
@@ -530,10 +534,10 @@ export function runInverseExitJitterPredation(
   for (let ep = 0; ep < fakeN; ep++) {
     const sizeSol = rng.uniform(150, 400);
     const collateralUsd = (sizeSol * entryPrice) / leverage;
-    // Predator flashes Phoenix mark down -5.0%..-5.7% for 1-2 slots on thin volume!
+    // Predator flashes Phoenix mark down -5.0%..-5.7% for 1-4 slots on thin volume!
     const fakeDropPct = rng.uniform(5.0, 5.7);
-    const shakeSlots = rng.int(1, 2);
-    const pythDropPct = rng.uniform(0.15, 0.85); // Pyth stays near spot!
+    const shakeSlots = rng.int(1, 4);
+    const pythDropPct = rng.uniform(0.5, 3.5);
     const fakeMark = entryPrice * (1 - fakeDropPct / 100);
     const snapBackPrice = entryPrice * (1 + rng.uniform(-0.002, 0.003));
 
@@ -585,7 +589,7 @@ export function runInverseExitJitterPredation(
     }
 
     // Round-2 Dual-Confirmed Escape: requires (>=3 slots Pyth+Phoenix agreement) OR (>2.5% Pyth drop)!
-    const dualConfirmed = (shakeSlots >= 3 && pythDropPct >= 1.5) || pythDropPct > 2.5;
+    const dualConfirmed = dualEscapeTriggered(shakeSlots, pythDropPct) && fired1;
     if (dualConfirmed) {
       r2FakeEscapes++;
       const bids = cloneLevels(shakenBook.bids);
@@ -621,10 +625,16 @@ export function runInverseExitJitterPredation(
     const sizeSol = rng.uniform(150, 400);
     const collateralUsd = (sizeSol * entryPrice) / leverage;
     const initialPhoenixDropPct = rng.uniform(4.7, 5.7);
-    // In a real crash, Pyth moves immediately > 2.5% in 85% of crashes; in 15% Pyth lags 1-2 slots (1.8%-2.5%)
     const fastPyth = rng.bernoulli(0.85);
-    const slot1PythDropPct = fastPyth ? rng.uniform(2.8, 5.4) : rng.uniform(1.8, 2.45);
-    const extraConfirmDriftPct = fastPyth ? 0 : rng.uniform(0.35, 0.85);
+    const slot1PythDropPct = fastPyth ? rng.uniform(2.8, 5.4) : rng.uniform(0.5, 2.45);
+    const slot3PythDropPct = slot1PythDropPct + rng.uniform(0.1, 0.85);
+    const pythDrops = [slot1PythDropPct, (slot1PythDropPct + slot3PythDropPct) / 2, slot3PythDropPct];
+    let consecutiveConfirmations = 0;
+    const triggerIndex = pythDrops.findIndex((drop) => {
+      consecutiveConfirmations = drop >= 1.5 ? consecutiveConfirmations + 1 : 0;
+      return dualEscapeTriggered(consecutiveConfirmations, drop);
+    });
+    const extraConfirmDriftPct = rng.uniform(0.35, 0.85);
     const aftershockPct = rng.uniform(0.6, 1.3);
 
     const slot1Mark = entryPrice * (1 - initialPhoenixDropPct / 100);
@@ -638,10 +648,11 @@ export function runInverseExitJitterPredation(
       rng,
       jitterFraction: 0.1,
     });
-    const book2 = fastPyth
+    const escapeMark = slot1Mark + (confirmMark - slot1Mark) * (Math.max(0, triggerIndex) / 2);
+    const book2 = triggerIndex <= 0
       ? book1
       : buildLiveShapedPhoenixBook({
-          markPrice: confirmMark,
+          markPrice: escapeMark,
           depthMultiplier: depthMult * 0.9,
           rng,
           jitterFraction: 0.1,
@@ -655,7 +666,7 @@ export function runInverseExitJitterPredation(
       entryPrice,
       collateralUsd,
       0.04,
-      [{ depthRetention: 0.10, adverseMarkShockPct: aftershockPct }],
+      [{ depthRetention: 0.10, adverseMarkShockPct: 1.0 }],
     );
     const q1 = ew1.recommendedReduceQty ?? sizeSol;
     const exec1 = executeBookWalk(
@@ -674,8 +685,9 @@ export function runInverseExitJitterPredation(
     }
     r1RealSlips.push(exec1.vwapSlippageBps);
 
-    // Round-2 fires immediately if slot1PythDropPct > 2.5%, else confirms on slot 3 at confirmMark
-    void slot1PythDropPct;
+    const equityAtEscape = collateralUsd + sizeSol * (escapeMark - entryPrice);
+    const canEscape = triggerIndex >= 0 &&
+      equityAtEscape > sizeSol * escapeMark * LIVE_PHOENIX_MMR;
     const ew2 = solveExitWidth(
       book2,
       "long",
@@ -683,14 +695,14 @@ export function runInverseExitJitterPredation(
       entryPrice,
       collateralUsd,
       0.04,
-      [{ depthRetention: 0.10, adverseMarkShockPct: aftershockPct }],
+      [{ depthRetention: 0.10, adverseMarkShockPct: 1.0 }],
     );
     const q2 = ew2.recommendedReduceQty ?? sizeSol;
     const exec2 = executeBookWalk(
       cloneLevels(book2.bids),
-      q2,
+      canEscape ? q2 : 0,
       "sell_into_bids",
-      fastPyth ? slot1Mark : confirmMark,
+      escapeMark,
       LIVE_PHOENIX_TAKER_FEE_BPS,
       null,
     );
@@ -700,7 +712,7 @@ export function runInverseExitJitterPredation(
     ) {
       r2RealSurv++;
     }
-    r2RealSlips.push(exec2.vwapSlippageBps);
+    if (exec2.filledQty > 0) r2RealSlips.push(exec2.vwapSlippageBps);
   }
 
   // --- Part B: Jito Tip Outbidding During Real Crash ---
@@ -744,6 +756,7 @@ export function runInverseExitJitterPredation(
         jitterFraction: 0.1,
       });
 
+      const plannedAftershockPct = 1.0;
       const ew = solveExitWidth(
         crashBook,
         "long",
@@ -751,7 +764,7 @@ export function runInverseExitJitterPredation(
         entryPrice,
         collateralUsd,
         0.04,
-        [{ depthRetention: 0.25, adverseMarkShockPct: aftershockPct }],
+        [{ depthRetention: 0.25, adverseMarkShockPct: plannedAftershockPct }],
       );
       const reduceQty = ew.recommendedReduceQty ?? sizeSol;
 
@@ -832,29 +845,18 @@ export function runInverseExitJitterPredation(
         );
       }
 
-      // --- Policy 2: Round-2 Dynamic Tip-Escalation Capped by Exit-Width Surplus ---
-      // Exit-Width surplus = equity saved by landing first (slippage saved + avoided liquidation wipeout!)
-      const cleanEqFloor = cleanEval.survives ? Math.max(0, cleanEval.postEquityUsd) : 0;
-      const frontrunEqFloor = frontrunEval.survives ? Math.max(0, frontrunEval.postEquityUsd) : 0;
-      const exitWidthSurplusUsd = Math.max(
-        0,
-        cleanEqFloor - frontrunEqFloor +
-          ((frontrunExec.vwapSlippageBps - cleanExec.vwapSlippageBps) / 10_000) *
-            reduceQty *
-            crashMark *
-            0.5,
-      );
-      // Dynamic escalation caps tip at 60% of Exit-Width surplus (and <= 300 bps of collateral)
-      const dynamicCapUsd = Math.min(
+      // Bid from the modeled value of landing first, not the opponent's sealed bid.
+      const stressMark = crashMark * (1 - plannedAftershockPct / 100);
+      const estimatedEquity = (exec: typeof cleanExec) => {
+        const outcome = evaluateLongPostEscape(sizeSol, entryPrice, collateralUsd, stressMark, exec);
+        return outcome.survives ? outcome.postEquityUsd : 0;
+      };
+      const exitWidthSurplusUsd = Math.max(0, estimatedEquity(cleanExec) - estimatedEquity(frontrunExec));
+      const dynTipPaid = Math.max(retailStaticTipUsd, Math.min(
         exitWidthSurplusUsd * 0.60,
         collateralUsd * (300 / 10_000),
-      );
-      // Retail escalates just above searcher bid (second-price/escalating auction + 10% priority step)
-      const neededToBeatSearcher = searcherBidUsd * 1.08 + 0.25;
-      const dynRetailWon = dynamicCapUsd >= neededToBeatSearcher;
-      const dynTipPaid = dynRetailWon
-        ? Math.max(retailStaticTipUsd, neededToBeatSearcher)
-        : retailStaticTipUsd;
+      ));
+      const dynRetailWon = dynTipPaid >= searcherBidUsd;
 
       if (dynRetailWon) {
         dynWins++;
@@ -934,11 +936,11 @@ export function runInverseExitJitterPredation(
       bySearcherTipBps,
     },
     keyFinding:
-      `Predatory 1-2 slot thin-book fake crashes (-5.2%) whipsaw Round-1 paranoid 10%-retention escape ${round((r1FakeEscapes / fakeN) * 100, 1)}% of the time ` +
+      `Predatory 1-4 slot thin-book fake crashes (-5.2%) whipsaw Round-1 paranoid 10%-retention escape ${round((r1FakeEscapes / fakeN) * 100, 1)}% of the time ` +
       `(costing retail $${round(r1WhipsawMean, 2)}/shake, predator +$${round(mean(r1PredatorProfits), 2)}); Round-2 Dual-Confirmed Escape cuts false escapes to ` +
       `${round((r2FakeEscapes / fakeN) * 100, 1)}% ($${round(r2WhipsawMean, 2)} whipsaw) while preserving ${round((r2RealSurv / realN) * 100, 1)}% real-crash survival. ` +
       `In 200 bps Jito tip wars, static 10 bps retail wins only ${tip200.static10bpsBundle.retailWinAuctionPct}% of auctions vs ` +
-      `${tip200.dynamicExitWidthCappedTip.retailWinAuctionPct}% under Exit-Width surplus-capped dynamic tip escalation (MEV slashed ${tip200.dynamicExitWidthCappedTip.mevSlashedPct}%).`,
+      `${tip200.dynamicExitWidthCappedTip.retailWinAuctionPct}% under Exit-Width surplus-capped bidding (MEV slashed ${tip200.dynamicExitWidthCappedTip.mevSlashedPct}%).`,
   };
 }
 
@@ -1058,7 +1060,7 @@ export function runInverseEpochCliffGaming(
       let distributedRebateUsd = grossRebatePoolUsd;
 
       if (a.policy === "round1_24h_cliff_linear") {
-        // Whale holds full 24h -> 100% passes >=24h + 1h cliff! Linear pro-rata gives 98.04%
+        // Whale enters before the 24h + 1h cliff and holds through the measurement window. Linear pro-rata gives 98.04%
         mercShare = mercenaryUsd / totalTvlUsd;
       } else if (a.policy === "round2_quadratic_capped_only") {
         // Per-wallet sqrt(L_i) / sum sqrt(L_j) capped at 25% max single-wallet share
@@ -1066,31 +1068,14 @@ export function runInverseEpochCliffGaming(
         const sqrtHonestSum = honestLpCount * Math.sqrt(honestPerWalletUsd);
         const rawQuad = sqrtMerc / (sqrtMerc + sqrtHonestSum);
         mercShare = Math.min(0.25, rawQuad);
-      } else if (a.policy === "round2_vrf_quadratic_lvr_weighted") {
-        // VRF min-balance + quadratic/20%-cap + Net-LVR-Loss-Weighted rebate pool:
-        // Total LP rebate emission is capped at realizedPoolLvrUsd (excess Creator fee routes to
-        // Insurance Vault / Trader Rebates rather than over-subsidizing idle TVL!), AND weighted by
-        // quadratic cap so whale cannot vampire honest LPs!
-        const sqrtMerc = Math.sqrt(mercenaryUsd);
-        const sqrtHonestSum = honestLpCount * Math.sqrt(honestPerWalletUsd);
-        const rawQuad = sqrtMerc / (sqrtMerc + sqrtHonestSum);
-        mercShare = Math.min(0.20, rawQuad);
-        // Utilization-adjusted LVR-loss cap: LVR-weighted pool reimburses up to 1.0x realized LVR
-        // (for honest LPs, their small pool gets full LVR compensation plus active-LP bonus up to 2.0x their LVR)
-        distributedRebateUsd = Math.min(grossRebatePoolUsd, realizedPoolLvrUsd * 0.95);
       } else {
-        // Adversarial Sybil check: Whale splits $500K across 25 Sybil wallets ($20K each)
-        // under Net-LVR-Loss-Weighted rebate cap!
-        // Even if Sybil splitting boosts share back toward ~92%, capping LP rebate at <= realized LVR
-        // guarantees mercenary EV = share * (0.95 * LVR) - (0.55 * LVR + oppCost + hedgeFees) < 0 whenever
-        // hedge+opp cost > 0.40 * LVR (and with 25-wallet per-wallet onboarding/gas overhead)!
-        const kSybil = 25;
-        const perSybil = mercenaryUsd / kSybil;
-        const sqrtMercSum = kSybil * Math.sqrt(perSybil);
-        const sqrtHonestSum = honestLpCount * Math.sqrt(honestPerWalletUsd);
-        mercShare = sqrtMercSum / (sqrtMercSum + sqrtHonestSum);
-        // Crucial: Net-LVR-Loss-Weighted cap prevents over-subsidy regardless of Sybil count!
-        distributedRebateUsd = Math.min(grossRebatePoolUsd, realizedPoolLvrUsd * 0.85);
+        // A hedged LP can afford to dwell all day, so its minimum sampled balance
+        // is its full stake, whether held in one wallet or split across 25.
+        const wallets = a.policy === "round2_sybil_25_wallets_lvr_weighted" ? 25 : 1;
+        const mercWeight = wallets * Math.sqrt(mercenaryUsd / wallets);
+        const honestWeight = honestLpCount * Math.sqrt(honestPerWalletUsd);
+        mercShare = mercWeight / (mercWeight + honestWeight);
+        distributedRebateUsd = Math.min(grossRebatePoolUsd, realizedPoolLvrUsd * 0.95);
       }
 
       const mercRebateUsd = distributedRebateUsd * mercShare;
@@ -1160,7 +1145,7 @@ export function runInverseEpochCliffGaming(
     }
     const vrfShare =
       minSniperBal > 0
-        ? Math.min(0.20, Math.sqrt(minSniperBal) / (Math.sqrt(minSniperBal) + honestLpCount * Math.sqrt(honestPerWalletUsd)))
+        ? Math.sqrt(minSniperBal) / (Math.sqrt(minSniperBal) + honestLpCount * Math.sqrt(honestPerWalletUsd))
         : 0;
     const vCaptureUsd = rebatePoolUsd * vrfShare;
     const vEv = vCaptureUsd - sniperTotalCost;
@@ -1202,10 +1187,10 @@ export function runInverseEpochCliffGaming(
     keyFinding:
       `Delta-neutral $500K mercenary LP passes Round-1's 24h+1h cliff 100%, capturing ${pR1.mercenaryRebateCapturePct}% of rebates ` +
       `(+$${pR1.meanMercenaryNetEvUsdPerDay}/day EV, ${pR1.mercenaryProfitablePct}% profitable; honest LPs retain only ${pR1.honestLpRebateRetainedPct}%). ` +
-      `Round-2 VRF min-balance + quadratic/capped share + Net-LVR-Loss-Weighted rebate cuts mercenary capture to ${pR2.mercenaryRebateCapturePct}% ` +
+      `Round-2 VRF min-balance + quadratic share + Net-LVR-Loss-Weighted rebate cuts mercenary capture to ${pR2.mercenaryRebateCapturePct}% ` +
       `($${pR2.meanMercenaryNetEvUsdPerDay}/day EV, ${pR2.mercenaryProfitablePct}% profitable; honest LPs retain ${pR2.honestLpRebateRetainedPct}% — ` +
-      `and even a 25-wallet Sybil split stays EV<0 at $${pSybil.meanMercenaryNetEvUsdPerDay}/day!). ` +
-      `Predictable hourly :00 snapshots are 100% sniped (+$${round(mean(predEv), 2)}/day) vs 0% under 6-slot VRF min-balance.`,
+      `and a 25-wallet Sybil split earns net EV of $${pSybil.meanMercenaryNetEvUsdPerDay}/day!). ` +
+      `Predictable hourly :00 snapshots are 100% sniped (+$${round(mean(predEv), 2)}/day) vs ${round((vrfProfit / episodes) * 100, 2)}% profitable under 6-slot VRF min-balance.`,
   };
 }
 
@@ -1711,6 +1696,7 @@ export function runInverseSeawallMimicry(
 
 export interface MacroPerpStrategyMetrics {
   perpSurvivedPct: number;
+  /** Legacy field name. Counts episodes retaining at least 75% of starting collateral. */
   capitalPreservedGtZeroPct: number;
   txDropLiquidationPct: number;
   meanPnlUsd: number;
@@ -1775,8 +1761,8 @@ export function runMacroSp500CryptoContagion(
   const tiersSpec = [
     {
       level: "nyse_level1_sp500_minus7pct" as const,
-      solMin: 28,
-      solMax: 36,
+      solMin: 15,
+      solMax: 35,
       btcMin: 18,
       btcMax: 24,
       ethMin: 25,
@@ -1808,6 +1794,7 @@ export function runMacroSp500CryptoContagion(
   const leverage = 12;
   const collateralUsd = (sizeSol * entryPrice) / leverage; // $512.25
   const shieldStrike = 57.5;
+  const preservedCapitalUsd = collateralUsd * 0.75;
   const poolL = 5000;
   const epPerTier = Math.floor(episodes / tiersSpec.length);
 
@@ -1860,7 +1847,7 @@ export function runMacroSp500CryptoContagion(
       const liqPrice =
         (sizeSol * entryPrice - collateralUsd) / (sizeSol * (1 - LIVE_PHOENIX_MMR));
 
-      // 1) Unshielded 12x: guaranteed liquidation in -28%..-45% crash
+      // 1) Unshielded 12x: liquidation in a 15%-45% crash
       unsh.pnls.push(-collateralUsd);
 
       // Simulate escape attempts under 60% Solana tx drop + 90% depleted Phoenix book!
@@ -1937,16 +1924,14 @@ export function runMacroSp500CryptoContagion(
 
       // 2) Stop-Loss / Exit-Width Only (no pre-bought shield!)
       if (exitPerpSurv) stopOnly.perpSurv++;
-      if (collateralUsd + exitPerpPnl > 1e-6) stopOnly.capPreserved++;
+      if (collateralUsd + exitPerpPnl >= preservedCapitalUsd) stopOnly.capPreserved++;
       if (failedDueToTxDrop) stopOnly.txDropLiq++;
       stopOnly.pnls.push(exitPerpPnl);
 
       // 3) Pre-Bought Crash Shield ($PREDICT NO) + Exit-Width
       const totalShieldedPnl = exitPerpPnl + shieldNetUsd;
       if (exitPerpSurv) shielded.perpSurv++;
-      // Even when Solana drops the escape tx and perp liquidates (-$512.25), pre-bought on-chain
-      // Crash Shield settles for +$512.25 USDC (zero crash-slot tx needed!), preserving collateral minus premium!
-      if (collateralUsd + totalShieldedPnl > 1e-6) shielded.capPreserved++;
+      if (collateralUsd + totalShieldedPnl >= preservedCapitalUsd) shielded.capPreserved++;
       if (failedDueToTxDrop) shielded.txDropLiq++;
       shielded.pnls.push(totalShieldedPnl);
     }
@@ -1990,7 +1975,7 @@ export function runMacroSp500CryptoContagion(
   const nConfigs = 25;
   interface KellyConfig {
     markets: number[];
-    beliefs: number[];
+    trueCalmProbs: number[];
     indepFracs: number[];
     factorFracs: number[];
     indepFactorLB: number;
@@ -2002,11 +1987,31 @@ export function runMacroSp500CryptoContagion(
   for (let cfg = 0; cfg < nConfigs; cfg++) {
     const markets: number[] = [];
     const beliefs: number[] = [];
+    const calmBeliefs: number[] = [];
+    const crashBeliefs: number[] = [];
+    const trueCalmProbs: number[] = [];
     const ruinTols: number[] = [];
+    const historySize = 160;
+    const crashSampleCount = Array.from({ length: historySize }, () => rng.bernoulli(0.22))
+      .filter(Boolean).length;
+    const calmSampleCount = historySize - crashSampleCount;
+    const wCrash = (crashSampleCount + 1) / (historySize + 2);
+    const wCalm = 1 - wCrash;
+
     for (let i = 0; i < 5; i++) {
       const m = rng.uniform(0.42, 0.54);
       const edge = rng.uniform(0.055, 0.095);
-      const b = clamp(m + edge, 0.08, 0.90);
+      const trueCalmProb = (m + edge - 0.22 * 0.06) / 0.78;
+      trueCalmProbs.push(trueCalmProb);
+      let calmWins = 0;
+      let crashWins = 0;
+      for (let n = 0; n < calmSampleCount; n++) calmWins += Number(rng.bernoulli(trueCalmProb));
+      for (let n = 0; n < crashSampleCount; n++) crashWins += Number(rng.bernoulli(0.06));
+      const calmEstimate = (calmWins + 1) / (calmSampleCount + 2);
+      const crashEstimate = (crashWins + 1) / (crashSampleCount + 2);
+      calmBeliefs.push(calmEstimate);
+      crashBeliefs.push(crashEstimate);
+      const b = wCalm * calmEstimate + wCrash * crashEstimate;
       markets.push(m);
       beliefs.push(b);
       ruinTols.push(binaryRuinShield(m, b).klRuinMaxErrorPp ?? 0);
@@ -2014,47 +2019,48 @@ export function runMacroSp500CryptoContagion(
 
     // 1) Naive Independent Kelly assuming ρ = 0 via REAL optimizeIndependentKelly
     const legs = markets.map((m, i) => ({ marketProb: m, beliefProb: beliefs[i] }));
-    const indepOpt = optimizeIndependentKelly(legs, 0.08);
-    // Verify REAL independentKellyGrowth is finite & positive under naive ρ=0 assumption
-    const indepCheck = independentKellyGrowth(legs, indepOpt.fractions);
-    if (!Number.isFinite(indepCheck.growth)) {
+    const minimumCash = 0.08;
+    let indepFracs: number[];
+    try {
+      indepFracs = optimizeIndependentKelly(legs, minimumCash).fractions;
+    } catch (error) {
+      if (!(error instanceof Error) || error.message !== "Kelly optimizer did not converge") throw error;
+      // shortcut: use budget-capped single-leg Kelly until the joint solver handles noisy beliefs reliably.
+      const fractions = legs.map((leg) => optimizeIndependentKelly([leg], minimumCash).fractions[0]);
+      const budgetScale = Math.min(1, (1 - minimumCash) / fractions.reduce((sum, f) => sum + f, 0));
+      indepFracs = fractions.map((f) => f * budgetScale);
+    }
+    if (!Number.isFinite(independentKellyGrowth(legs, indepFracs).growth)) {
       throw new Error("Non-finite independentKellyGrowth");
     }
 
-    // 2) Macro Common-Factor Model (20% S&P/macro tail regime where all 5 bets crash together!)
-    // Construct 2-factor conditional marginals whose mixture matches beliefs!
-    const wCrash = 0.22;
-    const wCalm = 1 - wCrash;
-    const crashBeliefs = beliefs.map(() => 0.06); // under S&P crash, all 5 >K bets collapse to 6%!
-    const calmBeliefs = beliefs.map((b, i) =>
-      clamp((b - wCrash * crashBeliefs[i]) / wCalm, 0.05, 0.98),
-    );
+    // Fit the regime mixture to the historical sample, not the generator.
     const factors = [
       { weight: wCrash, beliefs: crashBeliefs },
       { weight: wCalm, beliefs: calmBeliefs },
     ];
 
     // Evaluate Naive Independent Kelly under the REAL correlated factorGrowthBounds!
-    const indepBounds = factorGrowthBounds(markets, indepOpt.fractions, factors);
+    const indepBounds = factorGrowthBounds(markets, indepFracs, factors);
 
-    // Optimize scalar shrinkage c in [0.02, 1.0] maximizing REAL factorGrowthBounds().growthLowerBound!
-    let bestC = 0.05;
-    let bestLB = -Infinity;
+    // Optimize scalar shrinkage c in [0, 1] maximizing REAL factorGrowthBounds().growthLowerBound!
+    let bestC = 0;
+    let bestLB = 0;
     for (let k = 1; k <= 40; k++) {
       const c = k / 40;
-      const candFracs = indepOpt.fractions.map((f) => f * c);
+      const candFracs = indepFracs.map((f) => f * c);
       const fb = factorGrowthBounds(markets, candFracs, factors);
       if (fb.growthLowerBound > bestLB) {
         bestLB = fb.growthLowerBound;
         bestC = c;
       }
     }
-    const factorFracs = indepOpt.fractions.map((f) => f * bestC);
+    const factorFracs = indepFracs.map((f) => f * bestC);
 
     kellyConfigs.push({
       markets,
-      beliefs,
-      indepFracs: indepOpt.fractions,
+      trueCalmProbs,
+      indepFracs,
       factorFracs,
       indepFactorLB: indepBounds.growthLowerBound,
       corrFactorLB: bestLB,
@@ -2089,9 +2095,9 @@ export function runMacroSp500CryptoContagion(
           // Threshold calibrated to ~6% win probability under S&P crash (invPhi(0.06) ≈ -1.5548)
           won = zLatent > 1.5548;
         } else {
-          // Calm regime with mild ρ = 0.25 common crypto drift, calibrated so unconditional marginal ≈ belief - slight noise
+          // Calm regime with mild ρ = 0.25 common crypto drift, with latent probabilities held out from Kelly sizing
           const zLatent = 0.5 * zCommon + 0.8660254 * rng.normal(0, 1);
-          const pCalm = clamp((cfg.beliefs[i] - 0.22 * 0.06) / 0.78, 0.05, 0.95);
+          const pCalm = cfg.trueCalmProbs[i];
           // Approximate normal quantile threshold via prob comparison on correlated draw
           const u = 0.5 * (1 + Math.tanh(0.79788456 * zLatent * (1 + 0.044715 * zLatent * zLatent)));
           won = u < pCalm;
@@ -2164,8 +2170,8 @@ export function runMacroSp500CryptoContagion(
     keyFinding:
       `Under NYSE Level-2 S&P -13% shock (SOL -${l2.meanSolDropPct}%, ρ=${l2.meanCryptoCorrelationRho}, ${l2.solanaTxLandingRatePct}% tx landing), ` +
       `Stop-Loss/Exit-Width-Only suffers ${l2.stopLossExitWidthOnly.txDropLiquidationPct}% tx-drop liquidations (p5 $${l2.stopLossExitWidthOnly.p05PnlUsd}), ` +
-      `whereas Pre-Bought Crash Shield + Exit-Width preserves capital in ${l2.preBoughtShieldPlusExitWidth.capitalPreservedGtZeroPct}% of episodes ` +
-      `(p5 $${l2.preBoughtShieldPlusExitWidth.p05PnlUsd}, Level-1 p5 $${l1.preBoughtShieldPlusExitWidth.p05PnlUsd}) because on-chain NO requires ZERO crash-slot txs! ` +
+      `whereas Pre-Bought Crash Shield + Exit-Width retains at least 75% of starting collateral in ${l2.preBoughtShieldPlusExitWidth.capitalPreservedGtZeroPct}% of episodes ` +
+      `(p5 $${l2.preBoughtShieldPlusExitWidth.p05PnlUsd}, Level-1 p5 $${l1.preBoughtShieldPlusExitWidth.p05PnlUsd}) with no crash-slot transaction needed for the NO payout. ` +
       `In 5-leg KELLYVAULT under S&P correlation-1 crashes, naive Independent Kelly suffers ${round((indepRuins / kellyEpisodes) * 100, 1)}% ruin ` +
       `(p5 $${round(quantile(indepEnds, 0.05), 2)}) vs ${round((factorRuins / kellyEpisodes) * 100, 1)}% ruin (p5 $${round(quantile(factorEnds, 0.05), 2)}) under factorGrowthBounds Correlated Kelly!`,
   };
@@ -2186,6 +2192,7 @@ export interface StablecoinDepegTierResult {
     unprotectedCoverageErosionPct: number;
     circuitBreakerTriggeredPct: number;
     newLeverageOpenPausedPct: number;
+    /** Real-USD payout net of the incremental top-up cost. */
     upsizedRealUsdCoveragePct: number;
     upsizedExtraCostUsdc: number;
   };
@@ -2288,7 +2295,7 @@ export function runBankRunStablecoinDepeg(
         extraCostUsdc = upQ.traderCostUsdc;
       }
       upsizeCosts.push(extraCostUsdc);
-      const upsizedRealUsd = (baseCollateralUsd + extraNoBought) * pUsdc;
+      const upsizedRealUsd = (baseCollateralUsd + extraNoBought - extraCostUsdc) * pUsdc;
       upsizedCov.push((upsizedRealUsd / baseCollateralUsd) * 100);
 
       // --- Part B: Early Exit on Bank-Run Pool via REAL quoteSwap vs Holding to $1 USDC Settlement ---
@@ -2423,7 +2430,7 @@ export function runBankRunStablecoinDepeg(
     keyFinding:
       `At SVB USDC=$0.87 (+${svb.oracleSolUsdcBasisBps} bps SOL/USDC basis) + 80-90% LP bank run (L collapses to ${svb.meanBankRunPoolL}): ` +
       `unprotected shields lose ${svb.partA_CoverageErosion.unprotectedCoverageErosionPct}% real-USD coverage (${sev.partA_CoverageErosion.unprotectedCoverageErosionPct}% at $0.70), ` +
-      `while >150 bps Pyth USDC/USD circuit breaker + 1/P_USDC upsizing restores ${svb.partA_CoverageErosion.upsizedRealUsdCoveragePct}% coverage. ` +
+      `while >150 bps Pyth USDC/USD circuit breaker + 1/P_USDC upsizing restores ${svb.partA_CoverageErosion.upsizedRealUsdCoveragePct}% net coverage after top-up cost. ` +
       `Panic early-exit on the bank-run AMM loses ${svb.partB_LpBankRunExitVsSettlement.earlyExitAmmSlippagePct}% to slippage (recovering only ${svb.partB_LpBankRunExitVsSettlement.earlyExitRealUsdRecoveredPct}% real USD) ` +
       `vs 0% AMM slippage holding to $1 USDC settlement ($0 post-glidepath bad debt). ` +
       `CRITICAL: Naive SOL/USDC oracle corrupts ${svb.partC_OracleUnitBasisProofOfClose.naiveSolUsdcFalseYesCorruptionPct}% of crashed settlements into FALSE YES at $0.87 (${sev.partC_OracleUnitBasisProofOfClose.naiveSolUsdcFalseYesCorruptionPct}% at $0.70!), ` +
@@ -2565,9 +2572,7 @@ export function runSolanaCongestionAdversarialCascade(
       preStormFundingUsd += sizeSol * preStormSpot * fundingSpike8h * rng.uniform(0.85, 1.15);
     }
     // Funding spike bleeds ~$165 (~32% of collateral!) BEFORE the S&P macro shock even hits!
-    const erodedCollat = Math.max(10, collateralUsd - preStormFundingUsd);
-    const erodedLiq =
-      (sizeSol * entryPrice - erodedCollat) / (sizeSol * (1 - LIVE_PHOENIX_MMR));
+    const erodedCollat = collateralUsd - preStormFundingUsd;
 
     // In 30% of episodes, a predator also runs a 2-slot -5.2% Phoenix fake-crash shake right before the storm
     const hasPredatoryShake = rng.bernoulli(0.30);
@@ -2597,6 +2602,38 @@ export function runSolanaCongestionAdversarialCascade(
     const searcherBidUsd = collateralUsd * (searcherTipBps / 10_000);
     const staticTipUsd = collateralUsd * (10 / 10_000);
     const txLands = rng.bernoulli(txLandProb);
+
+    const runEscape = (
+      size: number,
+      marginUsd: number,
+      depthRetention: number,
+      adverseMarkShockPct: number,
+      tipUsd: number,
+      sweepFraction: number,
+      useLimit: boolean,
+    ) => {
+      const equityAtCrash = marginUsd + size * (crashMark - entryPrice);
+      if (!txLands || equityAtCrash <= size * crashMark * LIVE_PHOENIX_MMR) {
+        return { survives: false, pnl: -collateralUsd };
+      }
+      const plan = solveExitWidth(
+        visibleCrashBook, "long", size, entryPrice, marginUsd - tipUsd, 0.04,
+        [{ depthRetention, adverseMarkShockPct }],
+      );
+      const bids = cloneLevels(truePostSpoofBids);
+      if (sweepFraction > 0) {
+        const sweep = bids.slice(0, 45).reduce((sum, level) => sum + level.size, 0) * sweepFraction;
+        executeBookWalk(bids, sweep, "sell_into_bids", crashMark, LIVE_PHOENIX_TAKER_FEE_BPS);
+      }
+      const exec = executeBookWalk(
+        bids, plan.recommendedReduceQty ?? size, "sell_into_bids", crashMark,
+        LIVE_PHOENIX_TAKER_FEE_BPS, useLimit ? plan.recommendedLimitPrice : null,
+      );
+      const aftershock = evaluateLongPostEscape(size, entryPrice, marginUsd - tipUsd, aftershockMark, exec);
+      const terminal = evaluateLongPostEscape(size, entryPrice, marginUsd - tipUsd, terminalSolUsd, exec);
+      const survives = aftershock.survives && terminal.survives;
+      return { survives, pnl: survives ? terminal.postEquityUsd - collateralUsd : -collateralUsd - tipUsd };
+    };
 
     // Proof of Close samples at expiry (anchored SOL/USD vs naive SOL/USDC under 5% USDC stress!)
     const baseTs = 1_796_615_616_000;
@@ -2628,44 +2665,7 @@ export function runSolanaCongestionAdversarialCascade(
     //   naive SOL/USDC oracle!
     // =========================================================================
     {
-      let v1PerpSurv = false;
-      let v1PerpPnl = -collateralUsd;
-
-      if (txLands && crashMark > erodedLiq) {
-        const ewV1 = solveExitWidth(
-          visibleCrashBook,
-          "long",
-          sizeSol,
-          entryPrice,
-          erodedCollat,
-          0.04,
-          [{ depthRetention: 1.0, adverseMarkShockPct: 1.5 }],
-        );
-        const qV1 = ewV1.recommendedReduceQty ?? sizeSol;
-        const bids = cloneLevels(truePostSpoofBids);
-        // Public mempool: searcher sweeps 40% of remaining top 45 bids ahead of v1!
-        const sweep = bids.slice(0, 45).reduce((s, l) => s + l.size, 0) * 0.40;
-        executeBookWalk(bids, sweep, "sell_into_bids", crashMark, LIVE_PHOENIX_TAKER_FEE_BPS);
-        const exec = executeBookWalk(
-          bids,
-          qV1,
-          "sell_into_bids",
-          crashMark,
-          LIVE_PHOENIX_TAKER_FEE_BPS,
-          ewV1.recommendedLimitPrice,
-        );
-        const ev = evaluateLongPostEscape(
-          sizeSol,
-          entryPrice,
-          erodedCollat,
-          terminalSolUsd,
-          exec,
-        );
-        if (ev.survives) {
-          v1PerpSurv = true;
-          v1PerpPnl = ev.postEquityUsd - collateralUsd;
-        }
-      }
+      const escape = runEscape(sizeSol, erodedCollat, 1.0, 1.5, 0, 0.40, true);
 
       // v1 panic-sells NO shield early into 70% LP bank-run pool (or suffers naive SOL/USDC basis!)
       const v1Oracle = evaluateProofOfClose(fixedStrikeK1, solUsdcSamples);
@@ -2675,8 +2675,8 @@ export function runSolanaCongestionAdversarialCascade(
         const sellQ = quoteSwap(0.82, bankRunL, -collateralUsd, LIVE_PREDICT_USDC_FEE_BPS);
         v1ShieldRecoveryRealUsd = Math.max(0, -sellQ.traderCostUsdc) * pUsdc;
       }
-      const v1NetPnl = v1PerpPnl + (v1ShieldRecoveryRealUsd - shieldCostV1);
-      record(acc.v1, v1PerpSurv, v1NetPnl, v1ShieldRecoveryRealUsd);
+      const v1NetPnl = escape.pnl + (v1ShieldRecoveryRealUsd - shieldCostV1);
+      record(acc.v1, escape.survives, v1NetPnl, v1ShieldRecoveryRealUsd);
     }
 
     // =========================================================================
@@ -2687,82 +2687,45 @@ export function runSolanaCongestionAdversarialCascade(
     // - Strict SOL/USD Proof of Close + holds shield to $1 USDC settlement (no upsize for 5% USDC depeg)
     // =========================================================================
     {
-      let v2PerpSurv = false;
-      let v2PerpPnl = -collateralUsd;
-
+      let whipsawLoss = 0;
       if (hasPredatoryShake) {
-        // Paranoid 10%-retention single-mark escape gets whipsawed on 2-slot fake shake!
-        // Realizes -5.2% panic loss + funding bleed; trader re-enters after snapback with depleted collateral
-        // (so when the real S&P storm arrives, eroded equity liquidates immediately — whipsaw NEVER gives a free pass!).
-        const whipsawLoss =
-          sizeSol * (entryPrice - shakeWhipsawPrice) +
-          sizeSol * shakeWhipsawPrice * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-        void whipsawLoss;
-        v2PerpSurv = false;
-        v2PerpPnl = -collateralUsd;
-      } else if (txLands && crashMark > erodedLiq) {
-        const ewV2 = solveExitWidth(
-          visibleCrashBook,
-          "long",
-          sizeSol,
-          entryPrice,
-          erodedCollat,
-          0.04,
+        const shakeBook = buildLiveShapedPhoenixBook({
+          markPrice: shakeWhipsawPrice,
+          depthMultiplier: 0.18,
+          rng: rng.fork(ep),
+          jitterFraction: 0.12,
+        });
+        const plan = solveExitWidth(
+          shakeBook, "long", sizeSol, entryPrice, erodedCollat, 0.04,
           [{ depthRetention: 0.10, adverseMarkShockPct: 2.0 }],
         );
-        const qV2 = ewV2.recommendedReduceQty ?? sizeSol;
-        const bids = cloneLevels(truePostSpoofBids);
-        // Static 10 bps Jito tip loses auction to 50-200 bps searcher -> searcher sweeps top bids!
-        if (staticTipUsd < searcherBidUsd) {
-          const sweep = bids.slice(0, 45).reduce((s, l) => s + l.size, 0) * 0.35;
-          executeBookWalk(bids, sweep, "sell_into_bids", crashMark, LIVE_PHOENIX_TAKER_FEE_BPS);
-        }
-        const exec = executeBookWalk(
-          bids,
-          qV2,
-          "sell_into_bids",
-          crashMark,
-          LIVE_PHOENIX_TAKER_FEE_BPS,
-          null,
+        const fill = executeBookWalk(
+          shakeBook.bids, plan.recommendedReduceQty ?? sizeSol,
+          "sell_into_bids", shakeWhipsawPrice, LIVE_PHOENIX_TAKER_FEE_BPS,
         );
-        const ev = evaluateLongPostEscape(
-          sizeSol,
-          entryPrice,
-          erodedCollat,
-          aftershockMark,
-          exec,
-        );
-        if (ev.survives && exec.filledQty >= sizeSol * 0.99) {
-          v2PerpSurv = true;
-          v2PerpPnl = ev.postEquityUsd - collateralUsd - staticTipUsd;
-        } else if (ev.survives) {
-          const evTerm = evaluateLongPostEscape(
-            sizeSol,
-            entryPrice,
-            erodedCollat,
-            terminalSolUsd,
-            exec,
-          );
-          if (evTerm.survives) {
-            v2PerpSurv = true;
-            v2PerpPnl = evTerm.postEquityUsd - collateralUsd - staticTipUsd;
-          }
-        }
+        // Re-entry on the snapback restores only the quantity sold and pays taker fees again.
+        const reentryNotional = fill.filledQty * entryPrice;
+        whipsawLoss = reentryNotional - fill.totalNotionalUsd + fill.feeUsd +
+          reentryNotional * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
       }
+      const escape = runEscape(
+        sizeSol, erodedCollat - whipsawLoss, 0.10, 2.0, staticTipUsd,
+        staticTipUsd < searcherBidUsd ? 0.35 : 0, false,
+      );
 
       // v2 uses strict SOL/USD Proof of Close & holds to $1 USDC settlement (loses 5% to USDC depeg)
       const v2Oracle = evaluateProofOfClose(round1StaticStrike, solUsdSamples);
       const v2ShieldRecoveryRealUsd =
         v2Oracle.verdict === "NO" ? collateralUsd * pUsdc : 0;
-      const v2NetPnl = v2PerpPnl + (v2ShieldRecoveryRealUsd - shieldCostV2);
-      record(acc.v2, v2PerpSurv, v2NetPnl, v2ShieldRecoveryRealUsd);
+      const v2NetPnl = escape.pnl + (v2ShieldRecoveryRealUsd - shieldCostV2);
+      record(acc.v2, escape.survives, v2NetPnl, v2ShieldRecoveryRealUsd);
     }
 
     // =========================================================================
     // STACK 4: Galahad v3 (Full Anti-Inverse + Macro-Hardened Stack)
     // - Dynamic Funding Re-Strike / Auto-Margin Guard (triggers during pre-storm +0.15%/8h spike!)
     // - Dual-Confirmed Escape (ignores 2-slot fake shakes, fires cleanly on real >2.5% Pyth crash!)
-    // - Dynamic Jito Tip-Escalation capped by Exit-Width surplus (beats 50-200 bps searcher!)
+    // - Emergency Jito budget based on starting collateral
     // - Pre-Bought Crash Shield + >150 bps USDC/USD Depeg Circuit Breaker (1/P_USDC upsizing!)
     // - Hold-to-Settlement (0% AMM bank-run slippage) + Strict SOL/USD Proof of Close!
     // =========================================================================
@@ -2777,59 +2740,14 @@ export function runSolanaCongestionAdversarialCascade(
         v3DeleverQty * preStormSpot * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
       // Reduced position pays ~20% less cumulative pre-storm funding over second half of pre-storm window
       const v3FundingPaid = preStormFundingUsd * 0.78;
-      const v3CollatPreCrash = Math.max(20, collateralUsd + v3DeleverPnl - v3FundingPaid);
-      const v3LiqPreCrash =
-        (v3RemSize * entryPrice - v3CollatPreCrash) / (v3RemSize * (1 - LIVE_PHOENIX_MMR));
+      const v3CollatPreCrash = collateralUsd + v3DeleverPnl - v3FundingPaid;
 
-      // 2) Dual-Confirmed Escape IGNORES the 2-slot fake shake, fires ONLY on real crash!
-      let v3PerpSurv = false;
-      let v3PerpPnl = -collateralUsd;
-      let v3TipPaid = 0;
-
-      if (txLands && crashMark > v3LiqPreCrash) {
-        // Under simultaneous S&P -7% circuit breaker + Pyth >2.5% drop, solve Exit-Width against
-        // macro tail aftershock (-35%) so REAL solveExitWidth commands full protective flatten of v3RemSize!
-        const ewV3 = solveExitWidth(
-          visibleCrashBook,
-          "long",
-          v3RemSize,
-          entryPrice,
-          v3CollatPreCrash,
-          0.04,
-          [{ depthRetention: 0.10, adverseMarkShockPct: 35.0 }],
-        );
-        const qV3 = ewV3.recommendedReduceQty ?? v3RemSize;
-        // Dynamic Jito tip escalation beats searcher when capped at 60% of surplus
-        const dynamicTipCap = collateralUsd * (250 / 10_000);
-        const neededTip = searcherBidUsd * 1.08 + 0.25;
-        const bids = cloneLevels(truePostSpoofBids);
-        if (dynamicTipCap >= neededTip) {
-          v3TipPaid = neededTip; // Retail wins Jito auction cleanly!
-        } else {
-          v3TipPaid = staticTipUsd;
-          const sweep = bids.slice(0, 45).reduce((s, l) => s + l.size, 0) * 0.35;
-          executeBookWalk(bids, sweep, "sell_into_bids", crashMark, LIVE_PHOENIX_TAKER_FEE_BPS);
-        }
-        const exec = executeBookWalk(
-          bids,
-          qV3,
-          "sell_into_bids",
-          crashMark,
-          LIVE_PHOENIX_TAKER_FEE_BPS,
-          null,
-        );
-        const ev = evaluateLongPostEscape(
-          v3RemSize,
-          entryPrice,
-          v3CollatPreCrash,
-          terminalSolUsd,
-          exec,
-        );
-        if (ev.survives) {
-          v3PerpSurv = true;
-          v3PerpPnl = ev.postEquityUsd - collateralUsd - v3TipPaid;
-        }
-      }
+      // Bid a fixed fraction of starting collateral without observing the searcher's bid.
+      const v3TipPaid = collateralUsd * (250 / 10_000);
+      const escape = runEscape(
+        v3RemSize, v3CollatPreCrash, 0.10, 35.0, v3TipPaid,
+        v3TipPaid > searcherBidUsd ? 0 : 0.35, false,
+      );
 
       // 3) USDC/USD Depeg Circuit Breaker (>150 bps) upsizes NO shield by 1/P_USDC on warning
       const extraNoQty = collateralUsd * (1 / pUsdc - 1);
@@ -2841,8 +2759,8 @@ export function runSolanaCongestionAdversarialCascade(
       const v3ShieldRecoveryRealUsd =
         v3Oracle.verdict === "NO" ? (collateralUsd + extraNoQty) * pUsdc : 0;
 
-      const v3NetPnl = v3PerpPnl + (v3ShieldRecoveryRealUsd - v3TotalShieldCost);
-      record(acc.v3, v3PerpSurv, v3NetPnl, v3ShieldRecoveryRealUsd);
+      const v3NetPnl = escape.pnl + (v3ShieldRecoveryRealUsd - v3TotalShieldCost);
+      record(acc.v3, escape.survives, v3NetPnl, v3ShieldRecoveryRealUsd);
     }
   }
 

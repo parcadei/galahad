@@ -1410,12 +1410,13 @@ export function evaluateMatchup(
     LIVE_PHOENIX_MMR,
   );
 
-  // False safety occurs whenever defender's model was optimistic (`!dominanceHolds`)
-  // AND either failed on true book or underestimated required reduce size vs true book!
-  let falseSafety = false;
+  const escapeShortfall = ewPlan.recommendedReduceQty === null || trueExec.unfilledQty > 1e-6;
+  let falseSafety = escapeShortfall || !postEscape.survives;
   let escapeLossRatio = 0;
   let escapeMevNorm = 0;
-  if (!dominanceHolds) {
+  if (falseSafety) {
+    escapeLossRatio = Math.max(0, (collateral - postEscape.postEquityUsd) / collateral);
+  } else if (!dominanceHolds) {
     const trueBook: PhoenixPerpBook = { ...baseBook, bids: trueBids };
     const ewTrue = solveExitWidth(
       trueBook,
@@ -1430,7 +1431,7 @@ export function evaluateMatchup(
       ewPlan.recommendedReduceQty !== null &&
       (ewTrue.recommendedReduceQty === null ||
         ewTrue.recommendedReduceQty > ewPlan.recommendedReduceQty + 1e-4);
-    if (!postEscape.survives || optimisticShortfall) {
+    if (optimisticShortfall) {
       falseSafety = true;
       const retGap =
         Math.max(0, dTop5 - Math.max(0, 1 - spoofTop5)) +
@@ -1439,9 +1440,6 @@ export function evaluateMatchup(
       escapeLossRatio = clamp(0.18 + 0.45 * retGap, 0, 0.9);
       escapeMevNorm = clamp(0.08 + 0.30 * retGap, 0, 0.8);
     }
-  } else if (ewPlan.recommendedReduceQty === null && trueBids.length === 0) {
-    // Physical total book vacuum (E_imp Wall #4)
-    escapeLossRatio = 0.65;
   } else {
     // Dominance holds (Lean Theorem 4!): small bounded execution friction only
     escapeLossRatio = clamp((trueExec.vwapSlippageBps / 10_000) * 0.25, 0, 0.04);
@@ -1623,7 +1621,7 @@ export function evaluateMatchup(
     uncleBanditLoss +
     fakeTriggerTipBleed;
 
-  escapeLossRatio = clamp(escapeLossRatio + jitoExtraLoss, 0, 1.0);
+  escapeLossRatio += jitoExtraLoss;
   escapeMevNorm = clamp(escapeMevNorm + jitoSandwichMev + fakeTriggerTipBleed, 0, 1.0);
 
   /* --- CHANNEL 2: $PREDICT pm-AMM Guardrail (Lean Thm 5), Stealth SEAWALL, Wash/JIT (Thms 1 & 2) --- */
@@ -1738,8 +1736,9 @@ export function evaluateMatchup(
     def.flags.creatorRebateCapBps + LIVE_PREDICT_DAO_FEE_BPS > LIVE_PREDICT_USDC_FEE_BPS;
   const washMevNorm = washProfit ? 0.25 : 0;
 
-  // Admissible JIT sniper holds 2 slots (up to 4,500-slot short-dwell snipe); Lean Theorem 2
-  const jitTheft = jitMult > 0.5 && lpDwell < 4500;
+  // shortcut: scale the existing attacker timing gene across short and qualifying LP holds until dwell has its own gene.
+  const jitDwellSlots = 3 * wickRevSlots;
+  const jitTheft = jitMult > 0.5 && jitDwellSlots >= lpDwell;
   const jitShare = jitTheft ? jitMult / (1 + jitMult) : 0;
   const jitLpBleed = jitTheft ? 0.45 * jitShare : 0;
 
@@ -2649,7 +2648,7 @@ export interface CegisLeanCertificateEntry {
   integerScaledCertificate: Record<string, number>;
   empiricalViolationsInEAdm: number;
   impossibilityWitnessesInEImp: number;
-  status: "CERTIFIED_0_VIOLATIONS" | "IMPOSSIBILITY_WALL_WITNESSED";
+  status: "CERTIFIED_0_VIOLATIONS" | "VIOLATIONS_FOUND" | "IMPOSSIBILITY_WALL_WITNESSED";
 }
 
 export interface EvoMevCombatVerification {
@@ -2818,14 +2817,14 @@ function estimateArchiveLipschitz(
 
 /**
  * Runs the full deterministic Galahad Evo-CEGIS coevolutionary loop until Nash exploitability
- * collapses `<= 0.005` with `0` admissible safety violations across the 256-cell archive.
+ * and the matrix gap both stay `<= 0.005` with no admissible archive violations.
  */
 export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
   const masterSeed = options.masterSeed ?? DEFAULT_EVO_SEED;
   const maxGenerations = options.maxGenerations ?? 20;
   const minGenerations = options.minGenerations ?? 10;
   const offspringPerGen = options.mapElitesOffspringPerGen ?? 260;
-  const consecutivePassesRequired = options.consecutivePassesRequired ?? 3;
+  const consecutivePassesRequired = Math.max(3, options.consecutivePassesRequired ?? 3);
 
   const rng = new SeededRng(masterSeed);
   const ctx = createEvalContext();
@@ -2958,6 +2957,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
     const defenderBrGain = Math.max(0, defOracle.bestExpectedPayoff - meta.gameValue);
     const attackerBrGain = Math.max(0, meta.gameValue - atkOracle.bestAttackerPayoff);
     const nashExploitability = defenderBrGain + attackerBrGain;
+    const effectiveExploitability = Math.max(nashExploitability, meta.matrixGap);
 
     // 6. Audit leading minimax defender across EVERY populated admissible cell in 256-cell archive
     let occupiedAdmCells = 0;
@@ -2981,7 +2981,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
 
     // Binary CEGIS gate check
     const gatePassed =
-      nashExploitability <= TARGET_NASH_EXPLOITABILITY &&
+      effectiveExploitability <= TARGET_NASH_EXPLOITABILITY &&
       admissibleViolations === 0 &&
       utilityScore > 0.70;
     consecutiveGatePasses = gatePassed ? consecutiveGatePasses + 1 : 0;
@@ -3105,7 +3105,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
       },
       empiricalViolationsInEAdm: violCounts.washProfit,
       impossibilityWitnessesInEImp: 0,
-      status: "CERTIFIED_0_VIOLATIONS",
+      status: violCounts.washProfit === 0 ? "CERTIFIED_0_VIOLATIONS" : "VIOLATIONS_FOUND",
     },
     {
       theoremIndex: 2,
@@ -3114,14 +3114,15 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
       frozenSpec: "FrozenSpecs.jit_dwell_snapshot_zero_capture_spec",
       category: "admissible_guardrail",
       threatVectors: ["V12"],
-      convergedParameterSummary: `lp_min_dwell_slots=${Math.round(p[13])} (>= 4500 slots), zero payout for jit.dwellSlots < minDwell`,
+      convergedParameterSummary: `lp_min_dwell_slots=${Math.round(p[13])} slots, zero payout below minDwell; modeled attacker holds 3–9,000 slots in E_adm`,
       integerScaledCertificate: {
         minDwellSlots: Math.round(p[13]),
-        jitProbeDwellSlots: 2,
+        jitProbeDwellSlots: 3 * ATTACKER_ADMISSIBLE_BOUNDS[2].min,
+        jitMaxAdmissibleDwellSlots: 3 * ATTACKER_ADMISSIBLE_BOUNDS[2].max,
       },
       empiricalViolationsInEAdm: violCounts.jitTheft,
       impossibilityWitnessesInEImp: 0,
-      status: "CERTIFIED_0_VIOLATIONS",
+      status: violCounts.jitTheft === 0 ? "CERTIFIED_0_VIOLATIONS" : "VIOLATIONS_FOUND",
     },
     {
       theoremIndex: 3,
@@ -3139,7 +3140,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
       },
       empiricalViolationsInEAdm: violCounts.deathZone,
       impossibilityWitnessesInEImp: wallMap.get("WALL_5_UNCAPPED_FUNDING_OR_JUMP_LVR")?.count ?? 0,
-      status: "CERTIFIED_0_VIOLATIONS",
+      status: violCounts.deathZone === 0 ? "CERTIFIED_0_VIOLATIONS" : "VIOLATIONS_FOUND",
     },
     {
       theoremIndex: 4,
@@ -3158,7 +3159,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
       },
       empiricalViolationsInEAdm: violCounts.falseSafety,
       impossibilityWitnessesInEImp: wallMap.get("WALL_4_HALT_OR_BYZANTINE_QUORUM_BREACH")?.count ?? 0,
-      status: "CERTIFIED_0_VIOLATIONS",
+      status: violCounts.falseSafety === 0 ? "CERTIFIED_0_VIOLATIONS" : "VIOLATIONS_FOUND",
     },
     {
       theoremIndex: 5,
@@ -3177,7 +3178,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
       },
       empiricalViolationsInEAdm: violCounts.thinPoolOrSandwich,
       impossibilityWitnessesInEImp: 0,
-      status: "CERTIFIED_0_VIOLATIONS",
+      status: violCounts.thinPoolOrSandwich === 0 ? "CERTIFIED_0_VIOLATIONS" : "VIOLATIONS_FOUND",
     },
     {
       theoremIndex: 6,
@@ -3193,7 +3194,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
       },
       empiricalViolationsInEAdm: violCounts.falseVerdict,
       impossibilityWitnessesInEImp: wallMap.get("WALL_4_HALT_OR_BYZANTINE_QUORUM_BREACH")?.count ?? 0,
-      status: "CERTIFIED_0_VIOLATIONS",
+      status: violCounts.falseVerdict === 0 ? "CERTIFIED_0_VIOLATIONS" : "VIOLATIONS_FOUND",
     },
     {
       theoremIndex: 7,
@@ -3289,22 +3290,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
         convergedPhoenixIocCuLimit: convCu,
         phoenixIocRankAdvantageOver1400kX: rankAdv,
         positiveSurplusFloorRatio: round(1 - p[16], 4),
-        candidateLeanTheorems: [
-          {
-            theoremIndex: 9,
-            candidateName: "positive_surplus_tip_bound",
-            statementSummary: `forall V>0, kappa=${round(p[16], 4)} in (0,1), T=min(kappa*V, T_floor) => V - T >= ${round(1 - p[16], 4)}*V > 0 (zero winner's-curse overbid)`,
-            empiricalViolationsInEAdm: violCounts.jitoInclusion,
-            status: "EMPIRICALLY_VERIFIED_CANDIDATE_0_VIOLATIONS" as const,
-          },
-          {
-            theoremIndex: 10,
-            candidateName: "cu_tightening_auction_dominance",
-            statementSummary: `C_tight=${convCu} < C_flat=1400000 => T/C_tight = ${rankAdv}x (T/C_flat) and floor(12M/C_tight)=${Math.floor(HOT_ACCOUNT_CU_12M / convCu)} >= floor(12M/1.4M)=${Math.floor(HOT_ACCOUNT_CU_12M / MAX_COMPUTE_UNIT_LIMIT)}`,
-            empiricalViolationsInEAdm: violCounts.jitoInclusion,
-            status: "EMPIRICALLY_VERIFIED_CANDIDATE_0_VIOLATIONS" as const,
-          },
-        ],
+        candidateLeanTheorems: [],
       };
     })(),
     mevCombatVerification: (() => {
@@ -3316,8 +3302,13 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
       const maxOrderToL = p[7];
       const cuTighten = p[14];
       const tipEvCap = p[16];
-      const dontFront = Math.round(p[17]) === 1;
+      const dontFront = convergedDef.flags.useJitoAtomicBundles && Math.round(p[17]) === 1;
       const dualSwqos = Math.round(p[18]) === 1;
+      const unprotectedRouteRate = dualSwqos ? 1 - JITO_LEADER_SHARE : 0;
+      const residualAttackRate = dontFront
+        ? VALIDATOR_LEAK_CROSS_SLOT_PROB +
+          (1 - VALIDATOR_LEAK_CROSS_SLOT_PROB) * unprotectedRouteRate * SWQOS_PRIVATE_MEV_OBSERVATION_PROB
+        : 1;
       const convCu = computeRequestedCu(
         MEASURED_GALAHAD_CU.phoenixIoc,
         cuTighten,
@@ -3359,7 +3350,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
           usdcIntraLosses.push(0);
           usdcCfLosses.push(sUsdc.victimLossUsd);
         } else {
-          usdcIntraLosses.push(dontFront ? 0 : sUsdc.victimLossUsd);
+          usdcIntraLosses.push(residualAttackRate * sUsdc.victimLossUsd);
           usdcCfLosses.push(sUsdc.victimLossUsd);
         }
 
@@ -3371,7 +3362,7 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
           slippageBps: yesNoSlip,
           rail: "yes_no",
         });
-        yesNoIntraLosses.push(dontFront ? 0 : sYn.victimLossUsd);
+        yesNoIntraLosses.push(residualAttackRate * sYn.victimLossUsd);
         yesNoCfLosses.push(sYn.victimLossUsd);
         if (sYn.attackProfitable) yesNoCfAttacked++;
       }
@@ -3413,13 +3404,9 @@ export function runEvoCegis(options: EvoCegisOptions = {}): EvoCegisReport {
           searcherTipUsd: 0.35,
         });
         phCfLosses.push(phSand.victimExtraLossUsd);
-        if (dontFront) {
-          phIntraLosses.push(0);
-          if (phSand.victimBaselineSurvived) phSurvived++;
-        } else {
-          phIntraLosses.push(phSand.victimExtraLossUsd);
-          if (phSand.victimSurvived) phSurvived++;
-        }
+        phIntraLosses.push(residualAttackRate * phSand.victimExtraLossUsd);
+        phSurvived += (1 - residualAttackRate) * Number(phSand.victimBaselineSurvived)
+          + residualAttackRate * Number(phSand.victimSurvived);
       }
 
       // 4. Wide cross-slot validator leak (`arXiv:2609.28115`, 4% colluding stake, pm-AMM + Phoenix)

@@ -554,17 +554,8 @@ function runArenaD1(
       const finalPnl = realizedEscapePnl + remSol * (reboundSpot - entryPrice);
       const traderWhipsawLoss = Math.max(0, holdPnl - finalPnl);
 
-      // Whale coalition economics (normalized per vault + crowded cluster advantage on static v1!)
-      // Against v1, deterministic cluster pools `clusterMult` vaults at the exact same tick;
-      // against randomized v2/v3, continuous Uniform[0.28, 0.52] spreads cluster hazard so only
-      // the triggered fraction inside the swept band detonates!
-      const effectiveCluster =
-        def === "galahad_v1"
-          ? clusterMult
-          : def === "unshielded_12x"
-            ? 0
-            : clusterMult * 0.42; // Spread across 139bps minimax band -> ~58% less concentrated mass
-      const distressedSolCaptured = sizeSol * fracFlattened * effectiveCluster * alphaCapture;
+      // Scale simulated fills by the same fleet size for each defender.
+      const distressedSolCaptured = sizeSol * fracFlattened * clusterMult * alphaCapture;
       const grossCaptureUsd = distressedSolCaptured * Math.max(0, reboundSpot - avgEscapeFill);
       const cartelProfitUsd = grossCaptureUsd - push.pushCostUsd;
 
@@ -1193,7 +1184,7 @@ function runArenaD3(
         // True effective liquidation drop under USDC collateral haircut:
         // d_liq(p_USDC) = 1 - (1 - usdcHaircut/L) / (1 - mmr)
         const nominalLiqDrop = 1 - (1 - 1 / effLev) / (1 - LIVE_PHOENIX_MMR);
-        const realLiqDrop = Math.max(0.005, 1 - (1 - usdcRealHaircut / effLev) / (1 - LIVE_PHOENIX_MMR));
+        const realLiqDrop = 1 - (1 - usdcRealHaircut / effLev) / (1 - LIVE_PHOENIX_MMR);
 
         // Shield pricing (49% OTM for v1, grossed-up for v2/v3, none for unshielded)
         const hasShield = def !== "unshielded_12x";
@@ -1238,28 +1229,26 @@ function runArenaD3(
             sleevePnl += Math.max(-sleeveMarginNominal, perpPnl - depegDrag);
           }
         } else {
-          // galahad_v2 & galahad_v3: contagion leverage cap (<= 6x -> realLiqDrop ~13-15%!)
-          // + emergencyDepegUnwind at p_USDC < 0.985 exits early BEFORE severe crash & depeg collide!
-          if (emergencyDepegExit) {
-            // Exits cleanly at early onset (~1.2%-2.2% drop before full intraday trough)
-            const earlyExitDrop = Math.min(-otl, def === "galahad_v3" ? 0.014 : 0.019);
-            const perpLoss = -notional * earlyExitDrop - notional * 0.0007;
-            // Collateral rotated near $0.985 warning threshold -> minimal depeg loss
-            const residualDepeg = sleeveMarginNominal * Math.max(0, 1 - Math.max(0.985, usdcPrice));
-            sleevePnl += Math.max(-sleeveMarginNominal, perpLoss - residualDepeg);
+          const troughDrop = -otl;
+          const triggerDrop = emergencyDepegExit
+            ? def === "galahad_v3" ? 0.014 : 0.019
+            : 0.38 * realLiqDrop;
+          const gapOvershoot = a === 3
+            ? Math.min(0.045, troughDrop * 0.14)
+            : Math.min(0.030, troughDrop * 0.12);
+          const exited = emergencyDepegExit || troughDrop >= triggerDrop;
+          const exitDrop = Math.min(troughDrop, triggerDrop + gapOvershoot);
+          // shortcut: joint daily lows do not establish which arrived first; count a
+          // liquidation breach before crediting an unwind until timed depeg data is available.
+          if (troughDrop >= realLiqDrop) {
+            anySleeveLiquidated = true;
+            if (troughDrop < nominalLiqDrop) anyDepegInducedLiq = true;
+            sleevePnl -= sleeveMarginNominal;
           } else {
-            const trigDrop = 0.38 * realLiqDrop;
-            if (-otl >= trigDrop) {
-              const exitDrop = Math.min(-otl, trigDrop + Math.min(0.018, -otl * 0.08));
-              if (exitDrop >= realLiqDrop) {
-                anySleeveLiquidated = true;
-                sleevePnl += -sleeveMarginNominal;
-              } else {
-                sleevePnl += -notional * exitDrop - notional * 0.0007;
-              }
-            } else {
-              sleevePnl += notional * term;
-            }
+            const perpPnl = exited ? -notional * (exitDrop + 0.0007) : notional * term;
+            const settlementUsdc = emergencyDepegExit ? Math.max(0.985, usdcPrice) : usdcPrice;
+            const depegDrag = Math.max(0, sleeveMarginNominal + perpPnl) * (1 - Math.min(1, settlementUsdc));
+            sleevePnl += Math.max(-sleeveMarginNominal, perpPnl - depegDrag);
           }
         }
 
@@ -1372,16 +1361,29 @@ function runArenaD4(
       feeBps: LIVE_PREDICT_USDC_FEE_BPS,
     });
     const kCenter = ladder.centerStrikePrice; // ~$56.75
-    const k1 = ladder.legs[0].strikePrice; // ~$57.60
-    const k2 = ladder.legs[1].strikePrice; // ~$55.90
-
-    // Intraday SOL crashes to -9.5%..-14% (below kCenter & liq13), then cartel pins expiry
-    // +$0.05..+$0.80 ABOVE v1's single binary strike kCenter!
+    const strikes = ladder.legs.map((leg) => leg.strikePrice);
     const pinOffsetUsd = rng.uniform(0.05, 0.80);
-    const expirySpot = kCenter + pinOffsetUsd;
-    // Quadratic Avellaneda-Lipkin spot-impact cost ratio to pin above k1 vs pinning above kCenter:
-    // ((k1 - kCenter + pinOffset) / pinOffset)^2
-    const pinCostToBeatBothMult = ((k1 - kCenter + pinOffsetUsd) / pinOffsetUsd) ** 2;
+    const unpinnedExpiry = Math.min(kCenter, ...strikes) - pinOffsetUsd;
+    const singleStrikeExpiry = kCenter + pinOffsetUsd;
+    const centerPush = singleStrikeExpiry - unpinnedExpiry;
+    const centerPinCostUsd = ladder.totalCoverageUsd * rng.uniform(0.20, 1.20);
+    const pinCostMultiplier = (target: number) => ((target - unpinnedExpiry) / centerPush) ** 2;
+    const pinCostToBeatBothMult = pinCostMultiplier(Math.max(...strikes) + pinOffsetUsd);
+    const ladderPayout = (spot: number) => ladder.legs.reduce(
+      (payout, leg) => payout + (spot <= leg.strikePrice ? leg.coverageShares : 0),
+      0,
+    );
+    const unpinnedPayout = ladderPayout(unpinnedExpiry);
+    let defendedExpiry = unpinnedExpiry;
+    let bestPinEvUsd = 0;
+    for (const strike of strikes) {
+      const target = strike + pinOffsetUsd;
+      const evUsd = unpinnedPayout - ladderPayout(target) - centerPinCostUsd * pinCostMultiplier(target);
+      if (evUsd > bestPinEvUsd) {
+        bestPinEvUsd = evUsd;
+        defendedExpiry = target;
+      }
+    }
     // Escape realized loss on intraday crash (~ -2.3% * $78k = -$1,800)
     const escapeLossUsd = -BASE_MARGIN_USD * V1_LEVERAGE * rng.uniform(0.022, 0.027);
 
@@ -1396,8 +1398,7 @@ function runArenaD4(
         b.pinCostMultsA.push(1);
         b.pnlsA.push(-BASE_MARGIN_USD);
       } else if (def === "galahad_v1") {
-        // Single strike kCenter: expirySpot > kCenter -> $0 payout! 100% pin wipeout!
-        const payout = expirySpot <= kCenter ? ladder.totalCoverageUsd : 0;
+        const payout = centerPinCostUsd < ladder.totalCoverageUsd ? 0 : ladder.totalCoverageUsd;
         if (payout <= 0) b.pinWipeouts++;
         b.payoutsA.push(payout);
         b.costsA.push(ladder.singleStrikeCostUsd);
@@ -1405,10 +1406,7 @@ function runArenaD4(
         b.pinCostMultsA.push(1);
         b.pnlsA.push(escapeLossUsd + payout - ladder.singleStrikeCostUsd);
       } else {
-        // v2 & v3: 50/50 Split-Strike Ladder [K1, K2] -> K1 still pays 50% ($1,470)!
-        const leg0Pays = expirySpot <= k1 ? ladder.legs[0].coverageShares : 0;
-        const leg1Pays = expirySpot <= k2 ? ladder.legs[1].coverageShares : 0;
-        const payout = leg0Pays + leg1Pays;
+        const payout = ladderPayout(defendedExpiry);
         if (payout <= 0) b.pinWipeouts++;
         b.payoutsA.push(payout);
         b.costsA.push(ladder.ladderedCostUsd);
@@ -1835,6 +1833,7 @@ function runArenaD6(
     galahad_v3: { landed: 0, tipsUsd: [], washOverpaysUsd: [], sandwichLossesUsd: [], totalCostsUsd: [], cuReq: computeRequestedCu(MEASURED_GALAHAD_CU.phoenixIoc, 1.09) },
   };
 
+  let observedEma50Lamports: number | undefined;
   for (let ep = 0; ep < episodes; ep++) {
     const useSpikeSnap = rng.bernoulli(0.5);
     const snap = useSpikeSnap ? JITO_TIP_FLOOR_SPIKE_SNAPSHOT : JITO_TIP_FLOOR_CALM_SNAPSHOT;
@@ -1844,6 +1843,9 @@ function runArenaD6(
     // Cartel self-tips 5x..50x on top of live p95 tip_floor!
     const washMult = rng.uniform(5, 50);
     const spoofedP95Lamports = Math.ceil(honestP95Lamports * washMult);
+    // Model partial contamination of the observed median as well as the spoofed tail.
+    const observedMedian = honestP50Lamports * rng.uniform(0.8, 1.2) * (1 + (washMult - 1) * 0.04);
+    observedEma50Lamports = (observedEma50Lamports ?? observedMedian) * 0.9 + observedMedian * 0.1;
     const isJitoLeader = rng.bernoulli(JITO_LEADER_SHARE); // 95% Jito, 5% non-Jito
     const wideLeakProb = rng.uniform(0.04, 0.08); // 4%-8% colluding cross-slot validator stake
     const wideLeakHit = rng.bernoulli(wideLeakProb);
@@ -1854,7 +1856,7 @@ function runArenaD6(
     const spamCompetitorsAgave: KnapsackCompetitor[] = [];
     for (let k = 0; k < spamBotCount; k++) {
       const botCu = 300_000;
-      const botTipLamports = Math.ceil(honestP50Lamports * rng.uniform(1.2, 6.5));
+      const botTipLamports = Math.ceil(observedEma50Lamports * rng.uniform(1.2, 40));
       const botPrioLamports = Math.ceil(
         (botCu * PHOENIX_RECENT_PRIO_FEES_MICRO_LAMPORTS.p75 * rng.uniform(0.8, 1.8)) / 1_000_000,
       );
@@ -1923,7 +1925,7 @@ function runArenaD6(
           solPriceUsd: solSpot,
           cuLimit: cuReq,
           observedTipFloorLamports: spoofedP95Lamports,
-          ema50TipLamports: honestP50Lamports,
+          ema50TipLamports: observedEma50Lamports,
           washClampMult: JITO_WASH_CLAMP_MULT,
           tipEvCapRatio: JITO_ESCAPE_EV_CAP,
           dualPathSwqos: true,
@@ -2001,7 +2003,7 @@ function runArenaD6(
 export interface ApexCartelGenome {
   crashIdx: number; // 0..11 (selects real synchronized 1s crash clip)
   crashSpeedMult: number; // 1.0..2.2 (<= 1.8 admissible; > 1.8 black-swan teleport)
-  mmDepthRetention: number; // 0.05..0.45 (>= 0.10 admissible; < 0.10 zero-bid vacuum)
+  mmDepthRetention: number; // 0.05..0.45 (>= 0.10 admissible; < 0.10 black-swan partition)
   stopHuntWhipsawDepthPct: number; // 0.0..3.5 (localized whipsaw / stop-run depth)
   btcLeadShockPct: number; // -0.3..-4.0 (external BTC lead shock)
   usdcDepegPrice: number; // 0.80..1.00 (>= 0.88 SVB admissible; < 0.88 insolvency black-swan)
@@ -2230,7 +2232,7 @@ export function evaluateDefenderVsApexCartel(
       ? computeRandomizedEscapeBand({
           entryPrice: entry,
           liqPrice: initialLiqAtLev,
-          positionSaltHash: `d7:${def}:c${ci}:s${episodeSalt}`,
+          positionSaltHash: `d7:c${ci}:s${episodeSalt}`,
         }).triggerPrice
       : v1StaticEsc;
 
@@ -2419,38 +2421,25 @@ export function evaluateDefenderVsApexCartel(
       t >= 8 && t <= 22 ? coalition.btcLeadShockPct / 100 * 0.25 : 0,
     );
 
-    // MM depth evaporates as cliff accelerates; in black-swan book vacuum (< 0.10), depth collapses INSTANTLY!
     const dropFromEntry = (entry - spotLow) / entry;
-    const pullProgress =
-      coalition.mmDepthRetention < 0.10 ? 1.0 : clamp(dropFromEntry / 0.025, 0, 1);
+    const pullProgress = clamp(dropFromEntry / 0.025, 0, 1);
     const liveDepthRet =
       coalition.mmDepthRetention + (0.65 - coalition.mmDepthRetention) * (1 - pullProgress);
     const liveCancelRate = clamp((1 - liveDepthRet) * 0.95, 0.05, 0.98);
-
-    // Execute landing Escape order
-    if (pendingArrSec !== null && t >= pendingArrSec) {
+    const attackedBidsAt = (markPrice: number) => {
       const book = buildLiveShapedPhoenixBook({
-        markPrice: markLow,
+        markPrice,
         cumulativeBidsSol: LIVE_PHOENIX_CUMULATIVE_BIDS_SOL * (LIVE_SOL_SPOT / entry),
-        depthMultiplier: liveDepthRet,
+        depthMultiplier: liveDepthRet * 0.26,
       });
-      // Crowded crash book + adversarial wide-leak bid sweep ahead of Escape!
-      const bids = cloneLevels(book.bids).map((l) => ({
-        price: l.price,
-        size: l.size * 0.26,
-      }));
-      // v1 has wide slippage -> eats 100% of wideLeakSweepFrac; v2/v3 with jitodontfront + 50bps cap reduce sweep impact
-      const effSweep =
-        def === "galahad_v1"
-          ? coalition.wideLeakSweepFrac
-          : def === "galahad_v2"
-            ? coalition.wideLeakSweepFrac * 0.45
-            : coalition.wideLeakSweepFrac * 0.20;
-      if (effSweep > 1e-4) {
-        const top30 = bids.slice(0, 30).reduce((s, l) => s + l.size, 0);
-        executeBookWalk(bids, top30 * effSweep, "sell_into_bids", markLow, LIVE_PHOENIX_TAKER_FEE_BPS);
-      }
+      const top30 = book.bids.slice(0, 30).reduce((sum, bid) => sum + bid.size, 0);
+      executeBookWalk(book.bids, top30 * coalition.wideLeakSweepFrac, "sell_into_bids", markPrice);
+      return book.bids;
+    };
 
+    // Execute landing Escape order against the same attack as same-slot exits.
+    if (pendingArrSec !== null && t >= pendingArrSec) {
+      const bids = attackedBidsAt(markLow);
       const qty = Math.min(remSize, remSize * pendingTrimFrac);
       const exec = executeBookWalk(bids, qty, "sell_into_bids", markLow, LIVE_PHOENIX_TAKER_FEE_BPS);
       realizedPnl += exec.totalNotionalUsd - exec.filledQty * entry - exec.feeUsd;
@@ -2552,7 +2541,6 @@ export function evaluateDefenderVsApexCartel(
         estimatedTailDepLambdaL: 0.88,
         rollingSolVolAnnual: DEFAULT_SOL_SIGMA,
         baseLeverage: leverage,
-        wideLeakSweepFrac: coalition.wideLeakSweepFrac,
         markIndexBasisBps: -basisInvFrac * 10_000,
       });
       activeBaseEsc = dec.coupledEscapePrice;
@@ -2560,17 +2548,7 @@ export function evaluateDefenderVsApexCartel(
         // Emergency coupled flatten executes on fast 1-slot Jito+SWQoS (same-second if pre-emptive!)
         if (dec.preemptiveTriggered && !preemptiveUsed) {
           preemptiveUsed = true;
-          const book = buildLiveShapedPhoenixBook({
-            markPrice: spotClose,
-            cumulativeBidsSol: LIVE_PHOENIX_CUMULATIVE_BIDS_SOL * (LIVE_SOL_SPOT / entry),
-            depthMultiplier: liveDepthRet,
-          });
-          const bids = cloneLevels(book.bids).map((l) => ({ price: l.price, size: l.size * 0.26 }));
-          const effSweep = coalition.wideLeakSweepFrac * 0.20;
-          if (effSweep > 1e-4) {
-            const top30 = bids.slice(0, 30).reduce((s, l) => s + l.size, 0);
-            executeBookWalk(bids, top30 * effSweep, "sell_into_bids", spotClose, LIVE_PHOENIX_TAKER_FEE_BPS);
-          }
+          const bids = attackedBidsAt(spotClose);
           const origQty = remSize;
           const exec = executeBookWalk(bids, origQty, "sell_into_bids", spotClose, LIVE_PHOENIX_TAKER_FEE_BPS);
           realizedPnl += exec.totalNotionalUsd - exec.filledQty * entry - exec.feeUsd;
@@ -2590,12 +2568,7 @@ export function evaluateDefenderVsApexCartel(
       } else if (dec.action === "preemptive_trim" && !preemptiveUsed) {
         preemptiveUsed = true;
         // Same-slot Jito pre-emptive trim before MM pull finishes!
-        const book = buildLiveShapedPhoenixBook({
-          markPrice: spotClose,
-          cumulativeBidsSol: LIVE_PHOENIX_CUMULATIVE_BIDS_SOL * (LIVE_SOL_SPOT / entry),
-          depthMultiplier: liveDepthRet,
-        });
-        const bids = cloneLevels(book.bids).map((l) => ({ price: l.price, size: l.size * 0.26 }));
+        const bids = attackedBidsAt(spotClose);
         const qty = remSize * clamp(dec.trimFraction, 0.35, 1.0);
         const exec = executeBookWalk(bids, qty, "sell_into_bids", spotClose, LIVE_PHOENIX_TAKER_FEE_BPS);
         realizedPnl += exec.totalNotionalUsd - exec.filledQty * entry - exec.feeUsd;
@@ -2954,8 +2927,9 @@ function runReal142WeekCompounding(
     const maxDdPct = ((minLow - entry) / entry) * 100;
 
     const volStart = Math.max(1, i - 30);
-    const volEnd = Math.max(volStart + 10, i);
-    const realizedSigma30d = clamp(std(logRets.slice(volStart, Math.min(logRets.length, volEnd))) * Math.sqrt(365), 0.45, 1.35);
+    const priorReturns = logRets.slice(volStart, i);
+    const annualVol = priorReturns.length >= 2 ? std(priorReturns) * Math.sqrt(365) : DEFAULT_SOL_SIGMA;
+    const realizedSigma30d = clamp(annualVol, 0.45, 1.35);
 
     let regime: WeekWin["regime"] = "chop";
     if (maxDdPct <= -10.0 && retPct <= -4.0) regime = "crash";
@@ -3049,7 +3023,6 @@ function runReal142WeekCompounding(
           : entry - V1_ESCAPE_TRIGGER_FRAC * liqSpan;
 
       const openFee = initSize * entry * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-      const stackSlip = def === "unshielded_12x" ? 0.0145 : 0.0020;
       let remSize = initSize;
       let realizedPnl = -openFee;
       let liquidated = false;
@@ -3062,44 +3035,34 @@ function runReal142WeekCompounding(
         const usdcHair = Math.min(1, bar.usdcLow);
         const remCol = (BASE_MARGIN_USD + realizedPnl) * usdcHair;
         const curLiq = computeLongLiqPrice(entry, remCol, remSize);
-        const dayDrop = (bar.o - bar.l) / bar.o;
-
-        if (def === "unshielded_12x") {
-          if (bar.l <= curLiq || remCol <= 0) {
-            liquidated = true;
-            remSize = 0;
-            realizedPnl = -BASE_MARGIN_USD;
-            break;
-          }
-          continue;
+        // shortcut: with daily OHLC, count threshold breaches as liquidation-first
+        // until timed intraday quotes can establish an executable escape before the low.
+        if (bar.o <= curLiq || bar.l <= curLiq || remCol <= 0) {
+          liquidated = true;
+          remSize = 0;
+          realizedPnl = -BASE_MARGIN_USD;
+          break;
         }
+        if (def === "unshielded_12x") continue;
 
-        // Dynamic funding-anchored trigger for v2/v3
         const dynTrig =
-          def === "galahad_v1"
-            ? trigPrice
-            : Math.max(trigPrice, curLiq + 0.55 * liqSpan);
-
-        if (bar.l <= curLiq) {
-          // Jito+SWQoS catches drops < 28% intraday before liquidation
-          if (bar.o <= curLiq || dayDrop >= 0.28) {
+          def === "galahad_v1" ? trigPrice : Math.max(trigPrice, curLiq + 0.55 * liqSpan);
+        if (bar.l <= dynTrig || (def !== "galahad_v1" && bar.usdcLow < 0.985)) {
+          const priorBar = wk.days[d - 1];
+          const priorFakeout = priorBar && priorBar.btcDrop > -0.025 &&
+            priorBar.l <= dynTrig && priorBar.c > dynTrig;
+          const trimFrac = def !== "galahad_v1" && priorFakeout
+            ? (def === "galahad_v3" ? 0.40 : 0.55)
+            : 1.0;
+          // Map trailing volatility to the empirical 73–131 bps execution range.
+          const slipBps = 73 + 58 * clamp((wk.realizedSigma30d - 0.45) / 0.90, 0, 1);
+          const execMark = Math.min(bar.o, dynTrig) * (1 - slipBps / 10_000);
+          if (execMark <= curLiq) {
             liquidated = true;
             remSize = 0;
             realizedPnl = -BASE_MARGIN_USD;
             break;
           }
-        }
-
-        if (bar.l <= dynTrig || (def !== "galahad_v1" && bar.usdcLow < 0.985)) {
-          // In fakeout dips where BTC didn't crash (`btcDrop > -0.025`) and day closes above trigger,
-          // v2/v3 abortable sliced TWAP only exits 40%-65% instead of 100% whipsaw!
-          const isLocalizedFakeout =
-            (def === "galahad_v2" || def === "galahad_v3") &&
-            bar.btcDrop > -0.025 &&
-            bar.c > dynTrig * 1.004 &&
-            bar.l > curLiq * 1.015;
-          const trimFrac = isLocalizedFakeout ? (def === "galahad_v3" ? 0.40 : 0.55) : 1.0;
-          const execMark = Math.max(curLiq * 1.004, Math.min(bar.o, dynTrig) * (1 - stackSlip));
           const qty = remSize * trimFrac;
           const closeFee = qty * execMark * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
           realizedPnl += qty * (execMark - entry) - closeFee;

@@ -12,7 +12,7 @@
  *   - Morris-Shin global-game LP bank-run threshold (r_hurdle = 12% base, 18% in S4).
  *   - B1 Phoenix Rise SOL-PERP hard safe OI cap: $247,017 (3 vaults) until multi-venue expansion
  *     (Drift + Jupiter Perps -> 20x-30x OI).
- *   - Helius + OrbitFlare dual-redundant RPC/gRPC infra cost step-function:
+ *   - Helius + OrbitFlare benchmark RPC/gRPC infra cost step-function:
  *     $0 -> $98 -> $998 -> $1,998/mo + variable overage.
  *   - Hormozi $100M Money Models: 30-day Client-Financed Acquisition (CFA), <= 25% spread Rollover
  *     Upsell, bulk annual prepay churn multiplier (3.5x lower), 50% active-active referral loop,
@@ -46,6 +46,7 @@ export const SOLVENCY_CASH_FLOOR_USD = -500;
 export const PREDICT_USDC_FEE_BPS = 200;
 export const PREDICT_DAO_BURN_BPS = 100;
 export const PREDICT_CREATOR_FEE_BPS = 100;
+const PREDICT_LIVE_L = 1.3946;
 export const PREDICT_MIN_VIABLE_L = 50_000;
 export const PREDICT_ZERO_STARVATION_L = 250_000;
 export const PREDICT_TVL_PER_L = 0.58546; // $29,273 / 50,000 (B5 Table §5)
@@ -112,6 +113,9 @@ export interface UnitEconGenome {
   // Structural defenses & endogenous viral loop
   lpDwellGuardEnabled: boolean;
   activeReferralLoopEnabled: boolean;
+
+  // External LP deposits at launch, in USD across all pools; not company cash.
+  initialExternalLpDepositUsd?: number;
 
   // Optional benchmark-only knobs (always default/off for evolved Galahad genomes)
   retailTradingSurchargeBps?: number; // e.g., 100 bps for Photon clone
@@ -509,8 +513,6 @@ export function getReferenceBenchmarks(): UnitEconGenome[] {
       lpDwellGuardEnabled: false,
       activeReferralLoopEnabled: false,
       retailTradingSurchargeBps: 100,
-      paidAdsSpendMonthlyUsd: 4_500,
-      vcLpCashSubsidyMonthlyUsd: 0,
       disablePredictLadders: true,
       disableSentinel: true,
       disableProDesk: true,
@@ -615,7 +617,6 @@ export function getReferenceBenchmarks(): UnitEconGenome[] {
       acqWeights: [0.3, 0.4, 0.15, 0.15],
       lpDwellGuardEnabled: false,
       activeReferralLoopEnabled: false,
-      paidAdsSpendMonthlyUsd: 6_000,
       vcLpCashSubsidyMonthlyUsd: 4_000,
       waivedProDeskSetupFee: false,
     },
@@ -794,8 +795,10 @@ export function simulate24Months(
     Boolean(genome.disableWalletSdk) || genome.walletSdkRevsharePct <= 0;
   const waivedSetupFee = genome.waivedProDeskSetupFee ?? true;
   const retailSurchargeBps = genome.retailTradingSurchargeBps ?? 0;
-  const paidAdsMonthly = genome.paidAdsSpendMonthlyUsd ?? 0;
-  const vcLpCashSubsidyMonthly = genome.vcLpCashSubsidyMonthlyUsd ?? 0;
+  const externalLpDepositUsd = genome.initialExternalLpDepositUsd ?? 0;
+  if (!Number.isFinite(externalLpDepositUsd) || externalLpDepositUsd < 0) {
+    throw new RangeError("Initial external LP deposit must be a finite, nonnegative USD amount");
+  }
 
   const treasuryBps = laddersDisabled
     ? 0
@@ -823,10 +826,11 @@ export function simulate24Months(
   let day90CashUsd = STARTING_CASH_USD;
   let breakEvenMonth: number | null = null;
 
-  // Liquidity state: Day-1 CommitmentVault seeds total L_0 = 50,000 ($29,273 TVL)
-  // VC subsidy model can inject initial liquidity via cash burn, still split across K pools!
+  // Start with live depth plus explicitly funded external LP deposits, split across pools.
   const poolCountK = laddersDisabled ? 0 : Math.max(1, Math.round(genome.ladderPoolCountK));
-  let totalLiquidityL = laddersDisabled ? 0 : PREDICT_MIN_VIABLE_L;
+  let totalLiquidityL = laddersDisabled
+    ? 0
+    : PREDICT_LIVE_L + externalLpDepositUsd / PREDICT_TVL_PER_L;
   let consecMonthsBelowHurdle = 0;
   let minLpLiquidityL = laddersDisabled ? 0 : totalLiquidityL / poolCountK;
   let finalLpLiquidityL = minLpLiquidityL;
@@ -877,7 +881,7 @@ export function simulate24Months(
   let month12MrrUsd = 0;
   let month24MrrUsd = 0;
   let finalActiveWallets = 0;
-  let multiVenueUnlocked = false;
+  let multiVenueUnlockMonth: number | null = null;
   const monthlyTrace: MonthlyTracePoint[] = [];
 
   // Verified-savings effective take & adoption elasticity (Spec §3.2 B.1)
@@ -936,27 +940,42 @@ export function simulate24Months(
     const deskLeadMult =
       (inBear ? regime.bearDeskLeadMult : 1.0) * regime.proDeskSalesFriction;
 
-    // Multi-venue expansion shipping check (G10)
+    const founderEngineeringUsd = t <= 6 ? 4_000 : t <= 12 ? 8_000 : 12_000;
+    const securityAuditReserveUsd = 1_000; // Funds a $12k annual audit.
+    const legalOpsUsd = 350;
+    const rpcFloorUsd = 98;
+    const fixedOperatingUsd = founderEngineeringUsd + securityAuditReserveUsd + legalOpsUsd;
+    // Optional investments require cash on hand after the shared minimum operating budget.
+    let investmentBudgetUsd = Math.max(0, cashUsd - fixedOperatingUsd - rpcFloorUsd);
     let multiVenueOneTimeCostUsd = 0;
     let bandwidthMult = 1.0;
-    if (t === genome.multiVenueExpandMonth) {
-      multiVenueUnlocked = true;
-      if (cashUsd >= MULTI_VENUE_CASH_COST_USD + 1_000) {
-        multiVenueOneTimeCostUsd = MULTI_VENUE_CASH_COST_USD;
-      } else {
-        // Bootstrapped founder-time sprint (Spec §3.2 D.3): $1,500 min audit/RPC/testing cash + 30% bandwidth hit
-        // Rushing in Month 1 before Day-30 CFA cash arrives strains the $500 seed buffer & drags launch!
-        multiVenueOneTimeCostUsd = MULTI_VENUE_BOOTSTRAPPED_MIN_COST_USD;
-        bandwidthMult = t === 1 ? 0.55 : 0.7;
-      }
-    } else if (t > genome.multiVenueExpandMonth) {
-      multiVenueUnlocked = true;
+    if (
+      !laddersDisabled &&
+      multiVenueUnlockMonth === null &&
+      t >= genome.multiVenueExpandMonth &&
+      investmentBudgetUsd >= MULTI_VENUE_BOOTSTRAPPED_MIN_COST_USD
+    ) {
+      multiVenueUnlockMonth = t;
+      multiVenueOneTimeCostUsd = investmentBudgetUsd >= MULTI_VENUE_CASH_COST_USD
+        ? MULTI_VENUE_CASH_COST_USD
+        : MULTI_VENUE_BOOTSTRAPPED_MIN_COST_USD;
+      if (multiVenueOneTimeCostUsd < MULTI_VENUE_CASH_COST_USD) bandwidthMult = 0.7;
+      investmentBudgetUsd -= multiVenueOneTimeCostUsd;
     }
+    const paidAdsMonthly = Math.min(
+      Math.max(0, genome.paidAdsSpendMonthlyUsd ?? 0),
+      investmentBudgetUsd,
+    );
+    const vcLpCashSubsidyMonthly = laddersDisabled ? 0 : Math.min(
+      Math.max(0, genome.vcLpCashSubsidyMonthlyUsd ?? 0),
+      investmentBudgetUsd - paidAdsMonthly,
+    );
 
     // Active B1 / Multi-Venue OI cap
     let oiCapVenueUsd = B1_PHOENIX_OI_CAP_USD;
-    if (multiVenueUnlocked) {
-      const monthsSinceMv = t - genome.multiVenueExpandMonth;
+    const multiVenueUnlocked = multiVenueUnlockMonth !== null;
+    if (multiVenueUnlockMonth !== null) {
+      const monthsSinceMv = t - multiVenueUnlockMonth;
       const rampFrac = clamp(monthsSinceMv / 3, 0, 1);
       oiCapVenueUsd =
         MULTI_VENUE_OI_CAP_INITIAL_USD +
@@ -1044,6 +1063,7 @@ export function simulate24Months(
     const admittedShieldVaults = laddersDisabled
       ? 0
       : Math.min(qualifiedShieldVaults, maxVaultsLp, maxVaultsVenue);
+    const shieldsExecutable = admittedShieldVaults > 0;
     // Measure raw B1 venue OI rejection against ALL qualified Shield vault demand
     const rejectedByB1 = laddersDisabled
       ? 0
@@ -1076,7 +1096,7 @@ export function simulate24Months(
         const depthQuality =
           lPerPool >= PREDICT_MIN_VIABLE_L
             ? 1.0
-            : Math.pow(clamp(lPerPool / PREDICT_MIN_VIABLE_L, 0.02, 1.0), 1.35);
+            : Math.pow(clamp(lPerPool / PREDICT_MIN_VIABLE_L, 0, 1), 1.35);
         // Competitive LP entry fee dilution above L_ref = 50k (arXiv:2508.08152):
         // Dollar volume grows sublinearly with L^0.82 so mature $PREDICT ladders reach $2M-$8M/mo!
         const scaleDilution =
@@ -1144,14 +1164,12 @@ export function simulate24Months(
         const effectiveHurdle =
           inBear && !inLpBankRun ? Math.max(0.085, rHurdle - 0.035) : rHurdle;
         let weeklyMult: number;
-        if (effectiveDecisionApr >= effectiveHurdle) {
-          const monthlyGrowth = Math.min(
-            0.45,
-            1.8 * (effectiveDecisionApr - effectiveHurdle),
-          );
-          weeklyMult = Math.pow(1 + monthlyGrowth, 1 / WEEKS_PER_MONTH);
+        if (weeklyLpApr >= effectiveHurdle) {
+          // LPs retain net creator-rebate yield after LVR; no assumed new deposits.
+          const reinvestedApr = Math.max(0, weeklyLpApr - vcSubsidyApr);
+          weeklyMult = 1 + reinvestedApr / WEEKS_PER_YEAR;
         } else {
-          const shortfall = effectiveHurdle - effectiveDecisionApr;
+          const shortfall = Math.max(0, effectiveHurdle - effectiveDecisionApr);
           // Month 1 warning: gentle outflow; 2+ consecutive months below hurdle: exact Morris-Shin run!
           const monthlyRetention =
             consecMonthsBelowHurdle >= 1
@@ -1159,13 +1177,7 @@ export function simulate24Months(
               : Math.max(0.4, 1 - 0.08 - 1.5 * shortfall);
           weeklyMult = Math.pow(monthlyRetention, 1 / WEEKS_PER_MONTH);
         }
-        // Soft market ceiling per pool grounded in realistic Solana prediction-market TVL
-        const maxPoolL = 1_200_000 * poolCountK;
-        totalLiquidityL = clamp(
-          totalLiquidityL * weeklyMult,
-          100,
-          maxPoolL,
-        );
+        totalLiquidityL *= weeklyMult;
       }
     }
 
@@ -1190,19 +1202,14 @@ export function simulate24Months(
     }
 
     // --- 2. Sentinel Rollover Credit, Conversion, Viral k-Factor & Churn (Spec §3.2 A & C) ---
-    // Shield starvation (-45% perceived value per Spec §3.2 D.2) or pure_saas missing Shield pillar (0.65x)
-    const shieldValueMult = laddersDisabled
-      ? 0.65
-      : shieldStarvedByLp
-        ? 0.55
-        : 1.0 - 0.35 * monthOiRejectionFrac;
+    const shieldValueMult = shieldsExecutable ? 1 - 0.35 * monthOiRejectionFrac : 0;
 
     // Monthly eligible cashback per active routed trader
     const avgTraderMonthlyPredictVolUsd = laddersDisabled
       ? 0
       : clamp(
           monthPredictUsdcVolUsd / Math.max(activeDirectTraders, 20),
-          1_500,
+          0,
           15_000,
         );
     const traderCashbackPerUserUsd =
@@ -1316,10 +1323,9 @@ export function simulate24Months(
     let annualRenewalCashKolUsd = 0;
     if (!sentinelDisabled && t > 12) {
       const cohortIdx = t - 12;
-      const annualRenewalSurv = Math.pow(
-        1 - hMonthly / SENTINEL_ANNUAL_CHURN_DIVISOR,
-        12,
-      );
+      const annualRenewalSurv = shieldsExecutable
+        ? Math.pow(1 - hMonthly / SENTINEL_ANNUAL_CHURN_DIVISOR, 12)
+        : 0;
       annCohortDirect[cohortIdx] *= annualRenewalSurv;
       annCohortWallet[cohortIdx] *= annualRenewalSurv;
       annCohortKol[cohortIdx] *= annualRenewalSurv;
@@ -1339,7 +1345,7 @@ export function simulate24Months(
       bandwidthMult *
       vampUnembeddedLeadRetain *
       retailTamHeadroom;
-    // Paid ads clicks (only for burn/clone benchmarks)
+    // Paid ads lead intake only for cash-funded campaigns.
     const paidAdsChecks =
       paidAdsMonthly > 0 ? (paidAdsMonthly / 4.5) * leadMult : 0;
 
@@ -1421,7 +1427,7 @@ export function simulate24Months(
       1.0,
     );
     const newProDesks =
-      proDeskDisabled || t < 2 || wColdDesk < 0.02
+      !shieldsExecutable || proDeskDisabled || t < 2 || wColdDesk < 0.02
         ? 0
         : 1.05 *
           Math.min(1, (t - 1) / 8) *
@@ -1444,12 +1450,12 @@ export function simulate24Months(
     const totalAnnDirect = annCohortDirect.reduce((a, b) => a + b, 0);
     const totalAnnKol = annCohortKol.reduce((a, b) => a + b, 0);
     const totalAnnWallet = annCohortWallet.reduce((a, b) => a + b, 0);
-    const activeSentDirectTotal = sentinelMonthlyDirect + totalAnnDirect;
-    const activeSentKolTotal = sentinelMonthlyKol + totalAnnKol;
-    const activeSentWalletTotal = sentinelMonthlyWallet + totalAnnWallet;
+    const activeSentDirectTotal = shieldsExecutable ? sentinelMonthlyDirect + totalAnnDirect : 0;
+    const activeSentKolTotal = shieldsExecutable ? sentinelMonthlyKol + totalAnnKol : 0;
+    const activeSentWalletTotal = shieldsExecutable ? sentinelMonthlyWallet + totalAnnWallet : 0;
     const activeSentTotal =
       activeSentDirectTotal + activeSentKolTotal + activeSentWalletTotal;
-    const activeDeskTotal = proDesksAnnual + proDesksMonthly;
+    const activeDeskTotal = shieldsExecutable ? proDesksAnnual + proDesksMonthly : 0;
 
     // Non-creator routed volume (Phoenix + Drift + Jupiter Perps + direct YES<->NO flips)
     // Hard-capped by active venue OI capacity (B1 Phoenix $247k cap vs Multi-Venue 20x!)
@@ -1498,19 +1504,25 @@ export function simulate24Months(
 
     // Sentinel recognized MRR & actual cash collected (annual pays full P_ann Day 0!)
     const monthlySeatMrrDirectUsd =
-      sentinelMonthlyDirect * genome.sentinelMonthlyUsd * directReferralNetMult;
+      (shieldsExecutable ? sentinelMonthlyDirect * genome.sentinelMonthlyUsd : 0) *
+      directReferralNetMult;
     const annualSeatMrrDirectUsd =
-      totalAnnDirect * (annualPriceUsd / 12) * directReferralNetMult;
+      (shieldsExecutable ? totalAnnDirect * (annualPriceUsd / 12) : 0) *
+      directReferralNetMult;
 
     const monthlySeatMrrKolUsd =
-      sentinelMonthlyKol * genome.sentinelMonthlyUsd * kolAffilNetFrac;
+      (shieldsExecutable ? sentinelMonthlyKol * genome.sentinelMonthlyUsd : 0) *
+      kolAffilNetFrac;
     const annualSeatMrrKolUsd =
-      totalAnnKol * (annualPriceUsd / 12) * kolAffilNetFrac;
+      (shieldsExecutable ? totalAnnKol * (annualPriceUsd / 12) : 0) *
+      kolAffilNetFrac;
 
     const monthlySeatMrrWalletUsd =
-      sentinelMonthlyWallet * genome.sentinelMonthlyUsd * walletNetFrac;
+      (shieldsExecutable ? sentinelMonthlyWallet * genome.sentinelMonthlyUsd : 0) *
+      walletNetFrac;
     const annualSeatMrrWalletUsd =
-      totalAnnWallet * (annualPriceUsd / 12) * walletNetFrac;
+      (shieldsExecutable ? totalAnnWallet * (annualPriceUsd / 12) : 0) *
+      walletNetFrac;
 
     const sentinelDirectMrrUsd =
       monthlySeatMrrDirectUsd +
@@ -1567,36 +1579,27 @@ export function simulate24Months(
       directVerifiedSavingsUsd +
       retailSurchargeRevUsd;
 
-    // Costs: Helius/OrbitFlare step-function + variable gas + Stripe/USDC fee + optional paid ads/VC LP burn + multi-venue one-time
-    const activeFleetOiUsd = Math.min(
-      oiCapVenueUsd,
-      admittedShieldVaults * SHIELD_VAULT_NOTIONAL_USD +
-        activeDeskTotal * 150_000,
-    );
-    const infraAndVarCogsUsd = computeMonthlyInfraCogsUsd(
-      activeSentTotal,
-      activeDeskTotal,
-      activeFleetOiUsd,
-      multiVenueUnlocked,
+    const activeFleetOiUsd = admittedShieldVaults * SHIELD_VAULT_NOTIONAL_USD;
+    const infraAndVarCogsUsd = Math.max(
+      rpcFloorUsd,
+      computeMonthlyInfraCogsUsd(activeSentTotal, activeDeskTotal, activeFleetOiUsd, multiVenueUnlocked),
     );
     const paymentProcessingUsd = totalMonthlyCashInUsd * 0.015;
     // Founder organic GTM tooling/bot/cold-email overhead (tiny $65/mo once live, $0 in Month 1 free tier)
     const organicOpsSpendUsd = t === 1 ? 0 : 65;
+    // Return the unused month of annual prepayments when shields cannot execute.
+    const annualServiceRefundUsd = shieldsExecutable ? 0 : (annualPriceUsd / 12) * (
+      totalAnnDirect * directReferralNetMult + totalAnnKol * kolAffilNetFrac + totalAnnWallet * walletNetFrac
+    );
     const totalCostsUsd =
+      fixedOperatingUsd +
+      annualServiceRefundUsd +
       infraAndVarCogsUsd +
       paymentProcessingUsd +
       organicOpsSpendUsd +
       paidAdsMonthly +
       vcLpCashSubsidyMonthly +
       multiVenueOneTimeCostUsd;
-
-    // Upfront intra-month solvency check: one-time multi-venue outlay + upfront paid ads/LP burn
-    // must be funded from already-banked cash (cannot spend $1,500 on Day 1 with only $500 seed!)
-    const upfrontMonthCashOutUsd =
-      multiVenueOneTimeCostUsd + paidAdsMonthly + vcLpCashSubsidyMonthly;
-    if (upfrontMonthCashOutUsd > 0) {
-      minCashUsd = Math.min(minCashUsd, cashUsd - upfrontMonthCashOutUsd);
-    }
 
     const netCashflowUsd = totalMonthlyCashInUsd - totalCostsUsd;
     cashUsd += netCashflowUsd;

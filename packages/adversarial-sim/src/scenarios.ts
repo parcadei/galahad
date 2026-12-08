@@ -203,7 +203,7 @@ export function runWickPinAttack(
     let exitPerpPnl = 0;
     if (path.triggerPrice !== null && path.triggerStep !== null) {
       // Price dropped >= 4.0% from entry: fire Exit-Width proactive Reduce-Only Escape
-      const execMark = path.triggerPrice;
+      const execMark = path.triggerPrice; // First observed mark, not a guaranteed stop fill.
       if (execMark <= naiveLiqPrice) {
         // Extreme instantaneous gap jumped straight through stop & liq price
         exitLiq = true;
@@ -315,8 +315,8 @@ export function runWickPinAttack(
     keyFinding:
       `Under wick-and-rebound attacks, Naive Expiry-Shield suffers ${wickSummary.naiveExpiryShield12x.wickDoubleLossRatePct}% ` +
       `double-loss (perp liquidated AND European NO expires $0, max loss ${wickSummary.naiveExpiryShield12x.maxLossPctOfCollateral}% collateral); ` +
-      `adding Exit-Width Continuous Escape slashes wick double-loss to ${wickSummary.shieldPlusExitWidth12x.wickDoubleLossRatePct}% ` +
-      `and lifts wick survival from ${wickSummary.naiveExpiryShield12x.survivalRatePct}% to ${wickSummary.shieldPlusExitWidth12x.survivalRatePct}%.`,
+      `with Exit-Width Continuous Escape, wick double-loss is ${wickSummary.shieldPlusExitWidth12x.wickDoubleLossRatePct}% ` +
+      `and wick survival changes from ${wickSummary.naiveExpiryShield12x.survivalRatePct}% to ${wickSummary.shieldPlusExitWidth12x.survivalRatePct}%.`,
   };
 }
 
@@ -611,6 +611,7 @@ export function runBookSpoofEvaporation(
   const rng = parentRng.fork(303);
   const spoofFractions = [0.5, 0.75, 0.9, 0.95];
   const retentionAssumptions = [1.0, 0.5, 0.25, 0.1];
+  const assumedAftershockPct = 1.0; // Fixed pre-trade stress, not the realized aftershock.
   const epPerSpoof = Math.floor(episodes / spoofFractions.length);
 
   const bySpoofFraction: SpoofLevelResult[] = [];
@@ -668,7 +669,7 @@ export function runBookSpoofEvaporation(
           entryPrice,
           collateralUsd,
           0.04,
-          [{ depthRetention: acc.assumedRetention, adverseMarkShockPct: aftershockPct }],
+          [{ depthRetention: acc.assumedRetention, adverseMarkShockPct: assumedAftershockPct }],
         );
 
         const predictedSafe =
@@ -753,8 +754,8 @@ export function runBookSpoofEvaporation(
     keyFinding:
       `At 95% top-book spoofing, Naive 100%-retention Exit-Width suffers ${naive95.falseSafetyRatePct}% false-safety rate ` +
       `(only ${naive95.meanFillCompletionPct}% of IOC fills above naive limit price; ${naive95.trueSurvivalRatePct}% true survival). ` +
-      `Switching solveExitWidth to paranoid 10% depth retention drops false-safety to ${cons10_95.falseSafetyRatePct}% ` +
-      `and lifts true survival to ${cons10_95.trueSurvivalRatePct}% (early-warning flags ${cons10_95.earlyWarningInfeasiblePct}% of trapped books).`,
+      `At 10% assumed depth retention, false-safety is ${cons10_95.falseSafetyRatePct}% ` +
+      `and true survival is ${cons10_95.trueSurvivalRatePct}% (early-warning flags ${cons10_95.earlyWarningInfeasiblePct}% of trapped books).`,
   };
 }
 

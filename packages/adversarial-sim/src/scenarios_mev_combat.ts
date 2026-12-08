@@ -1265,8 +1265,8 @@ export function simulateAtomicBackrunAndInterLeg(
   const leg2Atomic = quoteBuyNoForUsdc(pAfterLeg1, L, leg2OrderUsd, LIVE_PREDICT_USDC_FEE_BPS);
 
   if (input.bundledAtomic && input.useJitoDontFront) {
-    // Galahad atomic bundle `[Leg 1, Leg 2]` with `jitodontfront` at index 0:
-    // NO searcher can insert before Leg 1 OR between Leg 1 and Leg 2!
+    // This branch models a bundle that lands intact. The arena resolves routing
+    // risk before choosing whether to execute this branch or the unbundled path.
     return {
       singleLegBackrunLanded,
       singleLegBackrunVictimExtraSlipUsd: 0,
@@ -1461,6 +1461,7 @@ export interface SubEngineFSearcherTier {
   meanValidatorTipPaidUsd: number;
   publicOptimisticGriefRevertPct: number;
   jitoNoDontFrontGriefRevertPct: number;
+  /** Legacy field name. Includes grief reverts on exposed Galahad fallback routes. */
   galahadIntraBundleGriefRevertPct: number;
 }
 
@@ -1605,6 +1606,7 @@ export function runSolanaMevSandwichCombat(
     const validatorCrossSlotLeak = rng.bernoulli(VALIDATOR_LEAK_CROSS_SLOT_PROB);
     const slotVolAnnual = rng.uniform(0.85, 2.20);
     const crossSlotSeed = rng.nextUint32();
+    const orderFrictionUsd = rng.uniform(0.15, 0.40);
 
     // Evaluate all 4 stacks on identical CRN episode
     const configsA: ReadonlyArray<{
@@ -1682,15 +1684,15 @@ export function runSolanaMevSandwichCombat(
         if (!guard.allowed) {
           a.thinRefused++;
           a.extraSlips.push(0);
-          a.victimLosses.push(0);
+          a.victimLosses.push(orderFrictionUsd);
           a.searcherProfits.push(0);
           if (rail === "usdc") {
             a.usdcCount++;
-            a.usdcLosses.push(0);
+            a.usdcLosses.push(orderFrictionUsd);
             a.usdcProfits.push(0);
           } else {
             a.yesNoCount++;
-            a.yesNoLosses.push(0);
+            a.yesNoLosses.push(orderFrictionUsd);
             a.yesNoProfits.push(0);
           }
           continue;
@@ -1741,7 +1743,10 @@ export function runSolanaMevSandwichCombat(
             rail,
             slotDriftVolAnnual: slotVolAnnual,
           });
-          if (wide.attackAttempted && !wide.victimRevertedSafely && wide.victimLossUsd > 1e-6) {
+          if (wide.victimRevertedSafely) {
+            victimLoss = orderFrictionUsd;
+            searcherProf = wide.searcherNetProfitUsd;
+          } else if (wide.attackAttempted && wide.victimLossUsd > 1e-6) {
             residSand = true;
             victimLoss = wide.victimLossUsd;
             searcherProf = wide.searcherNetProfitUsd;
@@ -1804,10 +1809,7 @@ export function runSolanaMevSandwichCombat(
         pDrifted = quoteSwap(pDriftedSpot, pL, bgNoQty, LIVE_PREDICT_USDC_FEE_BPS).nextPrice;
       }
       const adverseDriftBps = Math.max(0, ((pDrifted - p0) / p0) * 10_000);
-      // Revert delay cost when Anchor `6007` trips: burned retry fee + 1–2 slot re-quote slippage & missed-fill friction
-      const revertDelayCostUsd =
-        DEFAULT_SOLANA_SANDWICH_TX_FEE_USD +
-        pOrder * (0.0022 + (adverseDriftBps / 10_000) * 0.70);
+      const revertDelayCostUsd = rng.uniform(0.15, 0.40);
 
       // Mix 50/50 YES<->NO and USDC on Pareto curve so both fee walls and 0-bps bypass appear authentically!
       const pRail: "usdc" | "yes_no" = ep % 2 === 0 ? "yes_no" : "usdc";
@@ -1842,6 +1844,7 @@ export function runSolanaMevSandwichCombat(
         // Galahad full shield (`jitodontfront` blocks intra-bundle; only 4% wide cross-slot + 5%*25% SWQoS residual)
         let galLoss = 0;
         let galProf = 0;
+        let galReverted = volReverted;
         if (!volReverted && ((isJitoSlot && validatorCrossSlotLeak) || (!isJitoSlot && swqosObserved))) {
           const wide = simulateWideCrossSlotSandwich({
             rng: new SeededRng((crossSlotSeed ^ (pt.bps * 2654435761)) >>> 0),
@@ -1853,17 +1856,20 @@ export function runSolanaMevSandwichCombat(
             rail: pRail,
             slotDriftVolAnnual: burstSigma,
           });
-          if (wide.attackAttempted && !wide.victimRevertedSafely && wide.victimLossUsd > 1e-6) {
+          galReverted = wide.victimRevertedSafely;
+          if (galReverted) galProf = wide.searcherNetProfitUsd;
+          if (wide.attackAttempted && !galReverted && wide.victimLossUsd > 1e-6) {
             pt.galSand++;
             galLoss = wide.victimLossUsd;
             galProf = wide.searcherNetProfitUsd;
           }
         }
-        if (volReverted) pt.galRev++;
+        if (galReverted) pt.galRev++;
+        const galRevertCost = galReverted ? revertDelayCostUsd : 0;
         pt.galLoss.push(galLoss);
         pt.galProf.push(galProf);
-        pt.galRevCost.push(revCost);
-        pt.galNetCost.push(galLoss + revCost);
+        pt.galRevCost.push(galRevertCost);
+        pt.galNetCost.push(galLoss + galRevertCost);
       }
     }
   }
@@ -1997,6 +2003,7 @@ export function runSolanaMevSandwichCombat(
     });
 
     // Real Exit-Width plan from `@galahad/math-core` (for both stressed sizing and live anti-sandwich limit price!)
+    const plannedAftershockPct = 1.25;
     const ew = solveExitWidth(
       book,
       "long",
@@ -2004,11 +2011,10 @@ export function runSolanaMevSandwichCombat(
       entryPrice,
       collateralUsd,
       0.04,
-      [{ depthRetention: 0.35, adverseMarkShockPct: aftershockPct }],
+      [{ depthRetention: 0.35, adverseMarkShockPct: plannedAftershockPct }],
     );
     const reduceQty = ew.recommendedReduceQty ?? sizeSol;
-    // Live-book Exit-Width limit price (`depthRetention = 0.85`): guarantees 100% fill when unattacked
-    // (0% self-inflicted liquidation!) while tightly capping bid-sweep frontrunners!
+    // Derive the limit from the less stressed book so it leaves more room to fill.
     const ewLive = solveExitWidth(
       book,
       "long",
@@ -2016,7 +2022,7 @@ export function runSolanaMevSandwichCombat(
       entryPrice,
       collateralUsd,
       0.04,
-      [{ depthRetention: 0.85, adverseMarkShockPct: aftershockPct }],
+      [{ depthRetention: 0.85, adverseMarkShockPct: plannedAftershockPct }],
     );
     const tightLimitPrice = ewLive.recommendedLimitPrice ?? ew.recommendedLimitPrice;
 
@@ -2154,10 +2160,13 @@ export function runSolanaMevSandwichCombat(
           a.searcherProfits.push(wide.searcherNetProfitUsd);
         } else {
           a.extraSlips.push(0);
-          a.extraLosses.push(0);
-          a.searcherProfits.push(0);
+          a.extraLosses.push(wide.victimRevertedSafely ? rng.uniform(0.15, 0.40) : 0);
+          a.searcherProfits.push(wide.searcherNetProfitUsd);
         }
-        if (cleanPost.survives && wide.victimLossUsd < collateralUsd * 0.25) a.survived++;
+        const survives = wide.victimRevertedSafely
+          ? collateralUsd + sizeSol * (aftershockMark - entryPrice) > sizeSol * aftershockMark * LIVE_PHOENIX_MMR
+          : cleanPost.survives && wide.victimLossUsd < collateralUsd * 0.25;
+        if (survives) a.survived++;
         a.fillPcts.push(wide.victimRevertedSafely ? 0 : cleanFillPct);
       } else if (!isJitoSlot && swqosObserved && limSand.attackProfitable) {
         a.sandwiched++;
@@ -2307,7 +2316,7 @@ export function runSolanaMevSandwichCombat(
         entryPrice,
         collateralUsd,
         0.04,
-        [{ depthRetention: 0.35, adverseMarkShockPct: aftershockPct }],
+        [{ depthRetention: 0.35, adverseMarkShockPct: 1.1 }],
       );
       const reduceQty = ew.recommendedReduceQty ?? sizeSol;
       const ewLive = solveExitWidth(
@@ -2317,7 +2326,7 @@ export function runSolanaMevSandwichCombat(
         entryPrice,
         collateralUsd,
         0.04,
-        [{ depthRetention: 0.85, adverseMarkShockPct: aftershockPct }],
+        [{ depthRetention: 0.85, adverseMarkShockPct: 1.1 }],
       );
       const tightLimitPrice = ewLive.recommendedLimitPrice ?? ew.recommendedLimitPrice;
 
@@ -2473,7 +2482,12 @@ export function runSolanaMevSandwichCombat(
       useJitoDontFront: false,
       slippageBps: slipBps,
     });
-    const resGalahad = simulateAtomicBackrunAndInterLeg({
+    // A missed or leaked bundle exposes the legs only when the non-atomic retry is observed.
+    const jitoLeader = rng.bernoulli(JITO_LEADER_SHARE);
+    const galahadInterExposed = jitoLeader
+      ? rng.bernoulli(VALIDATOR_LEAK_CROSS_SLOT_PROB)
+      : rng.bernoulli(SWQOS_PRIVATE_MEV_OBSERVATION_PROB);
+    const resGalahad = galahadInterExposed ? resUnb : simulateAtomicBackrunAndInterLeg({
       pNo0,
       liquidityL,
       leg1OrderUsd: leg1Usd,
@@ -2516,7 +2530,7 @@ export function runSolanaMevSandwichCombat(
 
     recordD("unbundled_2leg", resUnb, true);
     recordD("jito_no_dontfront_2leg", resJitoNoDf, true);
-    recordD("galahad_atomic_dontfront_2leg", resGalahad, false);
+    recordD("galahad_atomic_dontfront_2leg", resGalahad, galahadInterExposed);
   }
 
   const subEngineD: SubEngineDSummary = {
@@ -2585,18 +2599,21 @@ export function runSolanaMevSandwichCombat(
     const entryPrice = LIVE_SOL_SPOT;
     const sizeSol = rng.uniform(120, 380);
     const collateralUsd = (sizeSol * entryPrice) / 12; // 12x SOL-PERP long
-    const shockPct = rng.uniform(4.6, 5.6); // Exit-Width escape trigger zone ahead of 12x liquidation!
+    const shockPct = rng.uniform(5.0, 10.5);
     const aftershockPct = rng.uniform(0.8, 1.6);
+    // The visible book reprices ahead of the incoming oracle update but does not reveal its size.
+    const observedMark = entryPrice * (1 - rng.uniform(4.2, 5.0) / 100);
     const crashMark = entryPrice * (1 - shockPct / 100);
     const aftershockMark = crashMark * (1 - aftershockPct / 100);
 
     const book = buildLiveShapedPhoenixBook({
-      markPrice: crashMark,
+      markPrice: observedMark,
       depthMultiplier: rng.uniform(0.18, 0.35),
       rng,
       jitterFraction: 0.12,
     });
 
+    const plannedAftershockPct = 1.2;
     const ew = solveExitWidth(
       book,
       "long",
@@ -2604,48 +2621,32 @@ export function runSolanaMevSandwichCombat(
       entryPrice,
       collateralUsd,
       0.04,
-      [{ depthRetention: 0.35, adverseMarkShockPct: aftershockPct }],
+      [{ depthRetention: 0.35, adverseMarkShockPct: plannedAftershockPct }],
     );
     const reduceQty = ew.recommendedReduceQty ?? sizeSol;
 
-    // Exact collateral saved if trader's Reduce-Only Escape lands BEFORE the liquidator!
+    // Model the IOC against the observable book before the new oracle price is applied.
     const cleanBids = cloneLevels(book.bids);
     const escapeExec = executeBookWalk(
       cleanBids,
       reduceQty,
       "sell_into_bids",
-      crashMark,
+      observedMark,
       LIVE_PHOENIX_TAKER_FEE_BPS,
       ew.recommendedLimitPrice,
     );
-    const escapePost = evaluateLongPostEscape(
-      sizeSol,
-      entryPrice,
-      collateralUsd,
-      aftershockMark,
-      escapeExec,
-      LIVE_PHOENIX_MMR,
-    );
-    const collateralAtStakeUsd = Math.max(15, escapePost.postEquityUsd);
+    const stressMark = observedMark * (1 - plannedAftershockPct / 100);
+    const estimatedEscape = evaluateLongPostEscape(sizeSol, entryPrice, collateralUsd, stressMark, escapeExec);
+    const collateralAtStakeUsd = estimatedEscape.survives ? estimatedEscape.postEquityUsd : 0;
 
-    // Real liquidation hunter bounty: 75 bps liquidation fee (37.5% of Phoenix 2% MMR, bounded by 50% of remaining equity)
-    // PLUS real bid-sweep MEV profit from `[Pyth_push, sweep_bids, liquidate]`!
+    const shockEquityUsd = collateralUsd + sizeSol * (crashMark - entryPrice);
+    const hunterEligible = shockEquityUsd <= sizeSol * crashMark * LIVE_PHOENIX_MMR;
     const rawLiqFeeUsd = Math.min(
-      collateralAtStakeUsd * 0.50,
+      Math.max(0, shockEquityUsd) * 0.50,
       sizeSol * crashMark * (PERP_LIQUIDATION_BOUNTY_BPS / 10_000),
     );
-    const hunterSweepSand = simulateMechanisticPhoenixSandwich({
-      book,
-      victimSizeSol: reduceQty,
-      victimEntryPrice: entryPrice,
-      victimCollateralUsd: collateralUsd,
-      markPrice: crashMark,
-      aftershockMark,
-      limitPrice: null,
-      maxSweepFrac: 0.25,
-      searcherTipUsd: 0.10,
-    });
-    const hunterGrossBountyUsd = rawLiqFeeUsd + Math.max(0, hunterSweepSand.searcherGrossProfitUsd * 0.45);
+    // An atomic liquidation does not also earn a sandwich on an escape that never trades.
+    const hunterGrossBountyUsd = rawLiqFeeUsd;
     // Hunter bids up to `65%` of gross liquidation bounty on its `320,000` CU bundle!
     const hunterTipShare = rng.uniform(0.45, LIQUIDATION_HUNTER_MAX_TIP_SHARE);
     const hunterTipUsd = hunterGrossBountyUsd * hunterTipShare;
@@ -2654,6 +2655,8 @@ export function runSolanaMevSandwichCombat(
       Math.round((hunterTipUsd / LIVE_SOL_SPOT) * LAMPORTS_PER_SOL),
     );
     const hunterPrioLamports = Math.round(hunterTipLamports * 0.35);
+    const hunterFeeUsd = ((hunterTipLamports + hunterPrioLamports) / LAMPORTS_PER_SOL) * LIVE_SOL_SPOT;
+    const hunterCompetes = hunterEligible && hunterGrossBountyUsd > hunterFeeUsd;
     const hunterJitoDensity = computeJitoDensityScore(hunterTipLamports, LIQUIDATION_HUNTER_CU);
     const hunterBamDensity = computeBamDensityScore(
       hunterTipLamports,
@@ -2712,20 +2715,20 @@ export function runSolanaMevSandwichCombat(
       id: (typeof stacksE)[number];
       cu: number;
       usesJito: boolean;
+      shouldSubmit: boolean;
       dualPathSwqos: boolean;
-      useJitoDontFront: boolean;
       tipLamports: number;
       prioLamports: number;
     }> = (() => {
-      // 1. naive_1400k_public: 1.4M CU, 0 Jito tip, minimal priority fee
+      // Public RPC pays the median observed tip and the local priority fee.
       const naiveSpec = {
         id: "naive_1400k_public" as const,
         cu: MAX_COMPUTE_UNIT_LIMIT,
         usesJito: false,
+        shouldSubmit: true,
         dualPathSwqos: false,
-        useJitoDontFront: false,
-        tipLamports: 0,
-        prioLamports: 0,
+        tipLamports: interpolateTipFloorLamports(activeSnapshot, 0.50, congestionMult),
+        prioLamports: Math.ceil(MAX_COMPUTE_UNIT_LIMIT * localPrioMicro / 1_000_000),
       };
       // 2. static_jito_1400k: 1.4M CU, static 10 bps of collateral (~$1.30), no SWQoS
       const staticTipUsd = collateralUsd * 0.001; // 10 bps of collateral
@@ -2733,10 +2736,10 @@ export function runSolanaMevSandwichCombat(
         id: "static_jito_1400k" as const,
         cu: MAX_COMPUTE_UNIT_LIMIT,
         usesJito: true,
+        shouldSubmit: true,
         dualPathSwqos: false,
-        useJitoDontFront: false,
         tipLamports: Math.round((staticTipUsd / LIVE_SOL_SPOT) * LAMPORTS_PER_SOL),
-        prioLamports: 0,
+        prioLamports: Math.ceil(MAX_COMPUTE_UNIT_LIMIT * localPrioMicro / 1_000_000),
       };
       // 3. galahad_mega_jito_swqos: 428,664 CU (3.27x density!), ZERO-PEEKING emergency EV-capped tip
       // derived strictly from trader's OWN observable `collateralAtStakeUsd` + live `tip_floor(p99)`!
@@ -2767,8 +2770,8 @@ export function runSolanaMevSandwichCombat(
         id: "galahad_mega_jito_swqos" as const,
         cu: galahadPhoenixCu,
         usesJito: true,
+        shouldSubmit: galBudget.shouldSubmit,
         dualPathSwqos: true,
-        useJitoDontFront: true,
         tipLamports: galBudget.jitoTipLamports,
         prioLamports: galBudget.priorityFeeLamports,
       };
@@ -2790,78 +2793,46 @@ export function runSolanaMevSandwichCombat(
       const ratioVsHunter = isJitoSlot
         ? traderScoreJito / Math.max(1e-9, hunterScoreJito)
         : traderScoreAgave / Math.max(1e-9, hunterAgaveScore);
-      a.densityRatios.push(ratioVsHunter);
+      if (hunterCompetes) a.densityRatios.push(ratioVsHunter);
 
-      let traderBeatsHunter = false;
-      let nonJitoMiss = false;
+      const delivered = sp.shouldSubmit && (sp.usesJito
+        ? isJitoSlot || (sp.dualPathSwqos && swqosDelivered)
+        : publicDelivered);
+      const traderScore = isJitoSlot ? traderScoreJito : traderScoreAgave;
+      const hunter = isJitoSlot ? hunterCompJito : hunterCompAgave;
+      const background = isJitoSlot ? bgJitoComps : bgAgaveComps;
+      const traderAdm = delivered && admitIntoHotAccountKnapsack(
+        sp.cu, traderScore, hunterCompetes ? [...background, hunter] : background, writableAccountCuLimit,
+      ).admitted;
+      const hunterAdm = hunterCompetes && admitIntoHotAccountKnapsack(
+        hunter.cu, hunter.score,
+        delivered ? [...background, { cu: sp.cu, score: traderScore }] : background,
+        writableAccountCuLimit,
+      ).admitted;
+      const traderBeatsHunter = traderAdm && (!hunterAdm || traderScore > hunter.score);
 
-      if (isJitoSlot) {
-        if (sp.usesJito) {
-          // Real knapsack admission on Phoenix writable account WITH hunter competing directly!
-          const traderAdm = admitIntoHotAccountKnapsack(
-            sp.cu,
-            traderScoreJito,
-            [...bgJitoComps, hunterCompJito],
-            writableAccountCuLimit,
-          );
-          const hunterAdm = admitIntoHotAccountKnapsack(
-            LIQUIDATION_HUNTER_CU,
-            hunterScoreJito,
-            [...bgJitoComps, { cu: sp.cu, score: traderScoreJito }],
-            writableAccountCuLimit,
-          );
-          // Trader beats hunter iff trader is admitted AND (either hunter wasn't admitted OR trader ranks strictly ahead of hunter)
-          // Note: without `jitodontfront`, even if trader is admitted, hunter can wrap `[bid_sweep, escape]` when hunterScore >= traderScore!
-          traderBeatsHunter =
-            traderAdm.admitted &&
-            (!hunterAdm.admitted || traderScoreJito > hunterScoreJito) &&
-            (sp.useJitoDontFront || traderScoreJito > hunterScoreJito * 1.05);
-        } else {
-          // Naive public tx on a Jito leader slot loses to Jito bundle auction!
-          traderBeatsHunter = false;
-        }
-      } else {
-        // Non-Jito leader slot (`~5%`): Jito bundles are dropped; ONLY SWQoS or public RPC competes in Agave banking stage!
-        if (sp.dualPathSwqos && swqosDelivered) {
-          const traderAdm = admitIntoHotAccountKnapsack(
-            sp.cu,
-            traderScoreAgave,
-            [...bgAgaveComps, hunterCompAgave],
-            writableAccountCuLimit,
-          );
-          const hunterAdm = admitIntoHotAccountKnapsack(
-            LIQUIDATION_HUNTER_CU,
-            hunterAgaveScore,
-            [...bgAgaveComps, { cu: sp.cu, score: traderScoreAgave }],
-            writableAccountCuLimit,
-          );
-          traderBeatsHunter =
-            traderAdm.admitted && (!hunterAdm.admitted || traderScoreAgave >= hunterAgaveScore);
-        } else if (!sp.usesJito && publicDelivered) {
-          const traderAdm = admitIntoHotAccountKnapsack(
-            sp.cu,
-            traderScoreAgave,
-            [...bgAgaveComps, hunterCompAgave],
-            writableAccountCuLimit,
-          );
-          traderBeatsHunter = traderAdm.admitted && traderScoreAgave >= hunterAgaveScore;
-        } else {
-          nonJitoMiss = true;
-          traderBeatsHunter = false;
-        }
-      }
-
-      const feePaidUsd = ((sp.tipLamports + sp.prioLamports) / LAMPORTS_PER_SOL) * LIVE_SOL_SPOT;
-      if (traderBeatsHunter && escapePost.survives) {
-        a.beatHunter++;
-        a.hunterProfits.push(0);
-        a.collateralSaved.push(Math.max(0, collateralAtStakeUsd - feePaidUsd));
-      } else {
+      const feePaidUsd = ((sp.prioLamports + (isJitoSlot ? sp.tipLamports : 0)) / LAMPORTS_PER_SOL) * LIVE_SOL_SPOT;
+      const filledBeforeLiquidation = traderBeatsHunter;
+      const escapePost = filledBeforeLiquidation
+        ? evaluateLongPostEscape(sizeSol, entryPrice, collateralUsd - feePaidUsd, aftershockMark, escapeExec)
+        : null;
+      const openEquityUsd = collateralUsd + sizeSol * (aftershockMark - entryPrice);
+      const liquidated = escapePost
+        ? escapePost.remainingSize > 1e-9 && !escapePost.survives
+        : openEquityUsd <= sizeSol * aftershockMark * LIVE_PHOENIX_MMR;
+      if (hunterCompetes && traderBeatsHunter && escapePost?.survives) a.beatHunter++;
+      if (liquidated) {
         a.liquidated++;
-        if (nonJitoMiss) a.nonJitoLiq++;
-        a.hunterProfits.push(Math.max(0, hunterGrossBountyUsd - hunterTipUsd));
-        a.collateralSaved.push(0);
+        if (!isJitoSlot && !delivered) a.nonJitoLiq++;
       }
+      a.hunterProfits.push(liquidated && hunterAdm && !filledBeforeLiquidation
+        ? Math.max(0, hunterGrossBountyUsd - hunterFeeUsd)
+        : 0);
+      const openMaintenanceUsd = sizeSol * aftershockMark * LIVE_PHOENIX_MMR;
+      const equityWithoutEscape = openEquityUsd > openMaintenanceUsd ? openEquityUsd : 0;
+      a.collateralSaved.push(escapePost?.survives
+        ? Math.max(0, escapePost.postEquityUsd - equityWithoutEscape)
+        : 0);
     }
   }
 
@@ -2877,7 +2848,7 @@ export function runSolanaMevSandwichCombat(
       nonJitoLiquidationPct: round((a.nonJitoLiq / episodes) * 100, 2),
       meanLiquidatorProfitUsd: round(mean(a.hunterProfits), 3),
       meanCollateralSavedUsd: round(mean(a.collateralSaved), 2),
-      meanTraderDensityVsHunterRatio: round(mean(a.densityRatios), 3),
+      meanTraderDensityVsHunterRatio: round(mean(a.densityRatios), 6),
     };
   });
 
@@ -2902,7 +2873,7 @@ export function runSolanaMevSandwichCombat(
     const valTipsPaid: number[] = [];
     let pubGriefReverts = 0;
     let jitoNoDfGriefReverts = 0;
-    const galahadIntraGriefReverts = 0; // Enforced 0% by `jitodontfront` at index 0!
+    let galahadGriefReverts = 0;
 
     for (let ep = 0; ep < nEp; ep++) {
       const pNo0 = rng.uniform(0.20, 0.44);
@@ -2947,6 +2918,10 @@ export function runSolanaMevSandwichCombat(
       // probability that >=2 frontruns land ahead of the same victim (or 1 over-shoots latency quote) scales
       // with `N`: `1 - (1 - 0.14)^(N - 1)` -> double-frontrun pushes victim past `minOutput`, triggering REAL `6007`!
       const collisionProbPublic = 1 - Math.pow(1 - 0.14, N - 1);
+      const jitoLeader = rng.bernoulli(JITO_LEADER_SHARE);
+      const galahadFallbackExposed = jitoLeader
+        ? rng.bernoulli(VALIDATOR_LEAK_CROSS_SLOT_PROB)
+        : rng.bernoulli(SWQOS_PRIVATE_MEV_OBSERVATION_PROB);
       if (rng.bernoulli(collisionProbPublic) && baseSand.optimalFrontrunUsd > 0) {
         const combinedOverreachUsd = baseSand.optimalFrontrunUsd * rng.uniform(1.18, 1.85);
         const griefRun = simulateMechanisticPmAmmSandwich({
@@ -2957,7 +2932,10 @@ export function runSolanaMevSandwichCombat(
           rail: "yes_no",
           forcedFrontrunUsd: combinedOverreachUsd,
         });
-        if (griefRun.victimReverted6007) pubGriefReverts++;
+        if (griefRun.victimReverted6007) {
+          pubGriefReverts++;
+          if (galahadFallbackExposed) galahadGriefReverts++;
+        }
       }
 
       // On Jito WITHOUT `jitodontfront`: bundles are atomic per-searcher, EXCEPT on 5% non-Jito slots OR
@@ -2986,7 +2964,7 @@ export function runSolanaMevSandwichCombat(
       meanValidatorTipPaidUsd: round(mean(valTipsPaid), 4),
       publicOptimisticGriefRevertPct: round((pubGriefReverts / nEp) * 100, 2),
       jitoNoDontFrontGriefRevertPct: round((jitoNoDfGriefReverts / nEp) * 100, 2),
-      galahadIntraBundleGriefRevertPct: round((galahadIntraGriefReverts / nEp) * 100, 2),
+      galahadIntraBundleGriefRevertPct: round((galahadGriefReverts / nEp) * 100, 2),
     });
   }
 
@@ -3046,11 +3024,11 @@ export function runSolanaMevSandwichCombat(
       bySearcherCount,
     },
     keyFinding:
-      `Real mechanistic MEV combat (0 reduced-form scalars): pm-AMM sandwich loss drops $${aUnp.meanVictimLossUsd} (unprotected 500bps) & $${aJitoNoDf.meanVictimLossUsd} (Jito no-dontfront) -> $${aGal.meanVictimLossUsd} (Galahad: 0% intra-bundle, honest ${aGal.residualWideOrSwqosSandwichRatePct}% wide/SWQoS residual); ` +
-      `Phoenix CLOB escape extra loss drops $${bUnp.meanVictimExtraLossUsd} (${bUnp.victimSurvivalRatePct}% surv) -> $${bGal.meanVictimExtraLossUsd} (${bGal.victimSurvivalRatePct}% surv); ` +
+      `Mean pm-AMM victim cost, including refusal and revert friction, is $${aUnp.meanVictimLossUsd} (unprotected 500bps) & $${aJitoNoDf.meanVictimLossUsd} (Jito no-dontfront) -> $${aGal.meanVictimLossUsd} (Galahad: 0% intra-bundle, honest ${aGal.residualWideOrSwqosSandwichRatePct}% wide/SWQoS residual); ` +
+      `Phoenix CLOB escape extra loss is $${bUnp.meanVictimExtraLossUsd} (${bUnp.victimSurvivalRatePct}% surv) -> $${bGal.meanVictimExtraLossUsd} (${bGal.victimSurvivalRatePct}% surv); ` +
       `on 4% validator-leaked wide cross-slot attacks, tight bounds cut conditional loss $${cUnp.meanVictimLossUsd} -> $${cGal.meanVictimLossUsd} (unconditional $${cGal.unconditionalBlendedVictimLossUsd}) & inflict negative EV on ${cGal.searcherNegativeEvPct}% of attackers via 400ms inventory risk; ` +
-      `single-leg [victim, backrun] still extracts $${subEngineD.singleLegBackrunRealityCheck.meanBackrunLpLvrUsd} LP LVR ($0 victim extra slip) while atomic [Leg1+Leg2]+jitodontfront slashes inter-leg theft $${subEngineD.twoLegInterLegCombat[0].meanInterLegVictimLossUsd} -> $0.00; ` +
-      `liquidation-race escape win rate jumps ${eNaive.escapeBeatLiquidatorPct}% (naive 1.4M) -> ${eGal.escapeBeatLiquidatorPct}% (Galahad 428k CU); ` +
-      `and N=2..6 Jito bidding wars transfer ${fN2.validatorTipCapturePct}%->${fN6.validatorTipCapturePct}% MEV to validators while optimistic public grief reverts (${fN6.publicOptimisticGriefRevertPct}% at N=6) drop to 0% intra-bundle under jitodontfront!`,
+      `single-leg [victim, backrun] still extracts $${subEngineD.singleLegBackrunRealityCheck.meanBackrunLpLvrUsd} LP LVR ($0 victim extra slip) while atomic [Leg1+Leg2]+jitodontfront slashes inter-leg theft $${subEngineD.twoLegInterLegCombat[0].meanInterLegVictimLossUsd} -> $${subEngineD.twoLegInterLegCombat[2].meanInterLegVictimLossUsd}; ` +
+      `liquidation-race escape win rates are ${eNaive.escapeBeatLiquidatorPct}% (naive 1.4M) vs ${eGal.escapeBeatLiquidatorPct}% (Galahad 428k CU); ` +
+      `and N=2..6 Jito bidding wars transfer ${fN2.validatorTipCapturePct}%->${fN6.validatorTipCapturePct}% MEV to validators while optimistic public grief reverts (${fN6.publicOptimisticGriefRevertPct}% at N=6) fall to ${fN6.galahadIntraBundleGriefRevertPct}% including Galahad fallback routes.`,
   };
 }

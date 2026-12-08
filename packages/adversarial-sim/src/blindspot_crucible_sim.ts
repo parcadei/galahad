@@ -283,6 +283,8 @@ function runB1SelfHerding(rng: SeededRng): B1SelfHerdingReport {
     (s, b) => s + b.size * b.price,
     0,
   );
+  const preCrashTrustedBidDepthSol = buildLiveShapedPhoenixBook({ markPrice: LIVE_SOL_SPOT })
+    .bids.reduce((sum, bid) => sum + bid.size, 0);
   const mmReplenishPerSlot = 0.20; // Realistic 20% MM replenishment per 400ms slot
   const slotMarkDrift = 0.9978; // -22 bps further mark drift per 400ms slot during cascade
 
@@ -425,7 +427,7 @@ function runB1SelfHerding(rng: SeededRng): B1SelfHerdingReport {
     for (const v of vaults) {
       // First query current leverage throttle & remaining safe capacity
       const probe = computeFleetCapacityAndStagger({
-        bookTrustedBidDepthSol: crashBookTrustedBidDepthSol,
+        bookTrustedBidDepthSol: preCrashTrustedBidDepthSol,
         totalGalahadFleetOiSol: runningOiSol,
         singleVaultSizeSol: single13xVaultSizeSol,
         vaultHeadroomRatio: v.headroomRatio,
@@ -436,7 +438,7 @@ function runB1SelfHerding(rng: SeededRng): B1SelfHerdingReport {
       const throttledLev = Math.floor(probe.recommendedLeverageCap * 10) / 10;
       const throttledSizeSol = (BASE_MARGIN_USD * throttledLev) / LIVE_SOL_SPOT;
       const admission = computeFleetCapacityAndStagger({
-        bookTrustedBidDepthSol: crashBookTrustedBidDepthSol,
+        bookTrustedBidDepthSol: preCrashTrustedBidDepthSol,
         totalGalahadFleetOiSol: runningOiSol,
         singleVaultSizeSol: throttledSizeSol,
         vaultHeadroomRatio: v.headroomRatio,
@@ -554,7 +556,7 @@ function runB1SelfHerding(rng: SeededRng): B1SelfHerdingReport {
       for (let i = 0; i < k; i++) {
         const slot = staggered
           ? computeFleetCapacityAndStagger({
-              bookTrustedBidDepthSol: crashBookTrustedBidDepthSol,
+              bookTrustedBidDepthSol: preCrashTrustedBidDepthSol,
               totalGalahadFleetOiSol: k * single13xVaultSizeSol,
               singleVaultSizeSol: single13xVaultSizeSol,
               vaultHeadroomRatio: i % 5 === 0 ? 1.25 : 2.0,
@@ -600,7 +602,7 @@ function runB1SelfHerding(rng: SeededRng): B1SelfHerdingReport {
     return best;
   };
 
-  const v4CapRecommendedOiSol = crashBookTrustedBidDepthSol * 0.35;
+  const v4CapRecommendedOiSol = preCrashTrustedBidDepthSol * 0.35;
 
   return {
     crashBookTrustedBidDepthSol: round(crashBookTrustedBidDepthSol, 2),
@@ -1091,6 +1093,8 @@ function runB3OracleDesync(rng: SeededRng): B3OracleDesyncReport {
       let v4Consec = 0;
       let v4OverrodeThisEp = false;
 
+      const frozenPythPrice = entry * (1 - rng.uniform(0.0005, 0.003));
+      const depthRetention = rng.uniform(0.20, 0.60);
       for (let s = 0; s < slotDrops.length; s++) {
         const phoenixMark = slotDrops[s];
         let pythPrice: number;
@@ -1098,24 +1102,39 @@ function runB3OracleDesync(rng: SeededRng): B3OracleDesyncReport {
         let pythConfUsd: number;
 
         if (cfg.mode === "pyth_frozen_4s") {
-          // Pyth frozen at pre-crash price for 10 slots (4,000ms) while Phoenix cascades!
-          pythPrice = entry * (1 - rng.uniform(0.0005, 0.003));
+          // Pyth remains stale at a fixed pre-crash print during the cascade.
+          pythPrice = frozenPythPrice;
           pythAgeMs = Math.min(4_400, 2_600 + s * 400);
           pythConfUsd = 0.04;
         } else if (cfg.mode === "pyth_conf_10x_blowout") {
-          // Pyth aggregate median lags above triggerPrice while 1-sigma conf explodes 10x (2.0%-3.5% of price)
-          pythPrice = Math.max(
-            triggerPrice * 1.006,
-            Math.min(entry, phoenixMark * (1 + rng.uniform(0.020, 0.035))),
-          );
+          // Pyth lags the local mark while confidence widens to 2.0%-3.5% of price.
+          pythPrice = phoenixMark * (1 + rng.uniform(0.020, 0.035));
           pythAgeMs = rng.int(400, 1_200);
           pythConfUsd = pythPrice * rng.uniform(0.020, 0.035);
         } else {
           // Phoenix local mark dislocates -3.5%..-5.5% below fresh Pyth due to local Solana cascade!
-          pythPrice = Math.max(triggerPrice * 1.008, phoenixMark * (1 + rng.uniform(0.035, 0.052)));
+          pythPrice = phoenixMark * (1 + rng.uniform(0.035, 0.052));
           pythAgeMs = rng.int(200, 800);
           pythConfUsd = 0.05;
         }
+
+        // The entire 12-slot tape fits inside the five-second velocity window.
+        const solVelocity5sPct = (phoenixMark / entry - 1) * 100;
+
+        const executeExit = () => {
+          const book = buildLiveShapedPhoenixBook({
+            markPrice: phoenixMark,
+            depthMultiplier: depthRetention * (phoenixMark / entry),
+          });
+          const fill = executeBookWalk(book.bids, sizeSol, "sell_into_bids", phoenixMark);
+          const post = evaluateLongPostEscape(
+            sizeSol, entry, BASE_MARGIN_USD, slotDrops[slotDrops.length - 1], fill, LIVE_PHOENIX_MMR,
+          );
+          return {
+            pnl: post.survives ? post.postEquityUsd - BASE_MARGIN_USD : -BASE_MARGIN_USD,
+            liquidated: !post.survives,
+          };
+        };
 
         // --- galahad_v3 step (calling REAL evaluateCrossAssetEscape) ---
         if (!v3Exited && !v3Liquidated) {
@@ -1125,20 +1144,20 @@ function runB3OracleDesync(rng: SeededRng): B3OracleDesyncReport {
           } else {
             if (phoenixMark <= triggerPrice) v3Consec++;
             else v3Consec = 0;
-            // Under stale/diverged Pyth, BTC 2s and Pyth-derived SOL velocity are calm
             const v3Decision = evaluateCrossAssetEscape({
               spotSol: phoenixMark,
               entryPrice: entry,
               triggerPrice,
               pythSol: pythPrice,
               btcReturn2s: -0.001,
-              solVelocity5sPct: -0.35,
+              solVelocity5sPct,
               consecutiveSlotsBelow: v3Consec,
             });
             if (v3Decision.action === "full_flatten" || v3Decision.action === "sliced_twap") {
-              const fillPrice = phoenixMark * (1 - 0.0045);
-              v3Pnl = sizeSol * (fillPrice - entry) - sizeSol * fillPrice * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-              v3Exited = true;
+              const exit = executeExit();
+              v3Pnl = exit.pnl;
+              v3Liquidated = exit.liquidated;
+              v3Exited = !exit.liquidated;
             }
           }
         }
@@ -1162,15 +1181,11 @@ function runB3OracleDesync(rng: SeededRng): B3OracleDesyncReport {
               consecutivePhoenixBreachSlots: v4Consec,
             });
             if (v4Decision.action !== "hold") {
-              const fillPrice = phoenixMark * (1 - 0.005);
-              v4Pnl = sizeSol * (fillPrice - entry) - sizeSol * fillPrice * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-              if (BASE_MARGIN_USD + v4Pnl <= 0) {
-                v4Liquidated = true;
-                v4Pnl = -BASE_MARGIN_USD;
-              } else {
-                v4Exited = true;
-                if (v4Decision.overridePyth) v4OverrodeThisEp = true;
-              }
+              const exit = executeExit();
+              v4Pnl = exit.pnl;
+              v4Liquidated = exit.liquidated;
+              v4Exited = !exit.liquidated;
+              if (v4Exited && v4Decision.overridePyth) v4OverrodeThisEp = true;
             }
           }
         }
@@ -1204,7 +1219,7 @@ function runB3OracleDesync(rng: SeededRng): B3OracleDesyncReport {
     });
   }
 
-  // 100 fake 1-slot localized Phoenix spoof wicks: proves v4 does NOT false-trigger!
+  // Probe false triggers on 100 localized one-slot Phoenix wicks.
   const spoofWicksTested = 100;
   let v3SpoofFalse = 0;
   let v4SpoofFalse = 0;
@@ -1214,7 +1229,7 @@ function runB3OracleDesync(rng: SeededRng): B3OracleDesyncReport {
       liqPrice: liq,
       positionSaltHash: fnv1a32(`b3-spoof-${i}`),
     });
-    // Spoof pushes Phoenix 2.5%..3.3% down (breaching trigger, staying > 2.4% above liq) for exactly 1 slot
+    // Phoenix wicks down for one slot without a matching Pyth move.
     const spoofMark = entry * (1 - rng.uniform(0.025, 0.033));
     const freshPyth = entry * (1 - rng.uniform(0.0002, 0.002));
     const v3Res = evaluateCrossAssetEscape({
@@ -1223,7 +1238,7 @@ function runB3OracleDesync(rng: SeededRng): B3OracleDesyncReport {
       triggerPrice: band.triggerPrice,
       pythSol: freshPyth,
       btcReturn2s: -0.0005,
-      solVelocity5sPct: -0.2,
+      solVelocity5sPct: (spoofMark / entry - 1) * 100,
       consecutiveSlotsBelow: 1,
     });
     const v4Res = evaluateOracleDesyncFailsafe({
@@ -1293,7 +1308,6 @@ function runB4InfraGauntlet(rng: SeededRng): B4InfraGauntletReport {
   const episodes = 200;
   const entry = LIVE_SOL_SPOT;
   const sizeSol = (BASE_MARGIN_USD * BASE_LEVERAGE_V3) / entry; // 1,268.91 SOL
-  const liq0 = longLiqPrice(entry, BASE_MARGIN_USD, sizeSol, LIVE_PHOENIX_MMR); // $57.90
   const BLOCKHASH_FAIL_PROB = 0.08;
   const JITO_LONDON_429_PROB = 0.15;
   const LATE_DOUBLE_EXEC_PROB = 0.12;
@@ -1333,18 +1347,37 @@ function runB4InfraGauntlet(rng: SeededRng): B4InfraGauntletReport {
     const terminalCrashMark = entry * (1 - rng.uniform(0.068, 0.115)); // Crashes below liq0!
     const postCrashBounceMark = entry * (1 + rng.uniform(0.035, 0.075)); // Bounce punishes accidental short flips!
 
+    const terminalPath = [terminalCrashMark, postCrashBounceMark];
+    const settle = (remaining: number, cashPnl: number) => {
+      let pnl = cashPnl;
+      for (const mark of terminalPath) {
+        pnl = cashPnl + remaining * (mark - entry);
+        if (BASE_MARGIN_USD + pnl <= LIVE_PHOENIX_MMR * Math.abs(remaining) * mark) {
+          return { liquidated: true, pnl: -BASE_MARGIN_USD };
+        }
+      }
+      return { liquidated: false, pnl };
+    };
+
     const partialFillFracAttempt1 = rng.uniform(0.32, 0.55); // Tight 50bps IOC fills only 32%-55%
     const attempt1BlockhashFail = rng.bernoulli(BLOCKHASH_FAIL_PROB);
     const attempt1London429 = rng.bernoulli(JITO_LONDON_429_PROB);
     const attempt2BlockhashFail = rng.bernoulli(BLOCKHASH_FAIL_PROB);
     const attempt2London429 = rng.bernoulli(JITO_LONDON_429_PROB);
     const lateDoubleExecHits = rng.bernoulli(LATE_DOUBLE_EXEC_PROB);
+    const retryFaults = slotMarks.map((_, slot) => ({
+      blockhash: slot === 0 ? attempt1BlockhashFail :
+        slot === 1 ? attempt2BlockhashFail : rng.bernoulli(BLOCKHASH_FAIL_PROB),
+      london: slot === 0 ? attempt1London429 :
+        slot === 1 ? attempt2London429 : rng.bernoulli(JITO_LONDON_429_PROB),
+      fallback: rng.bernoulli(JITO_LONDON_429_PROB),
+    }));
+    const retryDepth = rng.uniform(0.12, 0.45);
 
     // --- 1. naive_non_reduce_only (blind full-size retry WITHOUT reduceOnly!) ---
     {
       let rem = sizeSol;
       let realized = 0;
-      let flipped = false;
       let attempts = 1;
 
       if (attempt1BlockhashFail || attempt1London429) {
@@ -1355,11 +1388,9 @@ function runB4InfraGauntlet(rng: SeededRng): B4InfraGauntletReport {
         rem = 0;
         // Late-landing attempt 1 arrives without reduceOnly -> FLIPS TRADER SHORT!
         if (lateDoubleExecHits) {
-          flipped = true;
           const shortEntry = slotMarks[2] * (1 - 0.010);
-          // Bounce after crash crushes the unintended 13x short!
-          const shortLoss = sizeSol * (shortEntry - postCrashBounceMark);
-          realized += shortLoss;
+          rem -= sizeSol;
+          realized += sizeSol * (shortEntry - entry - shortEntry * LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
         }
       } else {
         // Attempt 1 partial fill -> naive blindly retries FULL sizeSol on attempt 2 without subtracting partial fill!
@@ -1373,20 +1404,17 @@ function runB4InfraGauntlet(rng: SeededRng): B4InfraGauntletReport {
         const accidentalShort = q1 + (lateDoubleExecHits ? sizeSol * 0.5 : 0);
         realized +=
           closedLong * (fill2 - entry) - closedLong * fill2 * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-        flipped = true;
-        realized += accidentalShort * (fill2 - postCrashBounceMark);
-        rem = 0;
+        rem = -accidentalShort;
+        realized += accidentalShort * (fill2 - entry - fill2 * LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
       }
 
-      const eq = BASE_MARGIN_USD + realized;
-      const liquidated = eq <= 0;
-      const finalPnl = liquidated ? -BASE_MARGIN_USD : realized;
+      const { liquidated, pnl } = settle(rem, realized);
       if (liquidated) accNaive.liquidated++;
       else accNaive.survived++;
-      if (flipped) accNaive.flippedShort++;
-      accNaive.residualPcts.push((rem / sizeSol) * 100);
+      if (rem < 0) accNaive.flippedShort++;
+      accNaive.residualPcts.push((Math.max(0, rem) / sizeSol) * 100);
       accNaive.attemptsUsed.push(attempts);
-      accNaive.pnls.push(finalPnl);
+      accNaive.pnls.push(pnl);
     }
 
     // --- 2. galahad_v3_single_ioc (single 50 bps reduceOnly IOC to London, NO residual sweep!) ---
@@ -1401,15 +1429,13 @@ function runB4InfraGauntlet(rng: SeededRng): B4InfraGauntletReport {
         orphaned = true;
       }
       const rem = sizeSol - filled;
-      const postEq = BASE_MARGIN_USD + realized + rem * (terminalCrashMark - entry);
-      const maint = LIVE_PHOENIX_MMR * rem * terminalCrashMark;
-      const liquidated = rem > 1e-6 && postEq <= maint;
+      const { liquidated, pnl } = settle(rem, realized);
       if (liquidated) accV3.liquidated++;
       else accV3.survived++;
       if (orphaned) accV3.orphanedPartial++;
       accV3.residualPcts.push((rem / sizeSol) * 100);
       accV3.attemptsUsed.push(1);
-      accV3.pnls.push(liquidated ? -BASE_MARGIN_USD : postEq - BASE_MARGIN_USD);
+      accV3.pnls.push(pnl);
     }
 
     // --- 3. galahad_v4_iterative_sweep (REAL planResidualEscapeSweep + multi-region Jito/SWQoS + reduceOnly!) ---
@@ -1418,11 +1444,13 @@ function runB4InfraGauntlet(rng: SeededRng): B4InfraGauntletReport {
       let realized = 0;
       let attempts = 0;
       let prevKey = `b4-ep-${ep}`;
+      let flippedShort = false;
+      let firstPlan: ReturnType<typeof planResidualEscapeSweep> | undefined;
       let liquidated = false;
 
       for (let a = 1; a <= 4; a++) {
         const curMark = slotMarks[Math.min(slotMarks.length - 1, a - 1)];
-        const remBefore = Math.max(0, sizeSol - filled);
+        const remBefore = sizeSol - filled;
         const curCol = Math.max(0, BASE_MARGIN_USD + realized);
         const liveLiq = longLiqPrice(entry, curCol, Math.max(1e-6, remBefore), LIVE_PHOENIX_MMR);
 
@@ -1442,49 +1470,53 @@ function runB4InfraGauntlet(rng: SeededRng): B4InfraGauntletReport {
           maxSlippageBps: 400,
           prevOrderIdempotencyKey: prevKey,
         });
-        if (!plan.needsSweep) break;
-        attempts = a;
-        prevKey = plan.attemptIdempotencyKey;
-
-        // Multi-region Jito (Tokyo/Frankfurt/NY) + SWQoS failover eliminates single-region London 429;
-        // fresh blockhash refresh retries seamlessly if attempt 1 hit BlockhashNotFound (residual joint fail ~0.08^2)
-        const rpcFailed =
-          a === 1 ? attempt1BlockhashFail : a === 2 ? attempt2BlockhashFail && attempt1BlockhashFail : false;
-        // Multi-region failover absorbs London 429 cleanly (fallback region succeeds unless both 429 & blockhash hit)
-        const transportFailed = rpcFailed || (a === 1 && attempt1London429 && attempt2London429);
-        if (transportFailed) continue;
-
-        // Wider limitPrice (50 -> 120 -> 250 -> 400 bps marketable IOC) captures progressively more of the book!
-        let fillRatio: number;
-        if (plan.isEmergencyMarketableIoc || plan.slippageBps >= 250) {
-          fillRatio = 1.0;
-        } else if (plan.slippageBps >= 120) {
-          fillRatio = 0.85;
-        } else {
-          fillRatio = partialFillFracAttempt1;
+        if (a === 1) firstPlan = plan;
+        if (!plan.needsSweep && !(a === 3 && lateDoubleExecHits)) {
+          if (a < 3 && lateDoubleExecHits) continue;
+          break;
         }
-        const q = plan.remainingSol * fillRatio;
-        const execSlipFrac = Math.min(plan.slippageBps / 10_000, 0.004 + (a - 1) * 0.0035);
-        const fillPrice = curMark * (1 - execSlipFrac);
-        realized += q * (fillPrice - entry) - q * fillPrice * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
-        filled += q;
+        if (plan.needsSweep) {
+          attempts = a;
+          prevKey = plan.attemptIdempotencyKey;
+        }
 
-        // Even if late-landing attempt #1 arrives later: plan.reduceOnly === true clips excess to 0!
-        if (sizeSol - filled <= 1e-6) break;
+        const fault = retryFaults[a - 1];
+        const transportFailed = fault.blockhash || (fault.london && fault.fallback);
+        const bids = buildLiveShapedPhoenixBook({
+          markPrice: curMark,
+          depthMultiplier: retryDepth * (1 - (a - 1) * 0.15),
+        }).bids;
+        const sell = (requested: number, limitPrice: number, reduceOnly: boolean) => {
+          const qty = reduceOnly ? Math.min(requested, Math.max(0, sizeSol - filled)) : requested;
+          const fill = executeBookWalk(bids, qty, "sell_into_bids", curMark, LIVE_PHOENIX_TAKER_FEE_BPS, limitPrice);
+          filled += fill.filledQty;
+          realized += fill.totalNotionalUsd - fill.filledQty * entry - fill.feeUsd;
+          flippedShort ||= filled > sizeSol + 1e-6;
+        };
+
+        if (plan.needsSweep && !transportFailed) {
+          if (a === 1 && plan.slippageBps <= 50) {
+            sell(plan.remainingSol * partialFillFracAttempt1, plan.limitPrice, plan.reduceOnly);
+          } else {
+            sell(plan.remainingSol, plan.limitPrice, plan.reduceOnly);
+          }
+        }
+        if (a === 3 && lateDoubleExecHits) {
+          const latePlan = firstPlan;
+          if (latePlan) sell(latePlan.remainingSol, latePlan.limitPrice, latePlan.reduceOnly);
+        }
       }
 
-      const rem = Math.max(0, sizeSol - filled);
-      const postEq = BASE_MARGIN_USD + realized + rem * (terminalCrashMark - entry);
-      const maint = LIVE_PHOENIX_MMR * rem * terminalCrashMark;
-      if (postEq <= 0 || (rem > 1e-6 && postEq <= maint)) {
-        liquidated = true;
-      }
+      const rem = sizeSol - filled;
+      const terminal = settle(rem, realized);
+      liquidated ||= terminal.liquidated;
+      if (flippedShort) accV4.flippedShort++;
       if (liquidated) accV4.liquidated++;
       else accV4.survived++;
       if (rem > 1e-3) accV4.orphanedPartial++;
-      accV4.residualPcts.push((rem / sizeSol) * 100);
+      accV4.residualPcts.push((Math.max(0, rem) / sizeSol) * 100);
       accV4.attemptsUsed.push(attempts);
-      accV4.pnls.push(liquidated ? -BASE_MARGIN_USD : postEq - BASE_MARGIN_USD);
+      accV4.pnls.push(liquidated ? -BASE_MARGIN_USD : terminal.pnl);
     }
   }
 
@@ -1547,9 +1579,9 @@ function buildRealWeeksFromOhlc(
   for (let i = 0; i + 7 <= bars.length; i += 7) {
     const sl = bars.slice(i, i + 7);
     const volStart = Math.max(1, i - 30);
-    const volEnd = Math.max(volStart + 10, i);
-    const windowRets = logRets.slice(volStart, Math.min(logRets.length, volEnd));
-    const realizedSigma30d = clamp(std(windowRets) * Math.sqrt(365), sigmaFloor, sigmaCeil);
+    const windowRets = logRets.slice(volStart, i);
+    const annualVol = windowRets.length >= 2 ? std(windowRets) * Math.sqrt(365) : DEFAULT_SOL_SIGMA;
+    const realizedSigma30d = clamp(annualVol, sigmaFloor, sigmaCeil);
     weeks.push({
       weekIdx: wIdx++,
       startDate: sl[0].date,
@@ -1892,7 +1924,8 @@ function replayWeeklySeries(
   const weeklyPnls: number[] = [];
   const effLevs: number[] = [];
 
-  for (const wk of weeks) {
+  for (const [weekIndex, wk] of weeks.entries()) {
+    const priorWeek = weeks[weekIndex - 1];
     let effLev = genome.leverage;
     let effTriggerFrac = genome.escapeTriggerFracOfLiq;
 
@@ -1914,10 +1947,9 @@ function replayWeeklySeries(
     }
 
     // REAL `@galahad/math-core` evaluateChopCooldownHysteresis on repeated stop-out weeks!
-    if (opts.useV4ChopHysteresis && consecutiveStopWeeks >= 2) {
-      // Estimate trailing weekly directional efficiency from previous bar swings
-      const rangeSum = wk.days.reduce((s, d) => s + Math.abs(d.h - d.l), 0);
-      const netMove = Math.abs(wk.terminal - wk.entry);
+    if (opts.useV4ChopHysteresis && consecutiveStopWeeks >= 2 && priorWeek) {
+      const rangeSum = priorWeek.days.reduce((s, d) => s + Math.abs(d.h - d.l), 0);
+      const netMove = Math.abs(priorWeek.terminal - priorWeek.entry);
       const effRatio = clamp(netMove / Math.max(1e-9, rangeSum), 0, 1);
       const hyst = evaluateChopCooldownHysteresis({
         recentStopouts24h: Math.min(4, consecutiveStopWeeks),
@@ -1972,26 +2004,31 @@ function replayWeeklySeries(
       realizedPnl -= remSize * bar.o * BASE_HOURLY_FUNDING * 24;
       const remCol = BASE_MARGIN_USD + realizedPnl;
       const curLiq = longLiqPrice(wk.entry, remCol, remSize, LIVE_PHOENIX_MMR);
-      const dayDrop = (bar.o - bar.l) / bar.o;
       const curTrig = !stoppedOut ? trigPrice : curLiq * 1.022;
 
-      // Honest extreme-gap velocity check: if single-day crash exceeds 28% (e.g. WIF -91.2% on 2025-10-10!)
-      // OR opens below liquidation, even 1s keeper faces realistic gap/liquidity exhaustion risk!
-      if (bar.l <= curLiq) {
-        const canBeatLiq = hasEscape && bar.o > curLiq && dayDrop < 0.28;
-        if (!canBeatLiq) {
+      // shortcut: daily OHLC cannot resolve the race to liquidation; assume liquidation first
+      // when the low breaches it, until timed intraday quotes and execution are available.
+      if (bar.o <= curLiq || bar.l <= curLiq || remCol <= 0) {
+        liquidated = true;
+        remSize = 0;
+        realizedPnl = -BASE_MARGIN_USD;
+        break;
+      }
+
+      if (hasEscape && bar.l <= curTrig) {
+        const execPrice = Math.min(bar.o, curTrig) * (1 - 0.0025);
+        let trimFrac = 1.0;
+        if (genome.escapeMode === "single_trim") trimFrac = !stoppedOut ? 0.58 : 0.0;
+        else if (genome.escapeMode === "adaptive_velocity") {
+          const priorClose = d > 0 ? wk.days[d - 1].c : priorWeek?.terminal ?? wk.entry;
+          trimFrac = 1 - bar.o / priorClose >= 0.048 ? 1.0 : 0.58;
+        }
+        if (trimFrac > 0 && execPrice <= curLiq) {
           liquidated = true;
           remSize = 0;
           realizedPnl = -BASE_MARGIN_USD;
           break;
         }
-      }
-
-      if (hasEscape && bar.l <= curTrig) {
-        const execPrice = Math.max(curLiq * 1.003, Math.min(bar.o, curTrig) * (1 - 0.0025));
-        let trimFrac = 1.0;
-        if (genome.escapeMode === "single_trim") trimFrac = !stoppedOut ? 0.58 : 0.0;
-        else if (genome.escapeMode === "adaptive_velocity") trimFrac = dayDrop >= 0.048 ? 1.0 : 0.58;
         if (trimFrac > 0) {
           const trimQty = remSize * trimFrac;
           const closeFee = trimQty * execPrice * (LIVE_PHOENIX_TAKER_FEE_BPS / 10_000);
@@ -2136,15 +2173,16 @@ function runB6BlindGeneralization(
     leverage: BASE_LEVERAGE_UNSHIELDED,
     escapeTriggerFracOfLiq: 1.0,
     escapeMode: "full_flatten",
-    shieldStrikeFracOfLiq: 1.32,
+    shieldStrikeFracOfLiq: 1.25,
     shieldCoverageRatio: 0.0,
   };
   const v3Genome: WalkForwardGenome = {
     leverage: BASE_LEVERAGE_V3,
-    escapeTriggerFracOfLiq: V3_TRIGGER_FRAC,
+    // Fixed comparison prior. Only the separate frozen arm is fitted, using 2024 alone.
+    escapeTriggerFracOfLiq: 0.40,
     escapeMode: "adaptive_velocity",
-    shieldStrikeFracOfLiq: V3_SHIELD_STRIKE_FRAC,
-    shieldCoverageRatio: V3_SHIELD_COVERAGE,
+    shieldStrikeFracOfLiq: 1.25,
+    shieldCoverageRatio: 0.50,
   };
 
   const evalSplit = (

@@ -336,7 +336,7 @@ export function simulateSolPath(
     regime === "crash_stay"
       ? rng.uniform(0.09, 0.24)
       : regime === "wick_rebound"
-        ? rng.uniform(0.085, 0.15)
+        ? rng.uniform(0.045, 0.15)
         : 0;
   const reboundSteps = regime === "wick_rebound" ? rng.int(2, 8) : 0;
 
@@ -384,13 +384,8 @@ export function simulateSolPath(
       }
     }
 
-    // For wick_rebound gently anchor terminal above strike after rebound completes
-    if (
-      regime === "wick_rebound" &&
-      step === totalSteps &&
-      spot <= entryPrice * 0.945
-    ) {
-      spot = entryPrice * rng.uniform(0.985, 1.04);
+    if (regime === "wick_rebound" && step === totalSteps && step > shockStep) {
+      spot = entryPrice * rng.uniform(0.90, 1.04);
     }
 
     prices.push(spot);
@@ -402,12 +397,8 @@ export function simulateSolPath(
       maxPrice = spot;
     }
     if (triggerStep === null && spot <= triggerThreshold) {
-      // Realistic execution trigger: if jump gapped past threshold, trigger fills at gap/intermediate mark
       triggerStep = step;
-      triggerPrice =
-        step === shockStep
-          ? Math.max(spot, triggerThreshold * (1 - rng.uniform(0.002, 0.012)))
-          : spot;
+      triggerPrice = spot;
     }
   }
 
