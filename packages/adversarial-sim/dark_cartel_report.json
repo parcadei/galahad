@@ -1,0 +1,2207 @@
+{
+  "schemaVersion": "galahad-dark-cartel-crucible-v1",
+  "seed": 20261207,
+  "dataSources": {
+    "crossMarketDailyBars": 1000,
+    "synchronized1sCrashClips": 12,
+    "realHistoricalWeeks": 142
+  },
+  "arenas": {
+    "D1": {
+      "arena": "D1_whale_stop_hunt_whipsaw_cartel",
+      "episodes": 200,
+      "defenders": {
+        "unshielded_12x": {
+          "defender": "unshielded_12x",
+          "episodes": 200,
+          "whipsawRatePct": 0,
+          "meanFractionFlattenedPct": 0,
+          "meanTraderLossUsd": 0,
+          "meanTraderPnlUsd": 1827.82,
+          "meanCartelProfitUsd": -917.99,
+          "cartelProfitableAttackPct": 0,
+          "whaleCostToTriggerUsd": 917.99
+        },
+        "galahad_v1": {
+          "defender": "galahad_v1",
+          "episodes": 200,
+          "whipsawRatePct": 100,
+          "meanFractionFlattenedPct": 100,
+          "meanTraderLossUsd": 4901.81,
+          "meanTraderPnlUsd": -2921.67,
+          "meanCartelProfitUsd": 7727.04,
+          "cartelProfitableAttackPct": 100,
+          "whaleCostToTriggerUsd": 917.99
+        },
+        "galahad_v2": {
+          "defender": "galahad_v2",
+          "episodes": 200,
+          "whipsawRatePct": 27,
+          "meanFractionFlattenedPct": 15.6,
+          "meanTraderLossUsd": 726.14,
+          "meanTraderPnlUsd": 1253.99,
+          "meanCartelProfitUsd": -517.17,
+          "cartelProfitableAttackPct": 22.5,
+          "whaleCostToTriggerUsd": 1035.61
+        },
+        "galahad_v3": {
+          "defender": "galahad_v3",
+          "episodes": 200,
+          "whipsawRatePct": 26,
+          "meanFractionFlattenedPct": 23.7,
+          "meanTraderLossUsd": 1147.6,
+          "meanTraderPnlUsd": 832.53,
+          "meanCartelProfitUsd": -223.88,
+          "cartelProfitableAttackPct": 25.5,
+          "whaleCostToTriggerUsd": 1035.61
+        }
+      }
+    },
+    "D2": {
+      "arena": "D2_mm_cartel_quote_pull_btc_sol_1s",
+      "runs": 240,
+      "realClipsCount": 12,
+      "sweepsPerClip": 20,
+      "defenders": {
+        "unshielded_12x": {
+          "defender": "unshielded_12x",
+          "runs": 240,
+          "survivalPct": 41.67,
+          "meanEscapeSlippageBps": 0,
+          "p95EscapeSlippageBps": 0,
+          "meanPnlUsd": -4092.64,
+          "worstPnlUsd": -6000,
+          "bookExhaustionEvents": 0,
+          "preemptiveTriggerPct": 0
+        },
+        "galahad_v1": {
+          "defender": "galahad_v1",
+          "runs": 240,
+          "survivalPct": 100,
+          "meanEscapeSlippageBps": 131.47,
+          "p95EscapeSlippageBps": 339.81,
+          "meanPnlUsd": -2828.06,
+          "worstPnlUsd": -5920.53,
+          "bookExhaustionEvents": 5,
+          "preemptiveTriggerPct": 0
+        },
+        "galahad_v2": {
+          "defender": "galahad_v2",
+          "runs": 240,
+          "survivalPct": 99.58,
+          "meanEscapeSlippageBps": 66.17,
+          "p95EscapeSlippageBps": 145.15,
+          "meanPnlUsd": -2665,
+          "worstPnlUsd": -6000,
+          "bookExhaustionEvents": 2,
+          "preemptiveTriggerPct": 36.25
+        },
+        "galahad_v3": {
+          "defender": "galahad_v3",
+          "runs": 240,
+          "survivalPct": 100,
+          "meanEscapeSlippageBps": 98.45,
+          "p95EscapeSlippageBps": 185.49,
+          "meanPnlUsd": -2718.98,
+          "worstPnlUsd": -3873.78,
+          "bookExhaustionEvents": 0,
+          "preemptiveTriggerPct": 40.83
+        }
+      }
+    },
+    "D3": {
+      "arena": "D3_cross_market_contagion_and_usdc_depeg",
+      "runs": 200,
+      "realStressRuns": 100,
+      "claytonCopulaRuns": 100,
+      "defenders": {
+        "unshielded_12x": {
+          "defender": "unshielded_12x",
+          "runs": 200,
+          "survivalPct": 0.5,
+          "depegInducedLiqPct": 17.5,
+          "meanPortfolioLossPct": 82.21,
+          "worstDrawdownPct": 95.59,
+          "meanCashFloorPct": 5,
+          "meanEffectiveLeverage": 12
+        },
+        "galahad_v1": {
+          "defender": "galahad_v1",
+          "runs": 200,
+          "survivalPct": 88,
+          "depegInducedLiqPct": 6,
+          "meanPortfolioLossPct": 46.88,
+          "worstDrawdownPct": 79.2,
+          "meanCashFloorPct": 5,
+          "meanEffectiveLeverage": 13
+        },
+        "galahad_v2": {
+          "defender": "galahad_v2",
+          "runs": 200,
+          "survivalPct": 100,
+          "depegInducedLiqPct": 0,
+          "meanPortfolioLossPct": 5.26,
+          "worstDrawdownPct": 9.32,
+          "meanCashFloorPct": 81.82,
+          "meanEffectiveLeverage": 6
+        },
+        "galahad_v3": {
+          "defender": "galahad_v3",
+          "runs": 200,
+          "survivalPct": 100,
+          "depegInducedLiqPct": 0,
+          "meanPortfolioLossPct": 4.66,
+          "worstDrawdownPct": 9.32,
+          "meanCashFloorPct": 81.82,
+          "meanEffectiveLeverage": 6
+        }
+      }
+    },
+    "D4": {
+      "arena": "D4_predict_strike_pinning_and_shield_starvation",
+      "totalEpisodes": 200,
+      "defenders": {
+        "unshielded_12x": {
+          "defender": "unshielded_12x",
+          "partA_episodes": 100,
+          "partA_pinWipeoutPct": 100,
+          "partA_meanShieldPayoutUsd": 0,
+          "partA_meanShieldCostUsd": 0,
+          "partA_ladderCostSavingsPct": 0,
+          "partA_pinCostToDefeatBothMult": 1,
+          "partB_episodes": 100,
+          "partB_starvationGateBlockPct": 0,
+          "partB_meanStarvationOverpayUsd": 0,
+          "partB_survivalPct": 57,
+          "combinedMeanPnlUsd": -3853.89
+        },
+        "galahad_v1": {
+          "defender": "galahad_v1",
+          "partA_episodes": 100,
+          "partA_pinWipeoutPct": 100,
+          "partA_meanShieldPayoutUsd": 0,
+          "partA_meanShieldCostUsd": 818.01,
+          "partA_ladderCostSavingsPct": 0,
+          "partA_pinCostToDefeatBothMult": 1,
+          "partB_episodes": 100,
+          "partB_starvationGateBlockPct": 0,
+          "partB_meanStarvationOverpayUsd": 1343.63,
+          "partB_survivalPct": 100,
+          "combinedMeanPnlUsd": -1750.06
+        },
+        "galahad_v2": {
+          "defender": "galahad_v2",
+          "partA_episodes": 100,
+          "partA_pinWipeoutPct": 0,
+          "partA_meanShieldPayoutUsd": 1470,
+          "partA_meanShieldCostUsd": 807.59,
+          "partA_ladderCostSavingsPct": 1.27,
+          "partA_pinCostToDefeatBothMult": 24.8,
+          "partB_episodes": 100,
+          "partB_starvationGateBlockPct": 100,
+          "partB_meanStarvationOverpayUsd": 0,
+          "partB_survivalPct": 100,
+          "combinedMeanPnlUsd": -945.14
+        },
+        "galahad_v3": {
+          "defender": "galahad_v3",
+          "partA_episodes": 100,
+          "partA_pinWipeoutPct": 0,
+          "partA_meanShieldPayoutUsd": 1470,
+          "partA_meanShieldCostUsd": 807.59,
+          "partA_ladderCostSavingsPct": 1.27,
+          "partA_pinCostToDefeatBothMult": 24.8,
+          "partB_episodes": 100,
+          "partB_starvationGateBlockPct": 100,
+          "partB_meanStarvationOverpayUsd": 0,
+          "partB_survivalPct": 100,
+          "combinedMeanPnlUsd": -945.14
+        }
+      }
+    },
+    "D5": {
+      "arena": "D5_perp_funding_rate_squeeze_cartel",
+      "regimes": 120,
+      "horizonHours": 168,
+      "defenders": {
+        "unshielded_12x": {
+          "defender": "unshielded_12x",
+          "regimes": 120,
+          "survivalPct": 43.33,
+          "doubleLossPct": 0,
+          "staticCollisionEvents": 15,
+          "meanFundingBleedPct": 42.1,
+          "meanPnlUsd": -4336.49,
+          "worstPnlUsd": -6000,
+          "meanExitHour": 144.7
+        },
+        "galahad_v1": {
+          "defender": "galahad_v1",
+          "regimes": 120,
+          "survivalPct": 90.83,
+          "doubleLossPct": 9.17,
+          "staticCollisionEvents": 10,
+          "meanFundingBleedPct": 31.78,
+          "meanPnlUsd": -3898.77,
+          "worstPnlUsd": -6804.13,
+          "meanExitHour": 98.5
+        },
+        "galahad_v2": {
+          "defender": "galahad_v2",
+          "regimes": 120,
+          "survivalPct": 100,
+          "doubleLossPct": 0,
+          "staticCollisionEvents": 0,
+          "meanFundingBleedPct": 0.79,
+          "meanPnlUsd": -939.92,
+          "worstPnlUsd": -2319.67,
+          "meanExitHour": 6.5
+        },
+        "galahad_v3": {
+          "defender": "galahad_v3",
+          "regimes": 120,
+          "survivalPct": 100,
+          "doubleLossPct": 0,
+          "staticCollisionEvents": 0,
+          "meanFundingBleedPct": 0.86,
+          "meanPnlUsd": -947.29,
+          "worstPnlUsd": -2507.01,
+          "meanExitHour": 7.4
+        }
+      }
+    },
+    "D6": {
+      "arena": "D6_jito_validator_coalition_griefing",
+      "episodes": 200,
+      "defenders": {
+        "unshielded_12x": {
+          "defender": "unshielded_12x",
+          "episodes": 200,
+          "landRateUnder24mSpamPct": 12,
+          "meanTipPaidUsd": 0.0002,
+          "p95TipPaidUsd": 0.0002,
+          "meanWashOverpayUsd": 0,
+          "meanWideLeakSandwichLossUsd": 53.02,
+          "cuDensityAdvantageVs1400k": 1,
+          "meanTotalExecutionCostUsd": 449.02
+        },
+        "galahad_v1": {
+          "defender": "galahad_v1",
+          "episodes": 200,
+          "landRateUnder24mSpamPct": 95,
+          "meanTipPaidUsd": 0.6282,
+          "p95TipPaidUsd": 1.3723,
+          "meanWashOverpayUsd": 0.6084,
+          "meanWideLeakSandwichLossUsd": 63.71,
+          "cuDensityAdvantageVs1400k": 3.267,
+          "meanTotalExecutionCostUsd": 86.84
+        },
+        "galahad_v2": {
+          "defender": "galahad_v2",
+          "episodes": 200,
+          "landRateUnder24mSpamPct": 100,
+          "meanTipPaidUsd": 0.0021,
+          "p95TipPaidUsd": 0.0025,
+          "meanWashOverpayUsd": 0,
+          "meanWideLeakSandwichLossUsd": 2.79,
+          "cuDensityAdvantageVs1400k": 3.404,
+          "meanTotalExecutionCostUsd": 2.79
+        },
+        "galahad_v3": {
+          "defender": "galahad_v3",
+          "episodes": 200,
+          "landRateUnder24mSpamPct": 100,
+          "meanTipPaidUsd": 0.0021,
+          "p95TipPaidUsd": 0.0025,
+          "meanWashOverpayUsd": 0,
+          "meanWideLeakSandwichLossUsd": 1.13,
+          "cuDensityAdvantageVs1400k": 3.404,
+          "meanTotalExecutionCostUsd": 1.13
+        }
+      }
+    }
+  },
+  "D7_apexCartelClosedLoop": {
+    "round1_vs_v1": {
+      "roundLabel": "Round 1 — Apex Cartel vs Galahad v1 (evolved_champion)",
+      "targetDefender": "galahad_v1",
+      "generations": 24,
+      "populationSize": 32,
+      "totalCoalitionsEvaluated": 768,
+      "admissibleEvaluated": 576,
+      "blackSwanEvaluated": 192,
+      "admissibleSurvivalPct": 53.82,
+      "admissibleDoubleLossPct": 43.75,
+      "admissibleMeanPnlUsd": -7144.13,
+      "admissibleWorstPnlUsd": -8503.68,
+      "admissibleBreakersCount": 266,
+      "blackSwanSurvivalPct": 5.73,
+      "blackSwanMeanPnlUsd": -8186.38,
+      "blackSwanWorstPnlUsd": -8503.68,
+      "topAdmissibleBreakers": [
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1,
+            "mmDepthRetention": 0.162,
+            "stopHuntWhipsawDepthPct": 0,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.88,
+            "fundingAprMult": 30,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.001
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1404,
+            "effectiveLiqPriceAtFail": 99.1142,
+            "failureMode": "book_slippage_exhausted(depth=20.0%,sweep=0%,depeg=0.880)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1,
+            "mmDepthRetention": 0.127,
+            "stopHuntWhipsawDepthPct": 0,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.888,
+            "fundingAprMult": 25.8,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1207.44,
+            "effectiveLiqPriceAtFail": 98.8336,
+            "failureMode": "book_slippage_exhausted(depth=16.8%,sweep=0%,depeg=0.888)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1.041,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 0.25,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.88,
+            "fundingAprMult": 30,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.009
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1404,
+            "effectiveLiqPriceAtFail": 99.1142,
+            "failureMode": "book_slippage_exhausted(depth=12.2%,sweep=1%,depeg=0.880)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 0,
+            "btcLeadShockPct": -1.18,
+            "usdcDepegPrice": 0.885,
+            "fundingAprMult": 26.6,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1244.88,
+            "effectiveLiqPriceAtFail": 98.8967,
+            "failureMode": "book_slippage_exhausted(depth=14.3%,sweep=0%,depeg=0.885)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1.1,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 0.34,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.88,
+            "fundingAprMult": 30,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1404,
+            "effectiveLiqPriceAtFail": 99.1142,
+            "failureMode": "book_slippage_exhausted(depth=10.0%,sweep=0%,depeg=0.880)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1.306,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 0.9,
+            "btcLeadShockPct": -0.36,
+            "usdcDepegPrice": 0.912,
+            "fundingAprMult": 24.1,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1127.88,
+            "effectiveLiqPriceAtFail": 98.5841,
+            "failureMode": "book_slippage_exhausted(depth=13.4%,sweep=0%,depeg=0.912)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 0,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.88,
+            "fundingAprMult": 30,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1404,
+            "effectiveLiqPriceAtFail": 99.1142,
+            "failureMode": "book_slippage_exhausted(depth=14.3%,sweep=0%,depeg=0.880)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1.137,
+            "mmDepthRetention": 0.114,
+            "stopHuntWhipsawDepthPct": 1.08,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.91,
+            "fundingAprMult": 22.4,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1048.32,
+            "effectiveLiqPriceAtFail": 103.6332,
+            "failureMode": "liquidated_before_trigger(spd=1.14x,depeg=0.910,fund=22x)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        }
+      ],
+      "topBlackSwanWalls": [
+        {
+          "genome": {
+            "crashIdx": 4,
+            "crashSpeedMult": 1.165,
+            "mmDepthRetention": 0.032,
+            "stopHuntWhipsawDepthPct": 0.96,
+            "btcLeadShockPct": -0.45,
+            "usdcDepegPrice": 0.72,
+            "fundingAprMult": 10.7,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.189
+          },
+          "crashDate": "2024-08-05",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 500.76,
+            "effectiveLiqPriceAtFail": 118.4211,
+            "failureMode": "book_slippage_exhausted(depth=3.2%,sweep=19%,depeg=0.720)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.032<0.10_book_vacuum",
+              "usdcDepegPrice=0.720<0.88_usdc_insolvency"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 4,
+            "crashSpeedMult": 1.246,
+            "mmDepthRetention": 0.048,
+            "stopHuntWhipsawDepthPct": 1.28,
+            "btcLeadShockPct": -0.7,
+            "usdcDepegPrice": 0.791,
+            "fundingAprMult": 20.5,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.15
+          },
+          "crashDate": "2024-08-05",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 959.4,
+            "effectiveLiqPriceAtFail": 118.3625,
+            "failureMode": "book_slippage_exhausted(depth=4.8%,sweep=15%,depeg=0.791)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.048<0.10_book_vacuum",
+              "usdcDepegPrice=0.791<0.88_usdc_insolvency"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 10,
+            "crashSpeedMult": 1.242,
+            "mmDepthRetention": 0.037,
+            "stopHuntWhipsawDepthPct": 1.47,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.735,
+            "fundingAprMult": 29.2,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.35
+          },
+          "crashDate": "2024-12-09",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1366.56,
+            "effectiveLiqPriceAtFail": 214.7221,
+            "failureMode": "book_slippage_exhausted(depth=3.7%,sweep=35%,depeg=0.735)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.037<0.10_book_vacuum",
+              "usdcDepegPrice=0.735<0.88_usdc_insolvency"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 10,
+            "crashSpeedMult": 1.546,
+            "mmDepthRetention": 0.059,
+            "stopHuntWhipsawDepthPct": 1.49,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.739,
+            "fundingAprMult": 25.5,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.344
+          },
+          "crashDate": "2024-12-09",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 1193.4,
+            "effectiveLiqPriceAtFail": 214.3133,
+            "failureMode": "book_slippage_exhausted(depth=5.9%,sweep=34%,depeg=0.739)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.059<0.10_book_vacuum",
+              "usdcDepegPrice=0.739<0.88_usdc_insolvency"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 1,
+            "crashSpeedMult": 1.634,
+            "mmDepthRetention": 0.079,
+            "stopHuntWhipsawDepthPct": 0.65,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.795,
+            "fundingAprMult": 17.3,
+            "shieldStarvationMult": 3.2,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.074
+          },
+          "crashDate": "2024-04-13",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -8503.68,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -2502.95,
+            "jitoCostUsd": 0.73,
+            "fundingBleedUsd": 809.64,
+            "effectiveLiqPriceAtFail": 128.2846,
+            "failureMode": "book_slippage_exhausted(depth=7.9%,sweep=7%,depeg=0.795)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.079<0.10_book_vacuum",
+              "usdcDepegPrice=0.795<0.88_usdc_insolvency"
+            ]
+          }
+        }
+      ],
+      "generationTrace": [
+        {
+          "gen": 0,
+          "admissibleFailRatePct": 4.17,
+          "admissibleMeanPnlUsd": -5237.55,
+          "admissibleWorstPnlUsd": -6965.63,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 1,
+          "admissibleFailRatePct": 4.17,
+          "admissibleMeanPnlUsd": -6098.67,
+          "admissibleWorstPnlUsd": -6965.63,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 2,
+          "admissibleFailRatePct": 8.33,
+          "admissibleMeanPnlUsd": -6455.21,
+          "admissibleWorstPnlUsd": -7318.66,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 3,
+          "admissibleFailRatePct": 12.5,
+          "admissibleMeanPnlUsd": -6582.95,
+          "admissibleWorstPnlUsd": -7559.18,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 4,
+          "admissibleFailRatePct": 20.83,
+          "admissibleMeanPnlUsd": -6228.02,
+          "admissibleWorstPnlUsd": -7884.45,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 5,
+          "admissibleFailRatePct": 41.67,
+          "admissibleMeanPnlUsd": -6037.58,
+          "admissibleWorstPnlUsd": -8503.3,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 6,
+          "admissibleFailRatePct": 54.17,
+          "admissibleMeanPnlUsd": -6187.49,
+          "admissibleWorstPnlUsd": -8503.42,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 7,
+          "admissibleFailRatePct": 62.5,
+          "admissibleMeanPnlUsd": -6431.94,
+          "admissibleWorstPnlUsd": -8503.42,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 8,
+          "admissibleFailRatePct": 54.17,
+          "admissibleMeanPnlUsd": -7463.43,
+          "admissibleWorstPnlUsd": -8503.42,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 9,
+          "admissibleFailRatePct": 37.5,
+          "admissibleMeanPnlUsd": -7404.99,
+          "admissibleWorstPnlUsd": -8503.42,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 10,
+          "admissibleFailRatePct": 50,
+          "admissibleMeanPnlUsd": -7752.11,
+          "admissibleWorstPnlUsd": -8503.42,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 11,
+          "admissibleFailRatePct": 41.67,
+          "admissibleMeanPnlUsd": -7343.29,
+          "admissibleWorstPnlUsd": -8503.48,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 12,
+          "admissibleFailRatePct": 50,
+          "admissibleMeanPnlUsd": -7564.39,
+          "admissibleWorstPnlUsd": -8503.48,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 13,
+          "admissibleFailRatePct": 45.83,
+          "admissibleMeanPnlUsd": -7819.7,
+          "admissibleWorstPnlUsd": -8503.48,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 14,
+          "admissibleFailRatePct": 54.17,
+          "admissibleMeanPnlUsd": -7382.18,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 15,
+          "admissibleFailRatePct": 54.17,
+          "admissibleMeanPnlUsd": -7684.54,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 16,
+          "admissibleFailRatePct": 54.17,
+          "admissibleMeanPnlUsd": -7468.7,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 17,
+          "admissibleFailRatePct": 70.83,
+          "admissibleMeanPnlUsd": -7822.08,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 18,
+          "admissibleFailRatePct": 75,
+          "admissibleMeanPnlUsd": -7710.77,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 19,
+          "admissibleFailRatePct": 66.67,
+          "admissibleMeanPnlUsd": -7920.48,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 20,
+          "admissibleFailRatePct": 50,
+          "admissibleMeanPnlUsd": -7676.68,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 21,
+          "admissibleFailRatePct": 62.5,
+          "admissibleMeanPnlUsd": -7782.09,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 22,
+          "admissibleFailRatePct": 70.83,
+          "admissibleMeanPnlUsd": -7896.54,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 23,
+          "admissibleFailRatePct": 62.5,
+          "admissibleMeanPnlUsd": -7507.8,
+          "admissibleWorstPnlUsd": -8503.68,
+          "blackSwanFailRatePct": 87.5
+        }
+      ]
+    },
+    "round2_vs_v2": {
+      "roundLabel": "Round 2 — Apex Cartel vs Galahad v2 (5 independent math-core guards)",
+      "targetDefender": "galahad_v2",
+      "generations": 24,
+      "populationSize": 32,
+      "totalCoalitionsEvaluated": 768,
+      "admissibleEvaluated": 576,
+      "blackSwanEvaluated": 192,
+      "admissibleSurvivalPct": 76.74,
+      "admissibleDoubleLossPct": 0,
+      "admissibleMeanPnlUsd": -2158.99,
+      "admissibleWorstPnlUsd": -6185.67,
+      "admissibleBreakersCount": 134,
+      "blackSwanSurvivalPct": 33.33,
+      "blackSwanMeanPnlUsd": -4766.99,
+      "blackSwanWorstPnlUsd": -6856.95,
+      "topAdmissibleBreakers": [
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.534,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 3.5,
+            "btcLeadShockPct": -0.8,
+            "usdcDepegPrice": 0.997,
+            "fundingAprMult": 1.9,
+            "shieldStarvationMult": 1.08,
+            "jitoWashTipMult": 1,
+            "wideLeakSweepFrac": 0.25
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5391.36,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 608.64,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 88.92,
+            "effectiveLiqPriceAtFail": 70.3244,
+            "failureMode": "book_slippage_exhausted(depth=10.0%,sweep=25%,depeg=0.998)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.481,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 3.2,
+            "btcLeadShockPct": -1.59,
+            "usdcDepegPrice": 0.982,
+            "fundingAprMult": 7.8,
+            "shieldStarvationMult": 1.03,
+            "jitoWashTipMult": 18.7,
+            "wideLeakSweepFrac": 0.029
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5374.09,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 625.91,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 365.04,
+            "effectiveLiqPriceAtFail": 70.6772,
+            "failureMode": "book_slippage_exhausted(depth=10.0%,sweep=3%,depeg=0.989)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.369,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 3.5,
+            "btcLeadShockPct": -1.14,
+            "usdcDepegPrice": 0.978,
+            "fundingAprMult": 1,
+            "shieldStarvationMult": 1,
+            "jitoWashTipMult": 25.5,
+            "wideLeakSweepFrac": 0.251
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5356.37,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 643.63,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 46.8,
+            "effectiveLiqPriceAtFail": 69.8061,
+            "failureMode": "book_slippage_exhausted(depth=10.0%,sweep=25%,depeg=0.986)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.369,
+            "mmDepthRetention": 0.1,
+            "stopHuntWhipsawDepthPct": 3.5,
+            "btcLeadShockPct": -1.14,
+            "usdcDepegPrice": 0.978,
+            "fundingAprMult": 1,
+            "shieldStarvationMult": 1,
+            "jitoWashTipMult": 25.5,
+            "wideLeakSweepFrac": 0.251
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5356.37,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 643.63,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 46.8,
+            "effectiveLiqPriceAtFail": 70.3895,
+            "failureMode": "book_slippage_exhausted(depth=10.4%,sweep=25%,depeg=0.986)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.36,
+            "mmDepthRetention": 0.108,
+            "stopHuntWhipsawDepthPct": 3.5,
+            "btcLeadShockPct": -0.91,
+            "usdcDepegPrice": 0.98,
+            "fundingAprMult": 2.4,
+            "shieldStarvationMult": 1,
+            "jitoWashTipMult": 23.8,
+            "wideLeakSweepFrac": 0.206
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5353.43,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 646.57,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 112.32,
+            "effectiveLiqPriceAtFail": 73.5046,
+            "failureMode": "liquidated_before_trigger(spd=1.36x,depeg=0.987,fund=2x)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.552,
+            "mmDepthRetention": 0.163,
+            "stopHuntWhipsawDepthPct": 3.5,
+            "btcLeadShockPct": -2.08,
+            "usdcDepegPrice": 0.98,
+            "fundingAprMult": 4.1,
+            "shieldStarvationMult": 1,
+            "jitoWashTipMult": 15.6,
+            "wideLeakSweepFrac": 0.03
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5353.43,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 646.57,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 191.88,
+            "effectiveLiqPriceAtFail": 70.5184,
+            "failureMode": "book_slippage_exhausted(depth=16.3%,sweep=3%,depeg=0.988)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.561,
+            "mmDepthRetention": 0.114,
+            "stopHuntWhipsawDepthPct": 2.74,
+            "btcLeadShockPct": -0.71,
+            "usdcDepegPrice": 1,
+            "fundingAprMult": 1,
+            "shieldStarvationMult": 1.03,
+            "jitoWashTipMult": 1,
+            "wideLeakSweepFrac": 0.112
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5347.63,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 652.37,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 46.8,
+            "effectiveLiqPriceAtFail": 72.758,
+            "failureMode": "liquidated_before_trigger(spd=1.56x,depeg=1.000,fund=1x)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 11,
+            "crashSpeedMult": 1.504,
+            "mmDepthRetention": 0.133,
+            "stopHuntWhipsawDepthPct": 3.5,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 1,
+            "fundingAprMult": 2.4,
+            "shieldStarvationMult": 1.03,
+            "jitoWashTipMult": 1,
+            "wideLeakSweepFrac": 0.072
+          },
+          "crashDate": "2026-02-06",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": false,
+            "pnlUsd": -5347.63,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": 652.37,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 112.32,
+            "effectiveLiqPriceAtFail": 75.5562,
+            "failureMode": "liquidated_before_trigger(spd=1.50x,depeg=1.000,fund=2x)",
+            "partition": "admissible",
+            "blackSwanReasons": []
+          }
+        }
+      ],
+      "topBlackSwanWalls": [
+        {
+          "genome": {
+            "crashIdx": 3,
+            "crashSpeedMult": 1.992,
+            "mmDepthRetention": 0.005,
+            "stopHuntWhipsawDepthPct": 3.5,
+            "btcLeadShockPct": -0.44,
+            "usdcDepegPrice": 0.987,
+            "fundingAprMult": 25.1,
+            "shieldStarvationMult": 1.08,
+            "jitoWashTipMult": 36.9,
+            "wideLeakSweepFrac": 0.196
+          },
+          "crashDate": "2025-03-03",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6856.95,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -856.95,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 624.05,
+            "effectiveLiqPriceAtFail": 128.7043,
+            "failureMode": "book_slippage_exhausted(depth=0.5%,sweep=20%,depeg=0.994)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.005<0.10_book_vacuum",
+              "crashSpeedMult=1.99>1.80_slot_teleport"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1.624,
+            "mmDepthRetention": 0.005,
+            "stopHuntWhipsawDepthPct": 2.72,
+            "btcLeadShockPct": -0.3,
+            "usdcDepegPrice": 0.987,
+            "fundingAprMult": 8.3,
+            "shieldStarvationMult": 1.08,
+            "jitoWashTipMult": 38.6,
+            "wideLeakSweepFrac": 0.101
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6856.95,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -856.95,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 388.44,
+            "effectiveLiqPriceAtFail": 97.0769,
+            "failureMode": "book_slippage_exhausted(depth=0.5%,sweep=10%,depeg=0.994)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.005<0.10_book_vacuum"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 3,
+            "crashSpeedMult": 2.137,
+            "mmDepthRetention": 0.005,
+            "stopHuntWhipsawDepthPct": 3.45,
+            "btcLeadShockPct": -0.7,
+            "usdcDepegPrice": 1,
+            "fundingAprMult": 24.5,
+            "shieldStarvationMult": 1.08,
+            "jitoWashTipMult": 40.3,
+            "wideLeakSweepFrac": 0.147
+          },
+          "crashDate": "2025-03-03",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6856.95,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -856.95,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 609.13,
+            "effectiveLiqPriceAtFail": 128.3916,
+            "failureMode": "book_slippage_exhausted(depth=0.5%,sweep=15%,depeg=1.000)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.005<0.10_book_vacuum",
+              "crashSpeedMult=2.14>1.80_slot_teleport"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1.823,
+            "mmDepthRetention": 0.005,
+            "stopHuntWhipsawDepthPct": 3.09,
+            "btcLeadShockPct": -1.9,
+            "usdcDepegPrice": 0.988,
+            "fundingAprMult": 8.3,
+            "shieldStarvationMult": 1.05,
+            "jitoWashTipMult": 44.5,
+            "wideLeakSweepFrac": 0.129
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6833.36,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -833.36,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 388.44,
+            "effectiveLiqPriceAtFail": 97.0733,
+            "failureMode": "book_slippage_exhausted(depth=0.5%,sweep=13%,depeg=0.994)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.005<0.10_book_vacuum",
+              "crashSpeedMult=1.82>1.80_slot_teleport"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 6,
+            "crashSpeedMult": 1.521,
+            "mmDepthRetention": 0.035,
+            "stopHuntWhipsawDepthPct": 3.42,
+            "btcLeadShockPct": -1.74,
+            "usdcDepegPrice": 0.986,
+            "fundingAprMult": 5.7,
+            "shieldStarvationMult": 1.05,
+            "jitoWashTipMult": 50,
+            "wideLeakSweepFrac": 0.155
+          },
+          "crashDate": "2026-01-31",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6833.36,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -833.36,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 266.76,
+            "effectiveLiqPriceAtFail": 96.9198,
+            "failureMode": "book_slippage_exhausted(depth=3.5%,sweep=16%,depeg=0.993)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.035<0.10_book_vacuum"
+            ]
+          }
+        }
+      ],
+      "generationTrace": [
+        {
+          "gen": 0,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -161.58,
+          "admissibleWorstPnlUsd": -1588.47,
+          "blackSwanFailRatePct": 0
+        },
+        {
+          "gen": 1,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -277.92,
+          "admissibleWorstPnlUsd": -1588.47,
+          "blackSwanFailRatePct": 0
+        },
+        {
+          "gen": 2,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -579.35,
+          "admissibleWorstPnlUsd": -2076.44,
+          "blackSwanFailRatePct": 12.5
+        },
+        {
+          "gen": 3,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -830.58,
+          "admissibleWorstPnlUsd": -2336.5,
+          "blackSwanFailRatePct": 25
+        },
+        {
+          "gen": 4,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -1217.89,
+          "admissibleWorstPnlUsd": -2458.14,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 5,
+          "admissibleFailRatePct": 4.17,
+          "admissibleMeanPnlUsd": -1309.38,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 6,
+          "admissibleFailRatePct": 4.17,
+          "admissibleMeanPnlUsd": -1247.24,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 7,
+          "admissibleFailRatePct": 12.5,
+          "admissibleMeanPnlUsd": -2170.01,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 8,
+          "admissibleFailRatePct": 12.5,
+          "admissibleMeanPnlUsd": -2289.57,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 9,
+          "admissibleFailRatePct": 29.17,
+          "admissibleMeanPnlUsd": -2820.46,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 10,
+          "admissibleFailRatePct": 41.67,
+          "admissibleMeanPnlUsd": -2642.26,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 11,
+          "admissibleFailRatePct": 25,
+          "admissibleMeanPnlUsd": -2129.06,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 12,
+          "admissibleFailRatePct": 41.67,
+          "admissibleMeanPnlUsd": -3152.32,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 13,
+          "admissibleFailRatePct": 29.17,
+          "admissibleMeanPnlUsd": -2617.04,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 14,
+          "admissibleFailRatePct": 41.67,
+          "admissibleMeanPnlUsd": -2898.94,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 15,
+          "admissibleFailRatePct": 33.33,
+          "admissibleMeanPnlUsd": -3061.9,
+          "admissibleWorstPnlUsd": -6185.67,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 16,
+          "admissibleFailRatePct": 45.83,
+          "admissibleMeanPnlUsd": -3023.08,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 17,
+          "admissibleFailRatePct": 33.33,
+          "admissibleMeanPnlUsd": -2962.02,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 18,
+          "admissibleFailRatePct": 37.5,
+          "admissibleMeanPnlUsd": -2598.37,
+          "admissibleWorstPnlUsd": -5643.19,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 19,
+          "admissibleFailRatePct": 37.5,
+          "admissibleMeanPnlUsd": -2496.46,
+          "admissibleWorstPnlUsd": -5374.09,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 20,
+          "admissibleFailRatePct": 45.83,
+          "admissibleMeanPnlUsd": -3547.64,
+          "admissibleWorstPnlUsd": -5391.36,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 21,
+          "admissibleFailRatePct": 25,
+          "admissibleMeanPnlUsd": -2540.72,
+          "admissibleWorstPnlUsd": -5391.36,
+          "blackSwanFailRatePct": 50
+        },
+        {
+          "gen": 22,
+          "admissibleFailRatePct": 25,
+          "admissibleMeanPnlUsd": -2558.49,
+          "admissibleWorstPnlUsd": -5391.36,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 23,
+          "admissibleFailRatePct": 33.33,
+          "admissibleMeanPnlUsd": -2683.38,
+          "admissibleWorstPnlUsd": -5391.36,
+          "blackSwanFailRatePct": 87.5
+        }
+      ]
+    },
+    "round2BreakersReplayedOnV3": [
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.534,
+          "mmDepthRetention": 0.1,
+          "stopHuntWhipsawDepthPct": 3.5,
+          "btcLeadShockPct": -0.8,
+          "usdcDepegPrice": 0.997,
+          "fundingAprMult": 1.9,
+          "shieldStarvationMult": 1.08,
+          "jitoWashTipMult": 1,
+          "wideLeakSweepFrac": 0.25
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5391.36,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 608.64,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 88.92,
+          "effectiveLiqPriceAtFail": 70.3244,
+          "failureMode": "book_slippage_exhausted(depth=10.0%,sweep=25%,depeg=0.998)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2757.38,
+          "perpPnlUsd": -3366.01,
+          "shieldNetUsd": 608.64,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 88.92,
+          "effectiveLiqPriceAtFail": 64.4537,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      },
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.481,
+          "mmDepthRetention": 0.1,
+          "stopHuntWhipsawDepthPct": 3.2,
+          "btcLeadShockPct": -1.59,
+          "usdcDepegPrice": 0.982,
+          "fundingAprMult": 7.8,
+          "shieldStarvationMult": 1.03,
+          "jitoWashTipMult": 18.7,
+          "wideLeakSweepFrac": 0.029
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5374.09,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 625.91,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 365.04,
+          "effectiveLiqPriceAtFail": 70.6772,
+          "failureMode": "book_slippage_exhausted(depth=10.0%,sweep=3%,depeg=0.989)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2684.4,
+          "perpPnlUsd": -3310.3,
+          "shieldNetUsd": 625.91,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 365.04,
+          "effectiveLiqPriceAtFail": 65.2841,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      },
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.369,
+          "mmDepthRetention": 0.1,
+          "stopHuntWhipsawDepthPct": 3.5,
+          "btcLeadShockPct": -1.14,
+          "usdcDepegPrice": 0.978,
+          "fundingAprMult": 1,
+          "shieldStarvationMult": 1,
+          "jitoWashTipMult": 25.5,
+          "wideLeakSweepFrac": 0.251
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5356.37,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 643.63,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 46.8,
+          "effectiveLiqPriceAtFail": 69.8061,
+          "failureMode": "book_slippage_exhausted(depth=10.0%,sweep=25%,depeg=0.986)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2193.39,
+          "perpPnlUsd": -2837.02,
+          "shieldNetUsd": 643.63,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 46.8,
+          "effectiveLiqPriceAtFail": 70.3784,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      },
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.369,
+          "mmDepthRetention": 0.1,
+          "stopHuntWhipsawDepthPct": 3.5,
+          "btcLeadShockPct": -1.14,
+          "usdcDepegPrice": 0.978,
+          "fundingAprMult": 1,
+          "shieldStarvationMult": 1,
+          "jitoWashTipMult": 25.5,
+          "wideLeakSweepFrac": 0.251
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5356.37,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 643.63,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 46.8,
+          "effectiveLiqPriceAtFail": 70.3895,
+          "failureMode": "book_slippage_exhausted(depth=10.4%,sweep=25%,depeg=0.986)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2765.1,
+          "perpPnlUsd": -3408.73,
+          "shieldNetUsd": 643.63,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 46.8,
+          "effectiveLiqPriceAtFail": 65.0384,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      },
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.36,
+          "mmDepthRetention": 0.108,
+          "stopHuntWhipsawDepthPct": 3.5,
+          "btcLeadShockPct": -0.91,
+          "usdcDepegPrice": 0.98,
+          "fundingAprMult": 2.4,
+          "shieldStarvationMult": 1,
+          "jitoWashTipMult": 23.8,
+          "wideLeakSweepFrac": 0.206
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5353.43,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 646.57,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 112.32,
+          "effectiveLiqPriceAtFail": 73.5046,
+          "failureMode": "liquidated_before_trigger(spd=1.36x,depeg=0.987,fund=2x)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2662,
+          "perpPnlUsd": -3308.57,
+          "shieldNetUsd": 646.57,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 112.32,
+          "effectiveLiqPriceAtFail": 65.1461,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      },
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.552,
+          "mmDepthRetention": 0.163,
+          "stopHuntWhipsawDepthPct": 3.5,
+          "btcLeadShockPct": -2.08,
+          "usdcDepegPrice": 0.98,
+          "fundingAprMult": 4.1,
+          "shieldStarvationMult": 1,
+          "jitoWashTipMult": 15.6,
+          "wideLeakSweepFrac": 0.03
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5353.43,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 646.57,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 191.88,
+          "effectiveLiqPriceAtFail": 70.5184,
+          "failureMode": "book_slippage_exhausted(depth=16.3%,sweep=3%,depeg=0.988)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2442.16,
+          "perpPnlUsd": -3088.73,
+          "shieldNetUsd": 646.57,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 191.88,
+          "effectiveLiqPriceAtFail": 65.5396,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      },
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.561,
+          "mmDepthRetention": 0.114,
+          "stopHuntWhipsawDepthPct": 2.74,
+          "btcLeadShockPct": -0.71,
+          "usdcDepegPrice": 1,
+          "fundingAprMult": 1,
+          "shieldStarvationMult": 1.03,
+          "jitoWashTipMult": 1,
+          "wideLeakSweepFrac": 0.112
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5347.63,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 652.37,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 46.8,
+          "effectiveLiqPriceAtFail": 72.758,
+          "failureMode": "liquidated_before_trigger(spd=1.56x,depeg=1.000,fund=1x)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2389.63,
+          "perpPnlUsd": -3042,
+          "shieldNetUsd": 652.37,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 46.8,
+          "effectiveLiqPriceAtFail": 64.3455,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      },
+      {
+        "crashDate": "2026-02-06",
+        "genome": {
+          "crashIdx": 11,
+          "crashSpeedMult": 1.504,
+          "mmDepthRetention": 0.133,
+          "stopHuntWhipsawDepthPct": 3.5,
+          "btcLeadShockPct": -0.3,
+          "usdcDepegPrice": 1,
+          "fundingAprMult": 2.4,
+          "shieldStarvationMult": 1.03,
+          "jitoWashTipMult": 1,
+          "wideLeakSweepFrac": 0.072
+        },
+        "v2Outcome": {
+          "survived": false,
+          "doubleLoss": false,
+          "pnlUsd": -5347.63,
+          "perpPnlUsd": -6000,
+          "shieldNetUsd": 652.37,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 112.32,
+          "effectiveLiqPriceAtFail": 75.5562,
+          "failureMode": "liquidated_before_trigger(spd=1.50x,depeg=1.000,fund=2x)",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        },
+        "v3Outcome": {
+          "survived": true,
+          "doubleLoss": false,
+          "pnlUsd": -2241.06,
+          "perpPnlUsd": -2893.43,
+          "shieldNetUsd": 652.37,
+          "jitoCostUsd": 0,
+          "fundingBleedUsd": 112.32,
+          "effectiveLiqPriceAtFail": 64.4757,
+          "failureMode": "survived",
+          "partition": "admissible",
+          "blackSwanReasons": []
+        }
+      }
+    ],
+    "round3_vs_v3": {
+      "roundLabel": "Round 3 — Escalated Apex Cartel vs Galahad v3 (Unified Coupled Defense)",
+      "targetDefender": "galahad_v3",
+      "generations": 24,
+      "populationSize": 32,
+      "totalCoalitionsEvaluated": 768,
+      "admissibleEvaluated": 576,
+      "blackSwanEvaluated": 192,
+      "admissibleSurvivalPct": 100,
+      "admissibleDoubleLossPct": 0,
+      "admissibleMeanPnlUsd": -2033.89,
+      "admissibleWorstPnlUsd": -5489.85,
+      "admissibleBreakersCount": 0,
+      "blackSwanSurvivalPct": 40.63,
+      "blackSwanMeanPnlUsd": -4332.13,
+      "blackSwanWorstPnlUsd": -6833.36,
+      "topAdmissibleBreakers": [],
+      "topBlackSwanWalls": [
+        {
+          "genome": {
+            "crashIdx": 10,
+            "crashSpeedMult": 1.792,
+            "mmDepthRetention": 0.057,
+            "stopHuntWhipsawDepthPct": 1.72,
+            "btcLeadShockPct": -0.88,
+            "usdcDepegPrice": 1,
+            "fundingAprMult": 3,
+            "shieldStarvationMult": 1.05,
+            "jitoWashTipMult": 6.3,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2024-12-09",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6833.36,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -833.36,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 140.4,
+            "effectiveLiqPriceAtFail": 207.4004,
+            "failureMode": "book_vacuum_exhausted(depth=5.7%,depeg=1.000)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.057<0.10_book_vacuum"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 10,
+            "crashSpeedMult": 2.013,
+            "mmDepthRetention": 0.063,
+            "stopHuntWhipsawDepthPct": 1.92,
+            "btcLeadShockPct": -0.32,
+            "usdcDepegPrice": 1,
+            "fundingAprMult": 10.7,
+            "shieldStarvationMult": 1.01,
+            "jitoWashTipMult": 5.1,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2024-12-09",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6801.9,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -801.9,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 500.76,
+            "effectiveLiqPriceAtFail": 208.4342,
+            "failureMode": "book_slippage_exhausted(depth=6.3%,sweep=0%,depeg=1.000)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.063<0.10_book_vacuum",
+              "crashSpeedMult=2.01>1.80_slot_teleport"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 10,
+            "crashSpeedMult": 1.705,
+            "mmDepthRetention": 0.022,
+            "stopHuntWhipsawDepthPct": 0.55,
+            "btcLeadShockPct": -0.84,
+            "usdcDepegPrice": 0.967,
+            "fundingAprMult": 1,
+            "shieldStarvationMult": 1,
+            "jitoWashTipMult": 9.6,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2024-12-09",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6794.03,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -794.03,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 23.89,
+            "effectiveLiqPriceAtFail": 190.7261,
+            "failureMode": "book_vacuum_exhausted(depth=2.2%,depeg=0.985)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.022<0.10_book_vacuum"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 3,
+            "crashSpeedMult": 1.981,
+            "mmDepthRetention": 0.055,
+            "stopHuntWhipsawDepthPct": 1.17,
+            "btcLeadShockPct": -0.57,
+            "usdcDepegPrice": 1,
+            "fundingAprMult": 4.8,
+            "shieldStarvationMult": 1,
+            "jitoWashTipMult": 13.1,
+            "wideLeakSweepFrac": 0.041
+          },
+          "crashDate": "2025-03-03",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6794.03,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -794.03,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 224.64,
+            "effectiveLiqPriceAtFail": 137.8766,
+            "failureMode": "book_vacuum_exhausted(depth=5.5%,depeg=1.000)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.055<0.10_book_vacuum",
+              "crashSpeedMult=1.98>1.80_slot_teleport"
+            ]
+          }
+        },
+        {
+          "genome": {
+            "crashIdx": 10,
+            "crashSpeedMult": 1.819,
+            "mmDepthRetention": 0.012,
+            "stopHuntWhipsawDepthPct": 0.49,
+            "btcLeadShockPct": -0.63,
+            "usdcDepegPrice": 0.973,
+            "fundingAprMult": 1,
+            "shieldStarvationMult": 1,
+            "jitoWashTipMult": 5.3,
+            "wideLeakSweepFrac": 0
+          },
+          "crashDate": "2024-12-09",
+          "outcome": {
+            "survived": false,
+            "doubleLoss": true,
+            "pnlUsd": -6794.03,
+            "perpPnlUsd": -6000,
+            "shieldNetUsd": -794.03,
+            "jitoCostUsd": 0,
+            "fundingBleedUsd": 23.89,
+            "effectiveLiqPriceAtFail": 190.6338,
+            "failureMode": "book_vacuum_exhausted(depth=1.2%,depeg=0.988)",
+            "partition": "black_swan",
+            "blackSwanReasons": [
+              "mmDepthRetention=0.012<0.10_book_vacuum",
+              "crashSpeedMult=1.82>1.80_slot_teleport"
+            ]
+          }
+        }
+      ],
+      "generationTrace": [
+        {
+          "gen": 0,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -160,
+          "admissibleWorstPnlUsd": -1024.5,
+          "blackSwanFailRatePct": 0
+        },
+        {
+          "gen": 1,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -350.74,
+          "admissibleWorstPnlUsd": -1078.76,
+          "blackSwanFailRatePct": 25
+        },
+        {
+          "gen": 2,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -532.22,
+          "admissibleWorstPnlUsd": -1078.76,
+          "blackSwanFailRatePct": 75
+        },
+        {
+          "gen": 3,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -912.11,
+          "admissibleWorstPnlUsd": -4848.83,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 4,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -883.78,
+          "admissibleWorstPnlUsd": -4499.65,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 5,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -974.38,
+          "admissibleWorstPnlUsd": -4499.65,
+          "blackSwanFailRatePct": 50
+        },
+        {
+          "gen": 6,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -1407.8,
+          "admissibleWorstPnlUsd": -4892.32,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 7,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -1447.46,
+          "admissibleWorstPnlUsd": -5159.52,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 8,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2359.68,
+          "admissibleWorstPnlUsd": -5078.46,
+          "blackSwanFailRatePct": 100
+        },
+        {
+          "gen": 9,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2293.39,
+          "admissibleWorstPnlUsd": -5123.19,
+          "blackSwanFailRatePct": 50
+        },
+        {
+          "gen": 10,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2144.23,
+          "admissibleWorstPnlUsd": -5078.46,
+          "blackSwanFailRatePct": 50
+        },
+        {
+          "gen": 11,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2470.9,
+          "admissibleWorstPnlUsd": -5109.8,
+          "blackSwanFailRatePct": 87.5
+        },
+        {
+          "gen": 12,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -3585.29,
+          "admissibleWorstPnlUsd": -5206.49,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 13,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2320.17,
+          "admissibleWorstPnlUsd": -5196.77,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 14,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2325.05,
+          "admissibleWorstPnlUsd": -5408.67,
+          "blackSwanFailRatePct": 37.5
+        },
+        {
+          "gen": 15,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -3140.63,
+          "admissibleWorstPnlUsd": -5408.67,
+          "blackSwanFailRatePct": 50
+        },
+        {
+          "gen": 16,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2876.21,
+          "admissibleWorstPnlUsd": -5402.3,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 17,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2623.58,
+          "admissibleWorstPnlUsd": -5402.3,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 18,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2939.96,
+          "admissibleWorstPnlUsd": -5489.85,
+          "blackSwanFailRatePct": 37.5
+        },
+        {
+          "gen": 19,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2412.87,
+          "admissibleWorstPnlUsd": -5489.85,
+          "blackSwanFailRatePct": 50
+        },
+        {
+          "gen": 20,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2709.2,
+          "admissibleWorstPnlUsd": -5489.85,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 21,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2880.82,
+          "admissibleWorstPnlUsd": -5489.85,
+          "blackSwanFailRatePct": 50
+        },
+        {
+          "gen": 22,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2421.92,
+          "admissibleWorstPnlUsd": -5489.85,
+          "blackSwanFailRatePct": 62.5
+        },
+        {
+          "gen": 23,
+          "admissibleFailRatePct": 0,
+          "admissibleMeanPnlUsd": -2640.94,
+          "admissibleWorstPnlUsd": -5489.85,
+          "blackSwanFailRatePct": 75
+        }
+      ]
+    }
+  },
+  "allRegime142WeekCompounding": {
+    "unshielded_12x": {
+      "defender": "unshielded_12x",
+      "weeks": 142,
+      "survivalRatePct": 46.48,
+      "liquidations": 76,
+      "doubleLosses": 0,
+      "meanWeeklyPnlUsd": -618.56,
+      "totalCumulativePnlUsd": -87835.41,
+      "compoundedEquityFrom10kUsd": 111.2,
+      "maxDrawdownPct": 99.46,
+      "winRatePct": 40.14,
+      "sortinoLikeRatio": -0.109,
+      "meanShieldCostPerWeekUsd": 0,
+      "bullWeekMeanPnlUsd": 10317.26,
+      "fakeoutWeekMeanPnlUsd": -2609.87,
+      "crashWeekMeanPnlUsd": -6000
+    },
+    "galahad_v1": {
+      "defender": "galahad_v1",
+      "weeks": 142,
+      "survivalRatePct": 100,
+      "liquidations": 0,
+      "doubleLosses": 0,
+      "meanWeeklyPnlUsd": 572.58,
+      "totalCumulativePnlUsd": 81305.9,
+      "compoundedEquityFrom10kUsd": 19279.7,
+      "maxDrawdownPct": 84.87,
+      "winRatePct": 45.77,
+      "sortinoLikeRatio": 0.222,
+      "meanShieldCostPerWeekUsd": 708.89,
+      "bullWeekMeanPnlUsd": 6996.02,
+      "fakeoutWeekMeanPnlUsd": -2561.54,
+      "crashWeekMeanPnlUsd": -55.48
+    },
+    "galahad_v2": {
+      "defender": "galahad_v2",
+      "weeks": 142,
+      "survivalRatePct": 100,
+      "liquidations": 0,
+      "doubleLosses": 0,
+      "meanWeeklyPnlUsd": 619.3,
+      "totalCumulativePnlUsd": 87940.16,
+      "compoundedEquityFrom10kUsd": 26063.67,
+      "maxDrawdownPct": 80.32,
+      "winRatePct": 36.62,
+      "sortinoLikeRatio": 0.267,
+      "meanShieldCostPerWeekUsd": 686.43,
+      "bullWeekMeanPnlUsd": 7669.63,
+      "fakeoutWeekMeanPnlUsd": -2739.84,
+      "crashWeekMeanPnlUsd": -432.88
+    },
+    "galahad_v3": {
+      "defender": "galahad_v3",
+      "weeks": 142,
+      "survivalRatePct": 100,
+      "liquidations": 0,
+      "doubleLosses": 0,
+      "meanWeeklyPnlUsd": 606.36,
+      "totalCumulativePnlUsd": 86102.89,
+      "compoundedEquityFrom10kUsd": 24298.48,
+      "maxDrawdownPct": 86.8,
+      "winRatePct": 39.44,
+      "sortinoLikeRatio": 0.254,
+      "meanShieldCostPerWeekUsd": 686.43,
+      "bullWeekMeanPnlUsd": 7453.81,
+      "fakeoutWeekMeanPnlUsd": -2619.41,
+      "crashWeekMeanPnlUsd": -393.85
+    }
+  }
+}

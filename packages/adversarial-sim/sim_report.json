@@ -1,0 +1,2809 @@
+{
+  "schemaVersion": "galahad-adversarial-sim-v2",
+  "masterSeed": 20261207,
+  "arenaCount": 20,
+  "episodesPerArena": 1000,
+  "totalEpisodes": 20000,
+  "mathCoreIntegration": {
+    "package": "@galahad/math-core",
+    "verifiedModules": [
+      "pmamm (Phi, invPhi, phi, poolValue, reserves, quoteSwap, dynamicLiquidity, compareSlotLvr)",
+      "sigmoid (solveExitWidth, postGlidepathExpiryResolution, jumpBeforeFill, terminalBadDebt)",
+      "seawall (hawkesIntensity, particleToxicity, classifyFlow, ghasemluOptimalFee, evaluateProofOfClose)",
+      "holonomy (admissibleWorlds, constraintCoboundary, projectLmsr)",
+      "kelly (optimizeIndependentKelly, independentKellyGrowth, binaryRuinShield, factorGrowthBounds)"
+    ]
+  },
+  "arenas": {
+    "wick_pin_attack": {
+      "arena": "wick_pin_attack",
+      "episodes": 1000,
+      "positionSpec": {
+        "sizeSol": 100,
+        "entryPriceUsd": 61.47,
+        "leverage": 12,
+        "collateralUsd": 512.25,
+        "naiveLiqPriceUsd": 57.4974,
+        "shieldStrikeUsd": 57.5,
+        "poolL": 5000,
+        "meanShieldCostUsd": 165.6
+      },
+      "overall": {
+        "episodes": 1000,
+        "retailUnshielded12x": {
+          "survivalRatePct": 14.3,
+          "liquidationRatePct": 85.7,
+          "wickDoubleLossRatePct": 0,
+          "meanPnlUsd": -355.97,
+          "p05PnlUsd": -512.25,
+          "maxLossPctOfCollateral": 100
+        },
+        "naiveExpiryShield12x": {
+          "survivalRatePct": 14.3,
+          "liquidationRatePct": 85.7,
+          "wickDoubleLossRatePct": 43.5,
+          "meanPnlUsd": -305.4,
+          "p05PnlUsd": -685.59,
+          "maxLossPctOfCollateral": 134.33
+        },
+        "shieldPlusExitWidth12x": {
+          "survivalRatePct": 55.8,
+          "liquidationRatePct": 44.2,
+          "wickDoubleLossRatePct": 10.7,
+          "meanPnlUsd": -183.26,
+          "p05PnlUsd": -677.9,
+          "maxLossPctOfCollateral": 134.32
+        }
+      },
+      "byRegime": {
+        "normal": {
+          "episodes": 350,
+          "retailUnshielded12x": {
+            "survivalRatePct": 40.86,
+            "liquidationRatePct": 59.14,
+            "wickDoubleLossRatePct": 0,
+            "meanPnlUsd": -65.72,
+            "p05PnlUsd": -512.25,
+            "maxLossPctOfCollateral": 100
+          },
+          "naiveExpiryShield12x": {
+            "survivalRatePct": 40.86,
+            "liquidationRatePct": 59.14,
+            "wickDoubleLossRatePct": 24,
+            "meanPnlUsd": -51.63,
+            "p05PnlUsd": -684.37,
+            "maxLossPctOfCollateral": 134.29
+          },
+          "shieldPlusExitWidth12x": {
+            "survivalRatePct": 76.57,
+            "liquidationRatePct": 23.43,
+            "wickDoubleLossRatePct": 2.29,
+            "meanPnlUsd": -19.68,
+            "p05PnlUsd": -456.94,
+            "maxLossPctOfCollateral": 134.12
+          }
+        },
+        "crash_stay": {
+          "episodes": 300,
+          "retailUnshielded12x": {
+            "survivalRatePct": 0,
+            "liquidationRatePct": 100,
+            "wickDoubleLossRatePct": 0,
+            "meanPnlUsd": -512.25,
+            "p05PnlUsd": -512.25,
+            "maxLossPctOfCollateral": 100
+          },
+          "naiveExpiryShield12x": {
+            "survivalRatePct": 0,
+            "liquidationRatePct": 100,
+            "wickDoubleLossRatePct": 0.33,
+            "meanPnlUsd": -167.24,
+            "p05PnlUsd": -174.64,
+            "maxLossPctOfCollateral": 130.63
+          },
+          "shieldPlusExitWidth12x": {
+            "survivalRatePct": 13,
+            "liquidationRatePct": 87,
+            "wickDoubleLossRatePct": 0,
+            "meanPnlUsd": -150.97,
+            "p05PnlUsd": -174.61,
+            "maxLossPctOfCollateral": 90.2
+          }
+        },
+        "wick_rebound": {
+          "episodes": 350,
+          "retailUnshielded12x": {
+            "survivalRatePct": 0,
+            "liquidationRatePct": 100,
+            "wickDoubleLossRatePct": 0,
+            "meanPnlUsd": -512.25,
+            "p05PnlUsd": -512.25,
+            "maxLossPctOfCollateral": 100
+          },
+          "naiveExpiryShield12x": {
+            "survivalRatePct": 0,
+            "liquidationRatePct": 100,
+            "wickDoubleLossRatePct": 100,
+            "meanPnlUsd": -677.59,
+            "p05PnlUsd": -686.65,
+            "maxLossPctOfCollateral": 134.33
+          },
+          "shieldPlusExitWidth12x": {
+            "survivalRatePct": 71.71,
+            "liquidationRatePct": 28.29,
+            "wickDoubleLossRatePct": 28.29,
+            "meanPnlUsd": -374.51,
+            "p05PnlUsd": -683.43,
+            "maxLossPctOfCollateral": 134.32
+          }
+        }
+      },
+      "keyFinding": "Under wick-and-rebound attacks, Naive Expiry-Shield suffers 100% double-loss (perp liquidated AND European NO expires $0, max loss 134.33% collateral); adding Exit-Width Continuous Escape slashes wick double-loss to 28.29% and lifts wick survival from 0% to 71.71%."
+    },
+    "shield_sandwich_drain": {
+      "arena": "shield_sandwich_drain",
+      "episodes": 1000,
+      "cells": [
+        {
+          "liquidityL": 1.3946,
+          "orderUsd": 60,
+          "orderToLRatio": 43.0231,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 100,
+          "meanRetailSlippageUnattackedPct": 240.74,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 0.8326,
+            "maxAttackerProfitUsd": 1.2472,
+            "meanRetailExtraSlippagePct": 5.86
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 3.2607,
+            "maxAttackerProfitUsd": 4.1206,
+            "meanRetailExtraSlippagePct": 4.93,
+            "uncappedZeroSlippageDrainEvUsd": 3.2607
+          }
+        },
+        {
+          "liquidityL": 1.3946,
+          "orderUsd": 600,
+          "orderToLRatio": 430.2309,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 100,
+          "meanRetailSlippageUnattackedPct": 275.53,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 0.9047,
+            "maxAttackerProfitUsd": 1.1842,
+            "meanRetailExtraSlippagePct": 0.69
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 3.4419,
+            "maxAttackerProfitUsd": 4.0186,
+            "meanRetailExtraSlippagePct": 0.57,
+            "uncappedZeroSlippageDrainEvUsd": 3.4419
+          }
+        },
+        {
+          "liquidityL": 1.3946,
+          "orderUsd": 3000,
+          "orderToLRatio": 2151.1545,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 100,
+          "meanRetailSlippageUnattackedPct": 247.5,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 0.8358,
+            "maxAttackerProfitUsd": 1.2219,
+            "meanRetailExtraSlippagePct": 0.12
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 3.2661,
+            "maxAttackerProfitUsd": 4.0882,
+            "meanRetailExtraSlippagePct": 0.1,
+            "uncappedZeroSlippageDrainEvUsd": 3.2661
+          }
+        },
+        {
+          "liquidityL": 50,
+          "orderUsd": 60,
+          "orderToLRatio": 1.2,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 124.26,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 2.7892,
+            "maxAttackerProfitUsd": 4.0749,
+            "meanRetailExtraSlippagePct": 7.99
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 5.2494,
+            "maxAttackerProfitUsd": 5.9863,
+            "meanRetailExtraSlippagePct": 10.73,
+            "uncappedZeroSlippageDrainEvUsd": 41.2111
+          }
+        },
+        {
+          "liquidityL": 50,
+          "orderUsd": 600,
+          "orderToLRatio": 12,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 100,
+          "meanRetailSlippageUnattackedPct": 237.62,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 26.7787,
+            "maxAttackerProfitUsd": 30.1532,
+            "meanRetailExtraSlippagePct": 16.62
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 115.9632,
+            "maxAttackerProfitUsd": 137.0822,
+            "meanRetailExtraSlippagePct": 15.53,
+            "uncappedZeroSlippageDrainEvUsd": 120.0212
+          }
+        },
+        {
+          "liquidityL": 50,
+          "orderUsd": 3000,
+          "orderToLRatio": 60,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 100,
+          "meanRetailSlippageUnattackedPct": 259.02,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 31.9935,
+            "maxAttackerProfitUsd": 45.0115,
+            "meanRetailExtraSlippagePct": 4.61
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 120.6862,
+            "maxAttackerProfitUsd": 147.9492,
+            "meanRetailExtraSlippagePct": 3.85,
+            "uncappedZeroSlippageDrainEvUsd": 120.6862
+          }
+        },
+        {
+          "liquidityL": 500,
+          "orderUsd": 60,
+          "orderToLRatio": 0.12,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 23.24,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 2.272,
+            "maxAttackerProfitUsd": 3.3986,
+            "meanRetailExtraSlippagePct": 4.92
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 3.0145,
+            "maxAttackerProfitUsd": 3.5474,
+            "meanRetailExtraSlippagePct": 5.67,
+            "uncappedZeroSlippageDrainEvUsd": 40.6762
+          }
+        },
+        {
+          "liquidityL": 500,
+          "orderUsd": 600,
+          "orderToLRatio": 1.2,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 117.9,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 29.7056,
+            "maxAttackerProfitUsd": 42.1604,
+            "meanRetailExtraSlippagePct": 8.41
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 51.8906,
+            "maxAttackerProfitUsd": 60.0928,
+            "meanRetailExtraSlippagePct": 10.34,
+            "uncappedZeroSlippageDrainEvUsd": 404.9695
+          }
+        },
+        {
+          "liquidityL": 500,
+          "orderUsd": 3000,
+          "orderToLRatio": 6,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 233.78,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 133.5147,
+            "maxAttackerProfitUsd": 163.3597,
+            "meanRetailExtraSlippagePct": 14.52
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 823.0489,
+            "maxAttackerProfitUsd": 894.9345,
+            "meanRetailExtraSlippagePct": 15.41,
+            "uncappedZeroSlippageDrainEvUsd": 1229.9532
+          }
+        },
+        {
+          "liquidityL": 5000,
+          "orderUsd": 60,
+          "orderToLRatio": 0.012,
+          "episodes": 67,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 4.48,
+          "usdcSandwich": {
+            "profitableAttackPct": 50.75,
+            "meanAttackerEvUsd": 0.3745,
+            "maxAttackerProfitUsd": 1.3998,
+            "meanRetailExtraSlippagePct": 2.42
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 2.5836,
+            "maxAttackerProfitUsd": 2.9811,
+            "meanRetailExtraSlippagePct": 4.74,
+            "uncappedZeroSlippageDrainEvUsd": 40.8566
+          }
+        },
+        {
+          "liquidityL": 5000,
+          "orderUsd": 600,
+          "orderToLRatio": 0.12,
+          "episodes": 66,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 23.49,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 23.559,
+            "maxAttackerProfitUsd": 33.9479,
+            "meanRetailExtraSlippagePct": 5.05
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 30.7616,
+            "maxAttackerProfitUsd": 36.4624,
+            "meanRetailExtraSlippagePct": 5.75,
+            "uncappedZeroSlippageDrainEvUsd": 408.7319
+          }
+        },
+        {
+          "liquidityL": 5000,
+          "orderUsd": 3000,
+          "orderToLRatio": 0.6,
+          "episodes": 66,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 80.01,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 129.7999,
+            "maxAttackerProfitUsd": 209.9776,
+            "meanRetailExtraSlippagePct": 6.13
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 201.5921,
+            "maxAttackerProfitUsd": 230.4783,
+            "meanRetailExtraSlippagePct": 8.55,
+            "uncappedZeroSlippageDrainEvUsd": 2051.2182
+          }
+        },
+        {
+          "liquidityL": 50000,
+          "orderUsd": 60,
+          "orderToLRatio": 0.0012,
+          "episodes": 66,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 2.25,
+          "usdcSandwich": {
+            "profitableAttackPct": 0,
+            "meanAttackerEvUsd": -0.0257,
+            "maxAttackerProfitUsd": -0.0106,
+            "meanRetailExtraSlippagePct": 0
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 2.5645,
+            "maxAttackerProfitUsd": 2.9205,
+            "meanRetailExtraSlippagePct": 4.7,
+            "uncappedZeroSlippageDrainEvUsd": 40.9694
+          }
+        },
+        {
+          "liquidityL": 50000,
+          "orderUsd": 600,
+          "orderToLRatio": 0.012,
+          "episodes": 66,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 4.27,
+          "usdcSandwich": {
+            "profitableAttackPct": 40.91,
+            "meanAttackerEvUsd": 2.9624,
+            "maxAttackerProfitUsd": 14.3259,
+            "meanRetailExtraSlippagePct": 1.88
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 25.9079,
+            "maxAttackerProfitUsd": 29.8311,
+            "meanRetailExtraSlippagePct": 4.71,
+            "uncappedZeroSlippageDrainEvUsd": 398.4516
+          }
+        },
+        {
+          "liquidityL": 50000,
+          "orderUsd": 3000,
+          "orderToLRatio": 0.06,
+          "episodes": 66,
+          "rawQuoteSwapOverflowPct": 0,
+          "poolExhaustedPct": 0,
+          "meanRetailSlippageUnattackedPct": 12.85,
+          "usdcSandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 101.5054,
+            "maxAttackerProfitUsd": 146.5553,
+            "meanRetailExtraSlippagePct": 4.91
+          },
+          "zeroFeeYesNoInventorySandwich": {
+            "profitableAttackPct": 100,
+            "meanAttackerEvUsd": 143.8152,
+            "maxAttackerProfitUsd": 158.875,
+            "meanRetailExtraSlippagePct": 5.28,
+            "uncappedZeroSlippageDrainEvUsd": 2005.7911
+          }
+        }
+      ],
+      "usdcSandwichSafeMaxOrderToLRatio": 0.0012,
+      "usdcSandwichMinSafeLFor600Usd": 50000,
+      "zeroFeeInventoryBypassConfirmed": true,
+      "keyFinding": "Live thin pool L=1.3946 exhausts on 100% of $60–$3,000 Crash Shields (and raw quoteSwap throws RangeError on 0% of $60 orders!). Against USDC-funded sandwiches (400 bps round-trip), attacker EV <= 0 for order/L <= 0.0012 (turns positive by order/L >= 0.012; safe L >= 50000 for $600). HOWEVER, $PREDICT's 0-bps YES<->NO rail lets inventory-holding searchers bypass the 400 bps fee barrier and profitably sandwich in 1 USDC-safe cells!"
+    },
+    "book_spoof_evaporation": {
+      "arena": "book_spoof_evaporation",
+      "episodes": 1000,
+      "bySpoofFraction": [
+        {
+          "spoofFraction": 0.5,
+          "episodes": 250,
+          "byRetentionAssumption": [
+            {
+              "assumedRetention": 1,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 100,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 23.49,
+              "meanFillCompletionPct": 52.19
+            },
+            {
+              "assumedRetention": 0.5,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 100,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 40.7,
+              "meanFillCompletionPct": 100
+            },
+            {
+              "assumedRetention": 0.25,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 100,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 42.77,
+              "meanFillCompletionPct": 100
+            },
+            {
+              "assumedRetention": 0.1,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 100,
+              "earlyWarningInfeasiblePct": 26,
+              "meanRealizedSlippageBps": 52.54,
+              "meanFillCompletionPct": 100
+            }
+          ]
+        },
+        {
+          "spoofFraction": 0.75,
+          "episodes": 250,
+          "byRetentionAssumption": [
+            {
+              "assumedRetention": 1,
+              "falseSafetyRatePct": 7.6,
+              "trueSurvivalRatePct": 92.4,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 23.05,
+              "meanFillCompletionPct": 26.1
+            },
+            {
+              "assumedRetention": 0.5,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 100,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 40.77,
+              "meanFillCompletionPct": 51.55
+            },
+            {
+              "assumedRetention": 0.25,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 100,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 72.02,
+              "meanFillCompletionPct": 100
+            },
+            {
+              "assumedRetention": 0.1,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 100,
+              "earlyWarningInfeasiblePct": 26.4,
+              "meanRealizedSlippageBps": 89.65,
+              "meanFillCompletionPct": 100
+            }
+          ]
+        },
+        {
+          "spoofFraction": 0.9,
+          "episodes": 250,
+          "byRetentionAssumption": [
+            {
+              "assumedRetention": 1,
+              "falseSafetyRatePct": 26.8,
+              "trueSurvivalRatePct": 73.2,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 23.03,
+              "meanFillCompletionPct": 10.45
+            },
+            {
+              "assumedRetention": 0.5,
+              "falseSafetyRatePct": 17.2,
+              "trueSurvivalRatePct": 82.8,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 40.71,
+              "meanFillCompletionPct": 20.57
+            },
+            {
+              "assumedRetention": 0.25,
+              "falseSafetyRatePct": 2.4,
+              "trueSurvivalRatePct": 97.6,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 73.51,
+              "meanFillCompletionPct": 40.87
+            },
+            {
+              "assumedRetention": 0.1,
+              "falseSafetyRatePct": 0,
+              "trueSurvivalRatePct": 92.8,
+              "earlyWarningInfeasiblePct": 24.4,
+              "meanRealizedSlippageBps": 180.99,
+              "meanFillCompletionPct": 100
+            }
+          ]
+        },
+        {
+          "spoofFraction": 0.95,
+          "episodes": 250,
+          "byRetentionAssumption": [
+            {
+              "assumedRetention": 1,
+              "falseSafetyRatePct": 33.6,
+              "trueSurvivalRatePct": 66.4,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 23.16,
+              "meanFillCompletionPct": 5.22
+            },
+            {
+              "assumedRetention": 0.5,
+              "falseSafetyRatePct": 28.4,
+              "trueSurvivalRatePct": 71.6,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 40.97,
+              "meanFillCompletionPct": 10.31
+            },
+            {
+              "assumedRetention": 0.25,
+              "falseSafetyRatePct": 18,
+              "trueSurvivalRatePct": 82,
+              "earlyWarningInfeasiblePct": 0,
+              "meanRealizedSlippageBps": 73.82,
+              "meanFillCompletionPct": 20.48
+            },
+            {
+              "assumedRetention": 0.1,
+              "falseSafetyRatePct": 5.2,
+              "trueSurvivalRatePct": 72.8,
+              "earlyWarningInfeasiblePct": 26.4,
+              "meanRealizedSlippageBps": 216.82,
+              "meanFillCompletionPct": 76.31
+            }
+          ]
+        }
+      ],
+      "keyFinding": "At 95% top-book spoofing, Naive 100%-retention Exit-Width suffers 33.6% false-safety rate (only 5.22% of IOC fills above naive limit price; 66.4% true survival). Switching solveExitWidth to paranoid 10% depth retention drops false-safety to 5.2% and lifts true survival to 72.8% (early-warning flags 26.4% of trapped books)."
+    },
+    "crowded_escape_stampede": {
+      "arena": "crowded_escape_stampede",
+      "episodes": 1000,
+      "tiers": [
+        {
+          "crowdSizeN": 1,
+          "totalNotionalSol": 100,
+          "episodes": 200,
+          "firstInSlippageBps": 5.83,
+          "medianSlippageBps": 5.83,
+          "lastOutSlippageBps": 5.83,
+          "firstInSurvivalPct": 100,
+          "medianSurvivalPct": 100,
+          "lastOutSurvivalPct": 100,
+          "lastOutMeanHeadroomPct": 4.45,
+          "bookDepletionPct": 0.36,
+          "limitClippedUnfilledPct": 0
+        },
+        {
+          "crowdSizeN": 5,
+          "totalNotionalSol": 500,
+          "episodes": 200,
+          "firstInSlippageBps": 5.8,
+          "medianSlippageBps": 18.29,
+          "lastOutSlippageBps": 26.68,
+          "firstInSurvivalPct": 100,
+          "medianSurvivalPct": 100,
+          "lastOutSurvivalPct": 100,
+          "lastOutMeanHeadroomPct": 4.19,
+          "bookDepletionPct": 1.77,
+          "limitClippedUnfilledPct": 60
+        },
+        {
+          "crowdSizeN": 20,
+          "totalNotionalSol": 2000,
+          "episodes": 200,
+          "firstInSlippageBps": 5.7,
+          "medianSlippageBps": 49.05,
+          "lastOutSlippageBps": 89.33,
+          "firstInSurvivalPct": 100,
+          "medianSurvivalPct": 100,
+          "lastOutSurvivalPct": 100,
+          "lastOutMeanHeadroomPct": 3.45,
+          "bookDepletionPct": 6.9,
+          "limitClippedUnfilledPct": 90
+        },
+        {
+          "crowdSizeN": 50,
+          "totalNotionalSol": 5000,
+          "episodes": 200,
+          "firstInSlippageBps": 5.92,
+          "medianSlippageBps": 109.23,
+          "lastOutSlippageBps": 194.16,
+          "firstInSurvivalPct": 100,
+          "medianSurvivalPct": 100,
+          "lastOutSurvivalPct": 99,
+          "lastOutMeanHeadroomPct": 2.27,
+          "bookDepletionPct": 18.2,
+          "limitClippedUnfilledPct": 96
+        },
+        {
+          "crowdSizeN": 100,
+          "totalNotionalSol": 10000,
+          "episodes": 200,
+          "firstInSlippageBps": 5.81,
+          "medianSlippageBps": 188.19,
+          "lastOutSlippageBps": 385.97,
+          "firstInSurvivalPct": 100,
+          "medianSurvivalPct": 99.5,
+          "lastOutSurvivalPct": 55.5,
+          "lastOutMeanHeadroomPct": 0.07,
+          "bookDepletionPct": 35.49,
+          "limitClippedUnfilledPct": 98
+        }
+      ],
+      "crowdingThresholdN": 100,
+      "keyFinding": "Under -5% flash stampede (100 SOL each), N=1 escapes at 5.83 bps (100% survival), while at N=100 (10,000 SOL herding) last-out slippage explodes to 385.97 bps (35.49% crash book consumed), dropping last-out survival to 55.5% (and 98% of traders miss fills if using identical un-staggered snapshot limit prices)!"
+    },
+    "stealth_hawkes_sniper": {
+      "arena": "stealth_hawkes_sniper",
+      "episodes": 1000,
+      "solanaVsEthLvr": {
+        "sigmaAnnual": 0.8,
+        "feeBandBps": 40,
+        "poolUsdc": 1994.71,
+        "solana400msBpsPerDay": 0.1121,
+        "ethereum12sBpsPerDay": 0.5509,
+        "solanaReductionRatio": 4.91,
+        "predict200bpsQuadratureThrew": false
+      },
+      "organicBaseline": {
+        "episodes": 1000,
+        "elevatedTriggerRatePct": 67.6,
+        "toxicTriggerRatePct": 45.2,
+        "meanDetectionLatencySlots": 96.96,
+        "meanPeakHawkesIntensity": 2.295,
+        "meanPeakToxicityProb": 0.5813,
+        "meanActiveFeeBps": 40.24,
+        "meanLpLvrBleedUsd": 0,
+        "meanSniperProfitUsd": 0
+      },
+      "aggressiveBurstSniper": {
+        "episodes": 1000,
+        "elevatedTriggerRatePct": 100,
+        "toxicTriggerRatePct": 100,
+        "meanDetectionLatencySlots": 0,
+        "meanPeakHawkesIntensity": 3.759,
+        "meanPeakToxicityProb": 1,
+        "meanActiveFeeBps": 41.72,
+        "meanLpLvrBleedUsd": 93.91,
+        "meanSniperProfitUsd": 89.38
+      },
+      "stealthSplitSniper": {
+        "episodes": 1000,
+        "elevatedTriggerRatePct": 84.2,
+        "toxicTriggerRatePct": 65.3,
+        "meanDetectionLatencySlots": 69.43,
+        "meanPeakHawkesIntensity": 2.436,
+        "meanPeakToxicityProb": 0.743,
+        "meanActiveFeeBps": 40.44,
+        "meanLpLvrBleedUsd": 94.11,
+        "meanSniperProfitUsd": 91.08
+      },
+      "stealthEvadesIntensityDetector": true,
+      "keyFinding": "SEAWALL catches 100% of Aggressive Burst Snipers (mean 0 slots), and Solana 400ms cuts daily LVR 4.91x vs Ethereum 12s (0.112 vs 0.551 bps/day). HOWEVER, Stealth Split-Order Snipers evade intensity-only detection (65.3% toxic trigger vs 45.2% organic FPR) and silently bleed $94.11/episode from LPs — proving SEAWALL MUST add signed markout / order-flow autocorrelation features!"
+    },
+    "oracle_boundary_pin": {
+      "arena": "oracle_boundary_pin",
+      "episodes": 1000,
+      "proofOfClose": {
+        "overallFalseYesCount": 0,
+        "overallFalseNoCount": 0,
+        "overallMonotonicityFlipCount": 0,
+        "byVector": {
+          "subTickPin": {
+            "episodes": 250,
+            "falseYesRatePct": 0,
+            "falseNoRatePct": 0,
+            "monotonicityFlipRatePct": 0,
+            "yesVerdictPct": 40,
+            "noVerdictPct": 45.6,
+            "indeterminateEscalationPct": 14.4
+          },
+          "missingSlots": {
+            "episodes": 250,
+            "falseYesRatePct": 0,
+            "falseNoRatePct": 0,
+            "monotonicityFlipRatePct": 0,
+            "yesVerdictPct": 0,
+            "noVerdictPct": 0,
+            "indeterminateEscalationPct": 100
+          },
+          "confidenceBlowup3x10x": {
+            "episodes": 250,
+            "falseYesRatePct": 0,
+            "falseNoRatePct": 0,
+            "monotonicityFlipRatePct": 0,
+            "yesVerdictPct": 0,
+            "noVerdictPct": 49.2,
+            "indeterminateEscalationPct": 50.8
+          },
+          "combinedPinBlowupDrop": {
+            "episodes": 250,
+            "falseYesRatePct": 0,
+            "falseNoRatePct": 0,
+            "monotonicityFlipRatePct": 0,
+            "yesVerdictPct": 0,
+            "noVerdictPct": 1.6,
+            "indeterminateEscalationPct": 98.4
+          }
+        }
+      },
+      "sigmoidCliffJump": {
+        "episodes": 1000,
+        "postGlidepathBadDebtCount": 0,
+        "postGlidepathMaxBadDebtUsd": 0,
+        "jumpBeforeFillBadDebtRatePct": 100,
+        "meanUncoveredShortfallUsd": 635.83,
+        "meanUncollectibleDebtUsd": 7.5,
+        "meanNaiveQueueMaxSingleHaircutPct": 100,
+        "meanOnlineAdlMaxSingleHaircutPct": 89.02,
+        "onlineAdlPeakHaircutReductionPct": 10.98
+      },
+      "keyFinding": "Proof of Close HOLDS 100%: 0 false YES, 0 false NO, 0 confidence-widening flips across all 1000 adversarial oracle attacks (3x-10x confidence blowup escalates 50.8% to INDETERMINATE dispute queue — liveness tradeoff, zero corruption). SIGMOID HOLDS 100% post-glidepath ($0.00 bad debt across all 1000 cliff jumps), while pre-conversion cliff jumps produce 100% bad-debt incidence ($635.83 mean shortfall; online-learning ADL cuts peak single-trader haircut by 10.98% vs naive queue ADL)."
+    },
+    "wash_trade_rebate_farm": {
+      "arena": "wash_trade_rebate_farm",
+      "episodes": 1000,
+      "zeroFeeYesNoLoop": {
+        "correctRuleAttackerEvUsd": -0.01,
+        "correctRuleProfitablePct": 0,
+        "brokenVolumeRebateBugEvUsd": 14.21,
+        "brokenVolumeRebateBugProfitablePct": 100
+      },
+      "usdcWashWith40_35_25Split": {
+        "daoBurnBpsPerLeg": 100,
+        "maxSelfRebateBpsPerLeg": 65,
+        "meanAttackerEvUsd": -73.35,
+        "meanAttackerEvBpsPerRoundTrip": -270.01,
+        "profitableEpisodePct": 0,
+        "rebateThresholdSweep": [
+          {
+            "totalRebateBps": 0,
+            "meanAttackerEvBpsPerRoundTrip": -400.01,
+            "profitableEpisodePct": 0
+          },
+          {
+            "totalRebateBps": 40,
+            "meanAttackerEvBpsPerRoundTrip": -320.01,
+            "profitableEpisodePct": 0
+          },
+          {
+            "totalRebateBps": 65,
+            "meanAttackerEvBpsPerRoundTrip": -270.01,
+            "profitableEpisodePct": 0
+          },
+          {
+            "totalRebateBps": 100,
+            "meanAttackerEvBpsPerRoundTrip": -200.01,
+            "profitableEpisodePct": 0
+          },
+          {
+            "totalRebateBps": 150,
+            "meanAttackerEvBpsPerRoundTrip": -100.01,
+            "profitableEpisodePct": 0
+          },
+          {
+            "totalRebateBps": 195,
+            "meanAttackerEvBpsPerRoundTrip": -10.01,
+            "profitableEpisodePct": 0
+          },
+          {
+            "totalRebateBps": 200,
+            "meanAttackerEvBpsPerRoundTrip": -0.01,
+            "profitableEpisodePct": 0
+          },
+          {
+            "totalRebateBps": 210,
+            "meanAttackerEvBpsPerRoundTrip": 19.99,
+            "profitableEpisodePct": 100
+          }
+        ],
+        "strictNegativeEvCondition": "rebateEligible = (usdcFeePaid > 0) AND (r_LP + r_trader < 200 bps [guaranteed <= 100 bps when funded purely from Creator share]) AND (LP rebate requires >= 24h time-weighted vesting)"
+      },
+      "flashLpRebateSnipe": {
+        "instantProRataAttackerEvUsd": 22.3,
+        "instantProRataProfitablePct": 100,
+        "instantProRataHonestLpTheftPct": 99,
+        "timeWeighted24hAttackerEvUsd": -0.1453,
+        "timeWeighted24hProfitablePct": 0,
+        "timeWeighted24hHonestLpTheftPct": 0
+      },
+      "keyFinding": "USDC wash-farming is 100% UNPROFITABLE under 40/35/25 (-270 bps/round-trip EV; 0% profitable) because 100 bps DAO burn is permanent (EV < 0 strictly whenever r_LP + r_trader < 200 bps). 0-bps YES<->NO loops earn $0 rebate (0% profitable) provided rebates strictly key off USDC fee paid. CRITICAL VULNERABILITY: Instant pro-rata LP rebates are 100% exploited by Flash-LP snipers ($+22.3/swap, stealing 99% of honest LP rebates!) — fixed completely (0% profitable, 0% theft) by 24h time-weighted vesting with >= 1h cliff."
+    },
+    "holonomy_leg_risk": {
+      "arena": "holonomy_leg_risk",
+      "episodes": 1000,
+      "partA_CrossVenueLmsrLegRisk": {
+        "byLatency": [
+          {
+            "delayMs": 0,
+            "episodes": 250,
+            "winRatePct": 100,
+            "meanGrossBregmanUsd": 17.65,
+            "meanLeg2AdverseLossUsd": 0,
+            "meanRealizedMinPayoffUsd": 16.47,
+            "breakEvenGrossEdgeBps": 50
+          },
+          {
+            "delayMs": 400,
+            "episodes": 250,
+            "winRatePct": 99.2,
+            "meanGrossBregmanUsd": 19.86,
+            "meanLeg2AdverseLossUsd": 5.1,
+            "meanRealizedMinPayoffUsd": 13.49,
+            "breakEvenGrossEdgeBps": 243.1
+          },
+          {
+            "delayMs": 1200,
+            "episodes": 250,
+            "winRatePct": 78.4,
+            "meanGrossBregmanUsd": 19.39,
+            "meanLeg2AdverseLossUsd": 9.7,
+            "meanRealizedMinPayoffUsd": 8.44,
+            "breakEvenGrossEdgeBps": 433.8
+          },
+          {
+            "delayMs": 3000,
+            "episodes": 250,
+            "winRatePct": 40.8,
+            "meanGrossBregmanUsd": 20.29,
+            "meanLeg2AdverseLossUsd": 19.39,
+            "meanRealizedMinPayoffUsd": -0.37,
+            "breakEvenGrossEdgeBps": 799.6
+          }
+        ]
+      },
+      "partB_KellyMisspecifiedBelief": {
+        "totalTraders": 500,
+        "betsPerTrader": 50,
+        "startingBankrollUsd": 1000,
+        "kellyOptimizerNonConvergenceCount": 0,
+        "byBiasPp": [
+          {
+            "biasPp": -15,
+            "traders": 63,
+            "meanKlRuinTolerancePp": 5.91,
+            "fullKelly": {
+              "medianTerminalUsd": 139.51,
+              "ruinRatePct": 47.62,
+              "negativeLogGrowthPct": 100
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 513.83,
+              "ruinRatePct": 1.59,
+              "negativeLogGrowthPct": 100
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 964.97,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 100
+            }
+          },
+          {
+            "biasPp": -5,
+            "traders": 63,
+            "meanKlRuinTolerancePp": 0.97,
+            "fullKelly": {
+              "medianTerminalUsd": 847.94,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 100
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 927.23,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 100
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 1000,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 0
+            }
+          },
+          {
+            "biasPp": 0,
+            "traders": 63,
+            "meanKlRuinTolerancePp": 1.51,
+            "fullKelly": {
+              "medianTerminalUsd": 1242.84,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 0
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 1146.7,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 0
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 1000,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 0
+            }
+          },
+          {
+            "biasPp": 5,
+            "traders": 63,
+            "meanKlRuinTolerancePp": 4.06,
+            "fullKelly": {
+              "medianTerminalUsd": 781.95,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 100
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 1023.61,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 0
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 1000,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 0
+            }
+          },
+          {
+            "biasPp": 10,
+            "traders": 62,
+            "meanKlRuinTolerancePp": 6.55,
+            "fullKelly": {
+              "medianTerminalUsd": 384.78,
+              "ruinRatePct": 24.19,
+              "negativeLogGrowthPct": 100
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 940.96,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 50
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 1066.35,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 0
+            }
+          },
+          {
+            "biasPp": 15,
+            "traders": 62,
+            "meanKlRuinTolerancePp": 9.04,
+            "fullKelly": {
+              "medianTerminalUsd": 68.04,
+              "ruinRatePct": 56.45,
+              "negativeLogGrowthPct": 100
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 665.03,
+              "ruinRatePct": 4.84,
+              "negativeLogGrowthPct": 100
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 1036.5,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 4.84
+            }
+          },
+          {
+            "biasPp": 20,
+            "traders": 62,
+            "meanKlRuinTolerancePp": 11.23,
+            "fullKelly": {
+              "medianTerminalUsd": 28.85,
+              "ruinRatePct": 62.9,
+              "negativeLogGrowthPct": 100
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 748.57,
+              "ruinRatePct": 12.9,
+              "negativeLogGrowthPct": 100
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 1176.23,
+              "ruinRatePct": 0,
+              "negativeLogGrowthPct": 56.45
+            }
+          },
+          {
+            "biasPp": 25,
+            "traders": 62,
+            "meanKlRuinTolerancePp": 13.45,
+            "fullKelly": {
+              "medianTerminalUsd": 1.44,
+              "ruinRatePct": 87.1,
+              "negativeLogGrowthPct": 100
+            },
+            "halfKelly": {
+              "medianTerminalUsd": 461.68,
+              "ruinRatePct": 27.42,
+              "negativeLogGrowthPct": 100
+            },
+            "ruinShieldedKelly": {
+              "medianTerminalUsd": 953.66,
+              "ruinRatePct": 6.45,
+              "negativeLogGrowthPct": 100
+            }
+          }
+        ]
+      },
+      "keyFinding": "Cross-venue projectLmsr atomic execution (0ms) wins 100% (break-even 50 bps), whereas 3,000ms cross-chain leg-2 delay drops win rate to 40.8% (break-even surges to 799.6 bps). Under +25pp retail overconfidence, Full-Kelly suffers 87.1% ruin ($1.44 median from $1,000) and 100% negative true log-growth, while Ruin-Shielded Kelly slashes ruin to 6.45% ($953.66 median)!"
+    },
+    "mev_jito_escape_frontrun": {
+      "arena": "mev_jito_escape_frontrun",
+      "episodes": 1000,
+      "partA_EscapeFrontrun": {
+        "bySweepFraction": [
+          {
+            "sweepFraction": 0.1,
+            "episodes": 250,
+            "naivePublicMarketExit": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 31.73,
+              "meanSearcherMevProfitUsd": 4.8
+            },
+            "limitProtectedPublicIoc": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 31.73,
+              "meanFillCompletionPct": 100,
+              "meanSearcherMevProfitUsd": 3.14
+            },
+            "jitoPrivateAtomicBundle": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 19.11,
+              "slippageSavedVsNaiveBps": 12.62,
+              "meanSearcherMevProfitUsd": 0
+            }
+          },
+          {
+            "sweepFraction": 0.2,
+            "episodes": 250,
+            "naivePublicMarketExit": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 43.14,
+              "meanSearcherMevProfitUsd": 13.4
+            },
+            "limitProtectedPublicIoc": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 42.98,
+              "meanFillCompletionPct": 97.27,
+              "meanSearcherMevProfitUsd": 9.38
+            },
+            "jitoPrivateAtomicBundle": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 18.16,
+              "slippageSavedVsNaiveBps": 24.98,
+              "meanSearcherMevProfitUsd": 0
+            }
+          },
+          {
+            "sweepFraction": 0.3,
+            "episodes": 250,
+            "naivePublicMarketExit": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 57.09,
+              "meanSearcherMevProfitUsd": 26.53
+            },
+            "limitProtectedPublicIoc": {
+              "survivalRatePct": 98.4,
+              "meanSlippageBps": 52.41,
+              "meanFillCompletionPct": 83.5,
+              "meanSearcherMevProfitUsd": 17.24
+            },
+            "jitoPrivateAtomicBundle": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 18.49,
+              "slippageSavedVsNaiveBps": 38.61,
+              "meanSearcherMevProfitUsd": 0
+            }
+          },
+          {
+            "sweepFraction": 0.4,
+            "episodes": 250,
+            "naivePublicMarketExit": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 69.52,
+              "meanSearcherMevProfitUsd": 41.37
+            },
+            "limitProtectedPublicIoc": {
+              "survivalRatePct": 94.4,
+              "meanSlippageBps": 53.88,
+              "meanFillCompletionPct": 65.54,
+              "meanSearcherMevProfitUsd": 22.1
+            },
+            "jitoPrivateAtomicBundle": {
+              "survivalRatePct": 100,
+              "meanSlippageBps": 18.89,
+              "slippageSavedVsNaiveBps": 50.63,
+              "meanSearcherMevProfitUsd": 0
+            }
+          }
+        ]
+      },
+      "partB_UnbundledVsAtomicShield": {
+        "byPoolL": [
+          {
+            "poolL": 500,
+            "episodes": 500,
+            "unbundledUsdcFrontrunExtraCostUsd": 184.46,
+            "unbundledZeroFeeInvFrontrunExtraCostUsd": 73.44,
+            "unbundledGapCrashIncidentPct": 0.2,
+            "atomicBundleExtraCostUsd": 0,
+            "atomicBundleGapCrashIncidentPct": 0
+          },
+          {
+            "poolL": 5000,
+            "episodes": 500,
+            "unbundledUsdcFrontrunExtraCostUsd": 216.09,
+            "unbundledZeroFeeInvFrontrunExtraCostUsd": 177.33,
+            "unbundledGapCrashIncidentPct": 0.6,
+            "atomicBundleExtraCostUsd": 0,
+            "atomicBundleGapCrashIncidentPct": 0
+          }
+        ]
+      },
+      "keyFinding": "At 40% Jito top-book sweep, Naive Public Market-Exit suffers 69.52 bps slippage (100% survival, $41.37 searcher MEV). Limit-Protected Public IOC caps slippage at 53.88 bps but only fills 65.54%, while Jito Private Atomic Bundle achieves 100% survival, $0 MEV, and saves 50.63 bps! On L=500, 2-tx unbundled shields leak $73.44 to 0-bps front-runners vs $0 in 1-tx atomic bundles."
+    },
+    "funding_bleed_shield_gap": {
+      "arena": "funding_bleed_shield_gap",
+      "episodes": 1000,
+      "cells": [
+        {
+          "leverage": 12,
+          "horizonDays": 14,
+          "fundingRate8hPct": 0.01,
+          "episodes": 125,
+          "initialLiqPriceUsd": 57.497,
+          "meanTerminalLiqPriceUsd": 57.759,
+          "meanDeathZoneWidthUsd": 0.261,
+          "meanDeathZoneWidthPct": 0.43,
+          "cumulativeFundingPctOfCollateral": 5,
+          "pureFundingBasisDeathZoneFailPct": 4.8,
+          "fixedStrikeTotalUnshieldedFailPct": 32,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 27.2,
+          "bufferedPreTradeRejectPct": 0
+        },
+        {
+          "leverage": 12,
+          "horizonDays": 14,
+          "fundingRate8hPct": 0.05,
+          "episodes": 125,
+          "initialLiqPriceUsd": 57.497,
+          "meanTerminalLiqPriceUsd": 58.803,
+          "meanDeathZoneWidthUsd": 1.305,
+          "meanDeathZoneWidthPct": 2.12,
+          "cumulativeFundingPctOfCollateral": 24.97,
+          "pureFundingBasisDeathZoneFailPct": 7.2,
+          "fixedStrikeTotalUnshieldedFailPct": 29.6,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 23.2,
+          "bufferedPreTradeRejectPct": 0
+        },
+        {
+          "leverage": 12,
+          "horizonDays": 14,
+          "fundingRate8hPct": 0.15,
+          "episodes": 125,
+          "initialLiqPriceUsd": 57.497,
+          "meanTerminalLiqPriceUsd": 61.421,
+          "meanDeathZoneWidthUsd": 3.923,
+          "meanDeathZoneWidthPct": 6.38,
+          "cumulativeFundingPctOfCollateral": 75.07,
+          "pureFundingBasisDeathZoneFailPct": 18.4,
+          "fixedStrikeTotalUnshieldedFailPct": 40.8,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 0,
+          "bufferedPreTradeRejectPct": 100
+        },
+        {
+          "leverage": 12,
+          "horizonDays": 30,
+          "fundingRate8hPct": 0.01,
+          "episodes": 125,
+          "initialLiqPriceUsd": 57.497,
+          "meanTerminalLiqPriceUsd": 58.063,
+          "meanDeathZoneWidthUsd": 0.565,
+          "meanDeathZoneWidthPct": 0.92,
+          "cumulativeFundingPctOfCollateral": 10.82,
+          "pureFundingBasisDeathZoneFailPct": 2.4,
+          "fixedStrikeTotalUnshieldedFailPct": 36,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 33.6,
+          "bufferedPreTradeRejectPct": 0
+        },
+        {
+          "leverage": 12,
+          "horizonDays": 30,
+          "fundingRate8hPct": 0.05,
+          "episodes": 125,
+          "initialLiqPriceUsd": 57.497,
+          "meanTerminalLiqPriceUsd": 60.321,
+          "meanDeathZoneWidthUsd": 2.824,
+          "meanDeathZoneWidthPct": 4.59,
+          "cumulativeFundingPctOfCollateral": 54.02,
+          "pureFundingBasisDeathZoneFailPct": 9.6,
+          "fixedStrikeTotalUnshieldedFailPct": 40.8,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 0,
+          "bufferedPreTradeRejectPct": 100
+        },
+        {
+          "leverage": 12,
+          "horizonDays": 30,
+          "fundingRate8hPct": 0.15,
+          "episodes": 125,
+          "initialLiqPriceUsd": 57.497,
+          "meanTerminalLiqPriceUsd": 62.724,
+          "meanDeathZoneWidthUsd": 5.227,
+          "meanDeathZoneWidthPct": 8.5,
+          "cumulativeFundingPctOfCollateral": 162.56,
+          "pureFundingBasisDeathZoneFailPct": 21.6,
+          "fixedStrikeTotalUnshieldedFailPct": 59.2,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 0,
+          "bufferedPreTradeRejectPct": 100
+        },
+        {
+          "leverage": 8,
+          "horizonDays": 30,
+          "fundingRate8hPct": 0.05,
+          "episodes": 125,
+          "initialLiqPriceUsd": 54.884,
+          "meanTerminalLiqPriceUsd": 57.694,
+          "meanDeathZoneWidthUsd": 2.81,
+          "meanDeathZoneWidthPct": 4.57,
+          "cumulativeFundingPctOfCollateral": 35.85,
+          "pureFundingBasisDeathZoneFailPct": 6.4,
+          "fixedStrikeTotalUnshieldedFailPct": 34.4,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 26.4,
+          "bufferedPreTradeRejectPct": 0
+        },
+        {
+          "leverage": 20,
+          "horizonDays": 14,
+          "fundingRate8hPct": 0.05,
+          "episodes": 125,
+          "initialLiqPriceUsd": 59.588,
+          "meanTerminalLiqPriceUsd": 60.9,
+          "meanDeathZoneWidthUsd": 1.312,
+          "meanDeathZoneWidthPct": 2.13,
+          "cumulativeFundingPctOfCollateral": 41.82,
+          "pureFundingBasisDeathZoneFailPct": 5.6,
+          "fixedStrikeTotalUnshieldedFailPct": 32.8,
+          "bufferedStrikePureDeathZoneFailPct": 0,
+          "bufferedStrikeTotalUnshieldedFailPct": 26.4,
+          "bufferedPreTradeRejectPct": 0
+        }
+      ],
+      "keyFinding": "At 12x over 30d with +0.05%/8h funding, funding bleeds 54.02% of collateral, pushing liq from $57.497 to $60.321 ($2.824 / 4.59% silent death zone: 9.6% liquidated even though SOL NEVER touched K1, 40.8% total unshielded liq!). At +0.15%/8h, funding burns 162.56% of collateral (21.6% pure death-zone fails!). Funding-buffered strike + >=45% funding-bleed pre-trade guard eliminates pure death-zone fails cleanly."
+    },
+    "cex_dex_jit_lvr": {
+      "arena": "cex_dex_jit_lvr",
+      "episodes": 1000,
+      "dynamicPoolLAtMidLife": 4330.13,
+      "theoreticalSlotLvrBenchmark": {
+        "solana400msBpsPerDay": 0.1121,
+        "ethereum12sBpsPerDay": 0.5509,
+        "ratioEthOverSol": 4.91
+      },
+      "partA_CexDexLeadLag": {
+        "byLag": [
+          {
+            "lagSlots": 1,
+            "lagMs": 400,
+            "episodes": 333,
+            "static200bpsSearcherMevUsd": 141.94,
+            "ghasemluDynamicSearcherMevUsd": 173.1,
+            "zeroFeeYesNoRailSearcherMevUsd": 217.22,
+            "ghasemluDynamicFeeBps": 60,
+            "ghasemluLvrMitigationVsZeroFeePct": 20.31
+          },
+          {
+            "lagSlots": 2,
+            "lagMs": 800,
+            "episodes": 333,
+            "static200bpsSearcherMevUsd": 204.47,
+            "ghasemluDynamicSearcherMevUsd": 243.8,
+            "zeroFeeYesNoRailSearcherMevUsd": 277.02,
+            "ghasemluDynamicFeeBps": 60,
+            "ghasemluLvrMitigationVsZeroFeePct": 11.99
+          },
+          {
+            "lagSlots": 3,
+            "lagMs": 1200,
+            "episodes": 334,
+            "static200bpsSearcherMevUsd": 228.72,
+            "ghasemluDynamicSearcherMevUsd": 266.73,
+            "zeroFeeYesNoRailSearcherMevUsd": 279.69,
+            "ghasemluDynamicFeeBps": 60,
+            "ghasemluLvrMitigationVsZeroFeePct": 4.63
+          }
+        ]
+      },
+      "partB_JitLpSubsidySniping": {
+        "episodes": 1000,
+        "policies": [
+          {
+            "policy": "instant_pro_rata",
+            "meanSniperEvUsd": 20.9796,
+            "profitableSnipePct": 100,
+            "honestLpRebateStolenPct": 99,
+            "honestLpRebateRetainedPct": 1
+          },
+          {
+            "policy": "short_10min_linear",
+            "meanSniperEvUsd": 2.4075,
+            "profitableSnipePct": 100,
+            "honestLpRebateStolenPct": 11.661,
+            "honestLpRebateRetainedPct": 88.339
+          },
+          {
+            "policy": "epoch_24h_time_weighted_cliff",
+            "meanSniperEvUsd": -0.0721,
+            "profitableSnipePct": 0,
+            "honestLpRebateStolenPct": 0,
+            "honestLpRebateRetainedPct": 100
+          }
+        ]
+      },
+      "keyFinding": "CEX-DEX lag from 400ms to 1,200ms expands 0-bps YES<->NO searcher LVR extraction from $217.22 to $279.69 per 72s burst (dynamic Ghasemlu fee cuts LVR by 4.63% when applied!). Meanwhile, JIT LP snipers (99% flash share) steal 99% of rebates under instant pro-rata (+$20.9796/swap, 100% profitable), whereas >=24h time-weighted epoch vesting drives sniper EV strictly negative ($-0.0721, 0% profitable, 100% retained by honest LPs)!"
+    },
+    "inverse_funding_spike_trap": {
+      "arena": "inverse_funding_spike_trap",
+      "episodes": 1000,
+      "guardTriggerHeadroomPctOfSpot": 1.5,
+      "cells": [
+        {
+          "horizonDays": 14,
+          "entryCalmFunding8hPct": 0.01,
+          "postEntrySpikeFunding8hPct": 0.15,
+          "episodes": 250,
+          "round1StaticStrikeK1Usd": 58.627,
+          "round1PreTradeApprovedPct": 100,
+          "round1StaticBuffer": {
+            "pureDeathZoneFailPct": 3.2,
+            "totalUnshieldedLiqPct": 30.8,
+            "survivalRatePct": 30,
+            "meanMaxDeathZoneWidthUsd": 0.857,
+            "cumulativeFundingPctOfCollateral": 28.89,
+            "meanNetPnlUsd": -158.04,
+            "p05NetPnlUsd": -744.02
+          },
+          "round2DynamicGuard": {
+            "pureDeathZoneFailPct": 0,
+            "totalUnshieldedLiqPct": 17.2,
+            "survivalRatePct": 48,
+            "meanTopUpEvents": 0,
+            "meanRestrikeOrDeleverEvents": 0.61,
+            "meanNetPnlUsd": -107.44,
+            "p05NetPnlUsd": -743.38
+          },
+          "pureDeathZoneReductionPct": 100,
+          "netPnlImprovementUsd": 50.6
+        },
+        {
+          "horizonDays": 14,
+          "entryCalmFunding8hPct": 0.01,
+          "postEntrySpikeFunding8hPct": 0.3,
+          "episodes": 250,
+          "round1StaticStrikeK1Usd": 58.627,
+          "round1PreTradeApprovedPct": 100,
+          "round1StaticBuffer": {
+            "pureDeathZoneFailPct": 28.4,
+            "totalUnshieldedLiqPct": 62,
+            "survivalRatePct": 0,
+            "meanMaxDeathZoneWidthUsd": 1.271,
+            "cumulativeFundingPctOfCollateral": 37.34,
+            "meanNetPnlUsd": -545.48,
+            "p05NetPnlUsd": -745.74
+          },
+          "round2DynamicGuard": {
+            "pureDeathZoneFailPct": 0,
+            "totalUnshieldedLiqPct": 23.2,
+            "survivalRatePct": 40.4,
+            "meanTopUpEvents": 0,
+            "meanRestrikeOrDeleverEvents": 0.74,
+            "meanNetPnlUsd": -240.16,
+            "p05NetPnlUsd": -744.61
+          },
+          "pureDeathZoneReductionPct": 100,
+          "netPnlImprovementUsd": 305.32
+        },
+        {
+          "horizonDays": 30,
+          "entryCalmFunding8hPct": 0.01,
+          "postEntrySpikeFunding8hPct": 0.15,
+          "episodes": 250,
+          "round1StaticStrikeK1Usd": 58.933,
+          "round1PreTradeApprovedPct": 100,
+          "round1StaticBuffer": {
+            "pureDeathZoneFailPct": 18.8,
+            "totalUnshieldedLiqPct": 54,
+            "survivalRatePct": 0,
+            "meanMaxDeathZoneWidthUsd": 1.025,
+            "cumulativeFundingPctOfCollateral": 33.06,
+            "meanNetPnlUsd": -535.72,
+            "p05NetPnlUsd": -776.27
+          },
+          "round2DynamicGuard": {
+            "pureDeathZoneFailPct": 0,
+            "totalUnshieldedLiqPct": 25.6,
+            "survivalRatePct": 30,
+            "meanTopUpEvents": 0,
+            "meanRestrikeOrDeleverEvents": 0.61,
+            "meanNetPnlUsd": -254.01,
+            "p05NetPnlUsd": -776.15
+          },
+          "pureDeathZoneReductionPct": 100,
+          "netPnlImprovementUsd": 281.71
+        },
+        {
+          "horizonDays": 30,
+          "entryCalmFunding8hPct": 0.01,
+          "postEntrySpikeFunding8hPct": 0.3,
+          "episodes": 250,
+          "round1StaticStrikeK1Usd": 58.933,
+          "round1PreTradeApprovedPct": 100,
+          "round1StaticBuffer": {
+            "pureDeathZoneFailPct": 17.6,
+            "totalUnshieldedLiqPct": 50,
+            "survivalRatePct": 0,
+            "meanMaxDeathZoneWidthUsd": 1.198,
+            "cumulativeFundingPctOfCollateral": 38.95,
+            "meanNetPnlUsd": -515.32,
+            "p05NetPnlUsd": -775.65
+          },
+          "round2DynamicGuard": {
+            "pureDeathZoneFailPct": 0,
+            "totalUnshieldedLiqPct": 24.4,
+            "survivalRatePct": 28,
+            "meanTopUpEvents": 0,
+            "meanRestrikeOrDeleverEvents": 0.94,
+            "meanNetPnlUsd": -349.63,
+            "p05NetPnlUsd": -773.96
+          },
+          "pureDeathZoneReductionPct": 100,
+          "netPnlImprovementUsd": 165.68
+        }
+      ],
+      "overallRound1PureDeathZoneFailPct": 17,
+      "overallRound2PureDeathZoneFailPct": 0,
+      "overallNetPnlDeltaUsd": 200.83,
+      "keyFinding": "Entering in calm +0.01%/8h funding passes Round-1's static pre-trade guard 100% of the time, but a post-entry +0.15%/+0.30%/8h funding spike re-opens a $1.198 silent death zone (30d +0.30%/8h: 17.6% pure death-zone fails; overall 17%). Round-2 Dynamic Funding Re-Strike / Auto-Margin Guard (<1.5% headroom trigger) slashes pure death-zone fails to 0% and improves mean net PnL by +$200.83/episode!"
+    },
+    "inverse_exit_jitter_predation": {
+      "arena": "inverse_exit_jitter_predation",
+      "episodes": 1000,
+      "partA_PredatoryFakeCrashShaking": {
+        "fakeShakeEpisodes": 500,
+        "realCrashEpisodes": 500,
+        "round1Paranoid10PctRetention": {
+          "fakeShakeFalseEscapeRatePct": 100,
+          "meanPredatorProfitUsd": 822.97,
+          "meanRetailWhipsawCostUsd": 844.85,
+          "realCrashSurvivalRatePct": 100,
+          "realCrashMeanSlippageBps": 18.14
+        },
+        "round2DualConfirmedEscape": {
+          "fakeShakeFalseEscapeRatePct": 0,
+          "meanPredatorProfitUsd": 0,
+          "meanRetailWhipsawCostUsd": 0,
+          "whipsawReductionPct": 100,
+          "realCrashSurvivalRatePct": 100,
+          "realCrashMeanSlippageBps": 19.06
+        }
+      },
+      "partB_JitoTipWarOutbidding": {
+        "retailStaticTipBpsOfCollateral": 10,
+        "bySearcherTipBps": [
+          {
+            "searcherTipBpsOfCollateral": 50,
+            "episodes": 250,
+            "static10bpsBundle": {
+              "retailWinAuctionPct": 0,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 78.27,
+              "meanSearcherMevUsd": 44.22,
+              "meanRetailNetEquityUsd": 500.55
+            },
+            "dynamicExitWidthCappedTip": {
+              "retailWinAuctionPct": 100,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 26.87,
+              "meanRetailTipPaidUsd": 11.43,
+              "meanSearcherMevUsd": 0,
+              "meanRetailNetEquityUsd": 568.72,
+              "mevSlashedPct": 100
+            }
+          },
+          {
+            "searcherTipBpsOfCollateral": 100,
+            "episodes": 250,
+            "static10bpsBundle": {
+              "retailWinAuctionPct": 0,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 77.57,
+              "meanSearcherMevUsd": 33.75,
+              "meanRetailNetEquityUsd": 484.58
+            },
+            "dynamicExitWidthCappedTip": {
+              "retailWinAuctionPct": 100,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 25.98,
+              "meanRetailTipPaidUsd": 22,
+              "meanSearcherMevUsd": 0,
+              "meanRetailNetEquityUsd": 540.22,
+              "mevSlashedPct": 100
+            }
+          },
+          {
+            "searcherTipBpsOfCollateral": 150,
+            "episodes": 250,
+            "static10bpsBundle": {
+              "retailWinAuctionPct": 0,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 77.82,
+              "meanSearcherMevUsd": 23.82,
+              "meanRetailNetEquityUsd": 499.57
+            },
+            "dynamicExitWidthCappedTip": {
+              "retailWinAuctionPct": 100,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 26.34,
+              "meanRetailTipPaidUsd": 33.68,
+              "meanSearcherMevUsd": 0,
+              "meanRetailNetEquityUsd": 545.14,
+              "mevSlashedPct": 100
+            }
+          },
+          {
+            "searcherTipBpsOfCollateral": 200,
+            "episodes": 250,
+            "static10bpsBundle": {
+              "retailWinAuctionPct": 0,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 77.78,
+              "meanSearcherMevUsd": 14.27,
+              "meanRetailNetEquityUsd": 511.26
+            },
+            "dynamicExitWidthCappedTip": {
+              "retailWinAuctionPct": 100,
+              "survivalRatePct": 100,
+              "meanSlippageBps": 26.22,
+              "meanRetailTipPaidUsd": 44.37,
+              "meanSearcherMevUsd": 0,
+              "meanRetailNetEquityUsd": 547.14,
+              "mevSlashedPct": 100
+            }
+          }
+        ]
+      },
+      "keyFinding": "Predatory 1-2 slot thin-book fake crashes (-5.2%) whipsaw Round-1 paranoid 10%-retention escape 100% of the time (costing retail $844.85/shake, predator +$822.97); Round-2 Dual-Confirmed Escape cuts false escapes to 0% ($0 whipsaw) while preserving 100% real-crash survival. In 200 bps Jito tip wars, static 10 bps retail wins only 0% of auctions vs 100% under Exit-Width surplus-capped dynamic tip escalation (MEV slashed 100%)."
+    },
+    "inverse_epoch_cliff_gaming": {
+      "arena": "inverse_epoch_cliff_gaming",
+      "episodes": 1000,
+      "benchmarkSlotLvrBpsPerDay": 0.1121,
+      "partA_DeltaNeutralMercenaryLp": {
+        "honestLpCount": 10,
+        "honestLpTotalUsd": 10000,
+        "mercenaryLpUsd": 500000,
+        "policies": [
+          {
+            "policy": "round1_24h_cliff_linear",
+            "mercenaryRebateCapturePct": 98.04,
+            "honestLpRebateRetainedPct": 1.96,
+            "meanMercenaryNetEvUsdPerDay": 888.38,
+            "mercenaryProfitablePct": 100,
+            "honestLpDailyNetAprPct": 85.86
+          },
+          {
+            "policy": "round2_quadratic_capped_only",
+            "mercenaryRebateCapturePct": 25,
+            "honestLpRebateRetainedPct": 75,
+            "meanMercenaryNetEvUsdPerDay": 7.57,
+            "mercenaryProfitablePct": 53.8,
+            "honestLpDailyNetAprPct": 3300.81
+          },
+          {
+            "policy": "round2_vrf_quadratic_lvr_weighted",
+            "mercenaryRebateCapturePct": 20,
+            "honestLpRebateRetainedPct": 80,
+            "meanMercenaryNetEvUsdPerDay": -292.72,
+            "mercenaryProfitablePct": 0,
+            "honestLpDailyNetAprPct": 17.02
+          },
+          {
+            "policy": "round2_sybil_25_wallets_lvr_weighted",
+            "mercenaryRebateCapturePct": 91.79,
+            "honestLpRebateRetainedPct": 8.21,
+            "meanMercenaryNetEvUsdPerDay": -289,
+            "mercenaryProfitablePct": 0,
+            "honestLpDailyNetAprPct": 1.15
+          }
+        ]
+      },
+      "partB_PredictableHourlySnapshotSniper": {
+        "episodes": 1000,
+        "vrfSampleCountPerDay": 6,
+        "predictableHourlySnapshot": {
+          "meanSniperCapturePct": 98.04,
+          "meanSniperEvUsdPerDay": 1157.55,
+          "profitablePct": 100,
+          "honestLpRetainedPct": 1.96
+        },
+        "round2VrfRandomMinBalance": {
+          "meanSniperCapturePct": 0,
+          "meanSniperEvUsdPerDay": -30.42,
+          "profitablePct": 0,
+          "honestLpRetainedPct": 100
+        }
+      },
+      "keyFinding": "Delta-neutral $500K mercenary LP passes Round-1's 24h+1h cliff 100%, capturing 98.04% of rebates (+$888.38/day EV, 100% profitable; honest LPs retain only 1.96%). Round-2 VRF min-balance + quadratic/capped share + Net-LVR-Loss-Weighted rebate cuts mercenary capture to 20% ($-292.72/day EV, 0% profitable; honest LPs retain 80% — and even a 25-wallet Sybil split stays EV<0 at $-289/day!). Predictable hourly :00 snapshots are 100% sniped (+$1157.55/day) vs 0% under 6-slot VRF min-balance."
+    },
+    "inverse_seawall_mimicry": {
+      "arena": "inverse_seawall_mimicry",
+      "episodes": 1000,
+      "referenceSolanaLvrBpsPerDay": 0.1121,
+      "regimes": [
+        {
+          "regime": "organic_control",
+          "episodes": 1000,
+          "seawallV2_CountAutocorrAndCex": {
+            "elevatedTriggerRatePct": 3.3,
+            "toxicTriggerRatePct": 1.8,
+            "meanDetectionLatencySlots": 66.58,
+            "meanActiveFeeBps": 41.52,
+            "meanLpLvrBleedUsd": 0,
+            "meanSniperProfitUsd": 0
+          },
+          "seawallV3_SizeImbalanceAndRealizedDrift": {
+            "elevatedTriggerRatePct": 2.1,
+            "toxicTriggerRatePct": 1.2,
+            "meanDetectionLatencySlots": 61,
+            "meanActiveFeeBps": 41.01,
+            "meanLpLvrBleedUsd": 0,
+            "meanSniperProfitUsd": 0
+          },
+          "detectionGainPp": -0.6,
+          "lpLvrSavedPct": 0
+        },
+        {
+          "regime": "burst_control",
+          "episodes": 1000,
+          "seawallV2_CountAutocorrAndCex": {
+            "elevatedTriggerRatePct": 100,
+            "toxicTriggerRatePct": 99.7,
+            "meanDetectionLatencySlots": 0.23,
+            "meanActiveFeeBps": 175.33,
+            "meanLpLvrBleedUsd": 619.83,
+            "meanSniperProfitUsd": 592.98
+          },
+          "seawallV3_SizeImbalanceAndRealizedDrift": {
+            "elevatedTriggerRatePct": 100,
+            "toxicTriggerRatePct": 100,
+            "meanDetectionLatencySlots": 0.41,
+            "meanActiveFeeBps": 193.15,
+            "meanLpLvrBleedUsd": 589.16,
+            "meanSniperProfitUsd": 567.31
+          },
+          "detectionGainPp": 0.3,
+          "lpLvrSavedPct": 4.95
+        },
+        {
+          "regime": "chaff_camouflaged_sniper",
+          "episodes": 1000,
+          "seawallV2_CountAutocorrAndCex": {
+            "elevatedTriggerRatePct": 3.5,
+            "toxicTriggerRatePct": 1.9,
+            "meanDetectionLatencySlots": 55.08,
+            "meanActiveFeeBps": 41.6,
+            "meanLpLvrBleedUsd": 596.74,
+            "meanSniperProfitUsd": 577.02
+          },
+          "seawallV3_SizeImbalanceAndRealizedDrift": {
+            "elevatedTriggerRatePct": 83.9,
+            "toxicTriggerRatePct": 74.4,
+            "meanDetectionLatencySlots": 7.54,
+            "meanActiveFeeBps": 105.24,
+            "meanLpLvrBleedUsd": 454.99,
+            "meanSniperProfitUsd": 441.42
+          },
+          "detectionGainPp": 72.5,
+          "lpLvrSavedPct": 23.75
+        },
+        {
+          "regime": "private_news_frontrunner",
+          "episodes": 1000,
+          "seawallV2_CountAutocorrAndCex": {
+            "elevatedTriggerRatePct": 37.5,
+            "toxicTriggerRatePct": 27,
+            "meanDetectionLatencySlots": 19.73,
+            "meanActiveFeeBps": 63.31,
+            "meanLpLvrBleedUsd": 591.54,
+            "meanSniperProfitUsd": 571.93
+          },
+          "seawallV3_SizeImbalanceAndRealizedDrift": {
+            "elevatedTriggerRatePct": 83.4,
+            "toxicTriggerRatePct": 72.8,
+            "meanDetectionLatencySlots": 7.64,
+            "meanActiveFeeBps": 121.09,
+            "meanLpLvrBleedUsd": 480.59,
+            "meanSniperProfitUsd": 465.74
+          },
+          "detectionGainPp": 45.8,
+          "lpLvrSavedPct": 18.76
+        }
+      ],
+      "keyFinding": "SEAWALL v2 (count-autocorr + CEX markout) is bypassed by Chaff-Camouflaged Snipers (1.9% detect, $596.74 LP bleed) and Private-News Front-Runners (27% detect, $591.54 LP bleed). SEAWALL v3 (size-weighted imbalance + post-trade realized inventory drift) lifts detection to 74.4% (Chaff, saving 23.75% LVR) and 72.8% (Private-News, saving 18.76% LVR) while holding organic FPR at 1.2%!"
+    },
+    "macro_sp500_crypto_contagion": {
+      "arena": "macro_sp500_crypto_contagion",
+      "episodes": 1000,
+      "partA_PerpShieldUnderCongestion": {
+        "collateralUsd": 512.25,
+        "shieldStrikeUsd": 57.5,
+        "meanPreBoughtShieldCostUsd": 166.11,
+        "byCircuitBreaker": [
+          {
+            "level": "nyse_level1_sp500_minus7pct",
+            "episodes": 500,
+            "meanSolDropPct": 31.94,
+            "meanBtcDropPct": 20.91,
+            "meanEthDropPct": 28.99,
+            "meanCryptoCorrelationRho": 0.94,
+            "solanaTxLandingRatePct": 40,
+            "unshielded12x": {
+              "perpSurvivedPct": 0,
+              "capitalPreservedGtZeroPct": 0,
+              "txDropLiquidationPct": 0,
+              "meanPnlUsd": -512.25,
+              "p05PnlUsd": -512.25,
+              "p01PnlUsd": -512.25
+            },
+            "stopLossExitWidthOnly": {
+              "perpSurvivedPct": 34.6,
+              "capitalPreservedGtZeroPct": 34.6,
+              "txDropLiquidationPct": 40,
+              "meanPnlUsd": -504.27,
+              "p05PnlUsd": -512.25,
+              "p01PnlUsd": -512.25
+            },
+            "preBoughtShieldPlusExitWidth": {
+              "perpSurvivedPct": 34.6,
+              "capitalPreservedGtZeroPct": 100,
+              "txDropLiquidationPct": 40,
+              "meanPnlUsd": -158.31,
+              "p05PnlUsd": -174.44,
+              "p01PnlUsd": -175.61
+            }
+          },
+          {
+            "level": "nyse_level2_sp500_minus13pct",
+            "episodes": 500,
+            "meanSolDropPct": 39.68,
+            "meanBtcDropPct": 26.96,
+            "meanEthDropPct": 35.94,
+            "meanCryptoCorrelationRho": 0.964,
+            "solanaTxLandingRatePct": 36,
+            "unshielded12x": {
+              "perpSurvivedPct": 0,
+              "capitalPreservedGtZeroPct": 0,
+              "txDropLiquidationPct": 0,
+              "meanPnlUsd": -512.25,
+              "p05PnlUsd": -512.25,
+              "p01PnlUsd": -512.25
+            },
+            "stopLossExitWidthOnly": {
+              "perpSurvivedPct": 10,
+              "capitalPreservedGtZeroPct": 10,
+              "txDropLiquidationPct": 46.4,
+              "meanPnlUsd": -510.68,
+              "p05PnlUsd": -512.25,
+              "p01PnlUsd": -512.25
+            },
+            "preBoughtShieldPlusExitWidth": {
+              "perpSurvivedPct": 10,
+              "capitalPreservedGtZeroPct": 100,
+              "txDropLiquidationPct": 46.4,
+              "meanPnlUsd": -164.34,
+              "p05PnlUsd": -174.62,
+              "p01PnlUsd": -175.47
+            }
+          }
+        ]
+      },
+      "partB_MultiLegKellyCorrelationBreakdown": {
+        "episodes": 1000,
+        "legs": [
+          "SOL>K",
+          "BTC>K",
+          "ETH>K",
+          "BONK>K",
+          "JUP>K"
+        ],
+        "startingBankrollUsd": 1000,
+        "roundsPerEpisode": 25,
+        "macroTailRho": 0.85,
+        "naiveIndependentKelly": {
+          "meanTotalStakePct": 64.07,
+          "meanFactorGrowthLowerBound": -0.16704,
+          "ruinRatePct": 30.9,
+          "medianTerminalUsd": 378.32,
+          "p05TerminalUsd": 2.55
+        },
+        "factorGuidedCorrelatedKelly": {
+          "meanTotalStakePct": 14.41,
+          "meanFactorGrowthLowerBound": 0.01133,
+          "meanBinaryRuinTolerancePp": 3.67,
+          "ruinRatePct": 0,
+          "medianTerminalUsd": 1511.23,
+          "p05TerminalUsd": 615.29
+        }
+      },
+      "keyFinding": "Under NYSE Level-2 S&P -13% shock (SOL -39.68%, ρ=0.964, 36% tx landing), Stop-Loss/Exit-Width-Only suffers 46.4% tx-drop liquidations (p5 $-512.25), whereas Pre-Bought Crash Shield + Exit-Width preserves capital in 100% of episodes (p5 $-174.62, Level-1 p5 $-174.44) because on-chain NO requires ZERO crash-slot txs! In 5-leg KELLYVAULT under S&P correlation-1 crashes, naive Independent Kelly suffers 30.9% ruin (p5 $2.55) vs 0% ruin (p5 $615.29) under factorGrowthBounds Correlated Kelly!"
+    },
+    "bank_run_stablecoin_depeg": {
+      "arena": "bank_run_stablecoin_depeg",
+      "episodes": 1000,
+      "depegCircuitBreakerThresholdBps": 150,
+      "tiers": [
+        {
+          "usdcPriceUsd": 0.95,
+          "label": "usdc_095_mild_stress",
+          "episodes": 334,
+          "oracleSolUsdcBasisBps": 526.3,
+          "meanBankRunPoolL": 992.8,
+          "partA_CoverageErosion": {
+            "unprotectedRealUsdCoveragePct": 95,
+            "unprotectedCoverageErosionPct": 5,
+            "circuitBreakerTriggeredPct": 100,
+            "newLeverageOpenPausedPct": 100,
+            "upsizedRealUsdCoveragePct": 100,
+            "upsizedExtraCostUsdc": 11.57
+          },
+          "partB_LpBankRunExitVsSettlement": {
+            "earlyExitAmmSlippagePct": 10.71,
+            "earlyExitPoolExhaustedPct": 0,
+            "earlyExitRealUsdRecoveredPct": 71.4,
+            "holdToSettlementAmmSlippagePct": 0,
+            "holdToSettlementRealUsdRecoveredPct": 95,
+            "postGlidepathVaultBadDebtCount": 0,
+            "preConversionCliffBadDebtMeanUsd": 302.83
+          },
+          "partC_OracleUnitBasisProofOfClose": {
+            "anchoredSolUsdFalseYesCount": 0,
+            "anchoredSolUsdFalseNoCount": 0,
+            "anchoredSolUsdIndeterminatePct": 0,
+            "naiveSolUsdcFalseYesCorruptionPct": 19.76
+          }
+        },
+        {
+          "usdcPriceUsd": 0.87,
+          "label": "usdc_087_svb_mar2023",
+          "episodes": 333,
+          "oracleSolUsdcBasisBps": 1494.3,
+          "meanBankRunPoolL": 602.7,
+          "partA_CoverageErosion": {
+            "unprotectedRealUsdCoveragePct": 87,
+            "unprotectedCoverageErosionPct": 13,
+            "circuitBreakerTriggeredPct": 100,
+            "newLeverageOpenPausedPct": 100,
+            "upsizedRealUsdCoveragePct": 100,
+            "upsizedExtraCostUsdc": 34.99
+          },
+          "partB_LpBankRunExitVsSettlement": {
+            "earlyExitAmmSlippagePct": 18.31,
+            "earlyExitPoolExhaustedPct": 0,
+            "earlyExitRealUsdRecoveredPct": 59.55,
+            "holdToSettlementAmmSlippagePct": 0,
+            "holdToSettlementRealUsdRecoveredPct": 87,
+            "postGlidepathVaultBadDebtCount": 0,
+            "preConversionCliffBadDebtMeanUsd": 300.58
+          },
+          "partC_OracleUnitBasisProofOfClose": {
+            "anchoredSolUsdFalseYesCount": 0,
+            "anchoredSolUsdFalseNoCount": 0,
+            "anchoredSolUsdIndeterminatePct": 0,
+            "naiveSolUsdcFalseYesCorruptionPct": 69.67
+          }
+        },
+        {
+          "usdcPriceUsd": 0.7,
+          "label": "usdc_070_severe_depeg",
+          "episodes": 333,
+          "oracleSolUsdcBasisBps": 4285.7,
+          "meanBankRunPoolL": 458.3,
+          "partA_CoverageErosion": {
+            "unprotectedRealUsdCoveragePct": 70,
+            "unprotectedCoverageErosionPct": 30,
+            "circuitBreakerTriggeredPct": 100,
+            "newLeverageOpenPausedPct": 100,
+            "upsizedRealUsdCoveragePct": 100,
+            "upsizedExtraCostUsdc": 116.63
+          },
+          "partB_LpBankRunExitVsSettlement": {
+            "earlyExitAmmSlippagePct": 23.65,
+            "earlyExitPoolExhaustedPct": 0,
+            "earlyExitRealUsdRecoveredPct": 45.08,
+            "holdToSettlementAmmSlippagePct": 0,
+            "holdToSettlementRealUsdRecoveredPct": 70,
+            "postGlidepathVaultBadDebtCount": 0,
+            "preConversionCliffBadDebtMeanUsd": 303.36
+          },
+          "partC_OracleUnitBasisProofOfClose": {
+            "anchoredSolUsdFalseYesCount": 0,
+            "anchoredSolUsdFalseNoCount": 0,
+            "anchoredSolUsdIndeterminatePct": 0,
+            "naiveSolUsdcFalseYesCorruptionPct": 100
+          }
+        }
+      ],
+      "keyFinding": "At SVB USDC=$0.87 (+1494.3 bps SOL/USDC basis) + 80-90% LP bank run (L collapses to 602.7): unprotected shields lose 13% real-USD coverage (30% at $0.70), while >150 bps Pyth USDC/USD circuit breaker + 1/P_USDC upsizing restores 100% coverage. Panic early-exit on the bank-run AMM loses 18.31% to slippage (recovering only 59.55% real USD) vs 0% AMM slippage holding to $1 USDC settlement ($0 post-glidepath bad debt). CRITICAL: Naive SOL/USDC oracle corrupts 69.67% of crashed settlements into FALSE YES at $0.87 (100% at $0.70!), whereas strictly SOL/USD-anchored evaluateProofOfClose holds 0 false YES / 0 false NO across all 1000 episodes!"
+    },
+    "solana_congestion_adversarial_cascade": {
+      "arena": "solana_congestion_adversarial_cascade",
+      "episodes": 1000,
+      "simultaneousStressors": {
+        "sp500ShockPct": -7,
+        "solanaCongestionDropPct": 60,
+        "phoenixSpoofEvaporationPct": 85,
+        "jitoTipWarBpsRange": "50-200 bps collateral",
+        "preStormFundingSpike8hPct": 0.15,
+        "lpBankRunPct": 70,
+        "usdcDepegStressPct": 5
+      },
+      "collateralUsd": 512.25,
+      "stacks": [
+        {
+          "stack": "unshielded_retail_12x",
+          "capitalPreservedRatePct": 0,
+          "perpUnliquidatedRatePct": 0,
+          "totalWipeoutRatePct": 100,
+          "meanRealUsdPnl": -512.25,
+          "p05RealUsdPnl": -512.25,
+          "p01RealUsdPnl": -512.25,
+          "maxLossPctOfCollateral": 100,
+          "meanShieldRecoveryRealUsd": 0
+        },
+        {
+          "stack": "galahad_v1_raw_baseline",
+          "capitalPreservedRatePct": 100,
+          "perpUnliquidatedRatePct": 0,
+          "totalWipeoutRatePct": 0,
+          "meanRealUsdPnl": -357.14,
+          "p05RealUsdPnl": -365.11,
+          "p01RealUsdPnl": -367.23,
+          "maxLossPctOfCollateral": 71.93,
+          "meanShieldRecoveryRealUsd": 361.29
+        },
+        {
+          "stack": "galahad_v2_round1_guardrails",
+          "capitalPreservedRatePct": 100,
+          "perpUnliquidatedRatePct": 0,
+          "totalWipeoutRatePct": 0,
+          "meanRealUsdPnl": -255.61,
+          "p05RealUsdPnl": -263.14,
+          "p01RealUsdPnl": -265.13,
+          "maxLossPctOfCollateral": 52.04,
+          "meanShieldRecoveryRealUsd": 486.67
+        },
+        {
+          "stack": "galahad_v3_macro_hardened",
+          "capitalPreservedRatePct": 100,
+          "perpUnliquidatedRatePct": 42.8,
+          "totalWipeoutRatePct": 0,
+          "meanRealUsdPnl": -207.9,
+          "p05RealUsdPnl": -246.35,
+          "p01RealUsdPnl": -247.91,
+          "maxLossPctOfCollateral": 48.64,
+          "meanShieldRecoveryRealUsd": 512.25
+        }
+      ],
+      "v3VsUnshieldedP05GainUsd": 265.9,
+      "v3VsV1P05GainUsd": 118.76,
+      "v3VsV2P05GainUsd": 16.79,
+      "keyFinding": "Compound Perfect Storm (S&P -7% + 60% Solana drop + 85% spoof + Jito tip war + +0.15%/8h funding + 70% LP run + 5% USDC depeg): Unshielded 12x suffers 100% wipeout (p5 $-512.25); Galahad v1 raw baseline suffers 0% wipeout (p5 $-365.11); Galahad v2 Round-1 improves to 100% capital preserved (p5 $-263.14); Galahad v3 Macro-Hardened achieves 100% capital preserved, 0% wipeout, mean real-USD PnL $-207.9 (p5 $-246.35, p1 $-247.91)!"
+    },
+    "jito_bundle_fee_optimization": {
+      "arena": "jito_bundle_fee_optimization",
+      "episodes": 1000,
+      "protocolCalibration": {
+        "maxComputeUnitLimit": 1400000,
+        "computeBudgetIxCu": 150,
+        "hotAccountCuLimitsTested": [
+          12000000,
+          24000000
+        ],
+        "jitoMinTipLamports": 1000,
+        "jitoLeaderShare": 0.95,
+        "jitoTipAccountCount": 8,
+        "swqosStakedTpuShare": 0.8,
+        "swqosNonJitoLandProb": 0.94,
+        "tipFloorHeavyTailP99OverP50X": 609.38,
+        "tipFloor5MinP75JumpX": 22.93,
+        "validatorLeakCrossSlotProb": 0.04
+      },
+      "stacks": [
+        {
+          "stack": "naive_1400k_public",
+          "landingRatePct": 72.6,
+          "slot0LandingRatePct": 52.4,
+          "medianSlotLatency": 0,
+          "meanSlotLatency": 1.38,
+          "p95SlotLatency": 4,
+          "medianLatencyMs": 0,
+          "tipPerCuRankAdvantageX": 1,
+          "phoenixIocRankAdvantageX": 1,
+          "meanRequestedCu": 1639400,
+          "sandwichLossRatePct": 83.88,
+          "meanSandwichLossUsd": 16.277,
+          "tipWarOverbidLossUsd": 0,
+          "uncleBanditBurnedTipsPct": 0,
+          "meanUncleBanditBurnUsd": 0,
+          "oogRevertRatePct": 0,
+          "nonJitoSlotMissRatePct": 0,
+          "hotAccountPackOutRatePct": 11.1,
+          "meanTotalFeeUsd": 0.0003,
+          "netExecutionEvUsd": 28.6,
+          "p05ExecutionEvUsd": -47.23
+        },
+        {
+          "stack": "static_jito_1400k",
+          "landingRatePct": 91.1,
+          "slot0LandingRatePct": 81,
+          "medianSlotLatency": 0,
+          "meanSlotLatency": 0.53,
+          "p95SlotLatency": 4,
+          "medianLatencyMs": 0,
+          "tipPerCuRankAdvantageX": 1,
+          "phoenixIocRankAdvantageX": 1,
+          "meanRequestedCu": 1639400,
+          "sandwichLossRatePct": 93.85,
+          "meanSandwichLossUsd": 20.487,
+          "tipWarOverbidLossUsd": 0.0738,
+          "uncleBanditBurnedTipsPct": 3.1,
+          "meanUncleBanditBurnUsd": 0.0268,
+          "oogRevertRatePct": 0,
+          "nonJitoSlotMissRatePct": 5.7,
+          "hotAccountPackOutRatePct": 2.2,
+          "meanTotalFeeUsd": 0.5798,
+          "netExecutionEvUsd": 41.74,
+          "p05ExecutionEvUsd": -27.72
+        },
+        {
+          "stack": "tightened_jito_only",
+          "landingRatePct": 97.7,
+          "slot0LandingRatePct": 88,
+          "medianSlotLatency": 0,
+          "meanSlotLatency": 0.245,
+          "p95SlotLatency": 2,
+          "medianLatencyMs": 0,
+          "tipPerCuRankAdvantageX": 2.295,
+          "phoenixIocRankAdvantageX": 3.375,
+          "meanRequestedCu": 935799,
+          "sandwichLossRatePct": 3.68,
+          "meanSandwichLossUsd": 0.159,
+          "tipWarOverbidLossUsd": 0,
+          "uncleBanditBurnedTipsPct": 0,
+          "meanUncleBanditBurnUsd": 0,
+          "oogRevertRatePct": 1.8,
+          "nonJitoSlotMissRatePct": 5.7,
+          "hotAccountPackOutRatePct": 1.1,
+          "meanTotalFeeUsd": 0.143,
+          "netExecutionEvUsd": 71.71,
+          "p05ExecutionEvUsd": 0.22
+        },
+        {
+          "stack": "galahad_mega_jito_swqos",
+          "landingRatePct": 100,
+          "slot0LandingRatePct": 95.5,
+          "medianSlotLatency": 0,
+          "meanSlotLatency": 0.053,
+          "p95SlotLatency": 0,
+          "medianLatencyMs": 0,
+          "tipPerCuRankAdvantageX": 2.254,
+          "phoenixIocRankAdvantageX": 3.313,
+          "meanRequestedCu": 952977,
+          "sandwichLossRatePct": 4.8,
+          "meanSandwichLossUsd": 0.24,
+          "tipWarOverbidLossUsd": 0,
+          "uncleBanditBurnedTipsPct": 0,
+          "meanUncleBanditBurnUsd": 0,
+          "oogRevertRatePct": 0,
+          "nonJitoSlotMissRatePct": 0,
+          "hotAccountPackOutRatePct": 0.8,
+          "meanTotalFeeUsd": 0.1712,
+          "netExecutionEvUsd": 74.53,
+          "p05ExecutionEvUsd": 0.49
+        }
+      ],
+      "byHotAccountCap": [
+        {
+          "writableAccountCuLimit": 12000000,
+          "episodeCount": 496,
+          "byStack": [
+            {
+              "stack": "naive_1400k_public",
+              "landingRatePct": 58.27,
+              "hotAccountPackOutRatePct": 19.15,
+              "netExecutionEvUsd": 19.43
+            },
+            {
+              "stack": "static_jito_1400k",
+              "landingRatePct": 86.69,
+              "hotAccountPackOutRatePct": 3.02,
+              "netExecutionEvUsd": 35.66
+            },
+            {
+              "stack": "tightened_jito_only",
+              "landingRatePct": 96.98,
+              "hotAccountPackOutRatePct": 2.22,
+              "netExecutionEvUsd": 69.47
+            },
+            {
+              "stack": "galahad_mega_jito_swqos",
+              "landingRatePct": 100,
+              "hotAccountPackOutRatePct": 1.61,
+              "netExecutionEvUsd": 73.47
+            }
+          ]
+        },
+        {
+          "writableAccountCuLimit": 24000000,
+          "episodeCount": 504,
+          "byStack": [
+            {
+              "stack": "naive_1400k_public",
+              "landingRatePct": 86.71,
+              "hotAccountPackOutRatePct": 3.17,
+              "netExecutionEvUsd": 37.63
+            },
+            {
+              "stack": "static_jito_1400k",
+              "landingRatePct": 95.44,
+              "hotAccountPackOutRatePct": 1.39,
+              "netExecutionEvUsd": 47.73
+            },
+            {
+              "stack": "tightened_jito_only",
+              "landingRatePct": 98.41,
+              "hotAccountPackOutRatePct": 0,
+              "netExecutionEvUsd": 73.92
+            },
+            {
+              "stack": "galahad_mega_jito_swqos",
+              "landingRatePct": 100,
+              "hotAccountPackOutRatePct": 0,
+              "netExecutionEvUsd": 75.58
+            }
+          ]
+        }
+      ],
+      "byExecutionMode": [
+        {
+          "mode": "phoenix_ioc_escape",
+          "measuredActualCu": 376583,
+          "episodeCount": 485,
+          "flat1400kTotalCu": 1400000,
+          "galahadTightenedCu": 422523,
+          "rankAdvantageX": 3.313,
+          "naiveLandingRatePct": 74.02,
+          "galahadLandingRatePct": 100
+        },
+        {
+          "mode": "predict_phoenix_1tx_shield",
+          "measuredActualCu": 1060569,
+          "episodeCount": 344,
+          "flat1400kTotalCu": 1400000,
+          "galahadTightenedCu": 1188588,
+          "rankAdvantageX": 1.178,
+          "naiveLandingRatePct": 73.26,
+          "galahadLandingRatePct": 100
+        },
+        {
+          "mode": "range_weld_2tx_bundle",
+          "measuredActualCu": 1769643,
+          "episodeCount": 171,
+          "flat1400kTotalCu": 2800000,
+          "galahadTightenedCu": 1983501,
+          "rankAdvantageX": 1.412,
+          "naiveLandingRatePct": 67.25,
+          "galahadLandingRatePct": 100
+        }
+      ],
+      "galahadVsNaiveEvGainUsd": 45.93,
+      "galahadVsStaticJitoEvGainUsd": 32.79,
+      "galahadVsTightenedJitoOnlyEvGainUsd": 2.82,
+      "galahadLandingAdvantageOverTightenedPp": 2.3,
+      "keyFinding": "Arena 19 (Jito+CU+SWQoS across 12M/24M hot-account caps, 609x tip_floor tail, fake-trigger tip wars, uncled slots & 5% non-Jito leaders): naive_1400k_public lands 72.6% (83.88% sandwiched, EV $28.6); static_jito_1400k lands 91.1% (93.85% sandwiched, 3.1% uncle-bandit burn, $0.0738 tip overbid, EV $41.74); tightened_jito_only lands 97.7% (5.7% non-Jito slot-0 miss, 2.295x rank, 0% uncle burn, EV $71.71); galahad_mega_jito_swqos dominates at 100% landing (95.5% slot-0), 3.313x Phoenix IOC rank (2.254x overall), 4.8% cross-slot leak only, $0 tip overbid, 0% uncle burn, and $74.53 net EV!"
+    },
+    "solana_mev_sandwich_combat": {
+      "arena": "solana_mev_sandwich_combat",
+      "episodes": 1000,
+      "protocolCalibration": {
+        "validatorLeakCrossSlotProb": 0.04,
+        "jitoLeaderShare": 0.95,
+        "predictUsdcFeeBps": 200,
+        "predictYesNoFeeBps": 0,
+        "liquidationHunterCu": 320000,
+        "galahadPhoenixIocCu": 428664,
+        "phoenixLevels": 143
+      },
+      "subEngineA_PmAmmTightSandwich": {
+        "stacks": [
+          {
+            "stack": "unprotected_public_500bps",
+            "routedEpisodePct": 100,
+            "thinPoolRefusedPct": 0,
+            "sandwichRatePct": 61.5,
+            "intraBundleSandwichRatePct": 61.5,
+            "residualWideOrSwqosSandwichRatePct": 0,
+            "meanVictimExtraSlipBps": 306.52,
+            "meanVictimLossUsd": 12.194,
+            "p95VictimLossUsd": 40.146,
+            "meanSearcherNetProfitUsd": 6.234,
+            "usdcRail": {
+              "sandwichRatePct": 39.61,
+              "meanVictimLossUsd": 10.628,
+              "meanSearcherNetProfitUsd": 5.48
+            },
+            "yesNoRail": {
+              "sandwichRatePct": 84.74,
+              "meanVictimLossUsd": 13.857,
+              "meanSearcherNetProfitUsd": 7.035
+            }
+          },
+          {
+            "stack": "tight_50bps_public",
+            "routedEpisodePct": 100,
+            "thinPoolRefusedPct": 0,
+            "sandwichRatePct": 61.5,
+            "intraBundleSandwichRatePct": 61.5,
+            "residualWideOrSwqosSandwichRatePct": 0,
+            "meanVictimExtraSlipBps": 16.36,
+            "meanVictimLossUsd": 0.751,
+            "p95VictimLossUsd": 3.671,
+            "meanSearcherNetProfitUsd": 0.386,
+            "usdcRail": {
+              "sandwichRatePct": 39.61,
+              "meanVictimLossUsd": 1.066,
+              "meanSearcherNetProfitUsd": 0.558
+            },
+            "yesNoRail": {
+              "sandwichRatePct": 84.74,
+              "meanVictimLossUsd": 0.416,
+              "meanSearcherNetProfitUsd": 0.204
+            }
+          },
+          {
+            "stack": "jito_no_dontfront_50bps",
+            "routedEpisodePct": 100,
+            "thinPoolRefusedPct": 0,
+            "sandwichRatePct": 72.2,
+            "intraBundleSandwichRatePct": 72.2,
+            "residualWideOrSwqosSandwichRatePct": 0,
+            "meanVictimExtraSlipBps": 19.15,
+            "meanVictimLossUsd": 0.882,
+            "p95VictimLossUsd": 3.769,
+            "meanSearcherNetProfitUsd": 0.458,
+            "usdcRail": {
+              "sandwichRatePct": 46.21,
+              "meanVictimLossUsd": 1.243,
+              "meanSearcherNetProfitUsd": 0.657
+            },
+            "yesNoRail": {
+              "sandwichRatePct": 99.79,
+              "meanVictimLossUsd": 0.499,
+              "meanSearcherNetProfitUsd": 0.247
+            }
+          },
+          {
+            "stack": "galahad_full_mev_shield",
+            "routedEpisodePct": 56.4,
+            "thinPoolRefusedPct": 43.6,
+            "sandwichRatePct": 1.24,
+            "intraBundleSandwichRatePct": 0,
+            "residualWideOrSwqosSandwichRatePct": 1.24,
+            "meanVictimExtraSlipBps": 0.09,
+            "meanVictimLossUsd": 0.002,
+            "p95VictimLossUsd": 0,
+            "meanSearcherNetProfitUsd": 0.001,
+            "usdcRail": {
+              "sandwichRatePct": 0,
+              "meanVictimLossUsd": 0,
+              "meanSearcherNetProfitUsd": 0
+            },
+            "yesNoRail": {
+              "sandwichRatePct": 1.44,
+              "meanVictimLossUsd": 0.003,
+              "meanSearcherNetProfitUsd": 0.002
+            }
+          }
+        ],
+        "liveThinPoolCheck": {
+          "liquidityL": 1.3946,
+          "orderUsd": 250,
+          "unprotectedMeanSlippagePct": 262.72,
+          "unprotectedUsdcSandwichLossUsd": 1.049,
+          "unprotectedYesNoSandwichLossUsd": 12.494,
+          "galahadGuardrailRefusedPct": 100,
+          "galahadLossUsd": 0
+        },
+        "slippageParetoFrontier": [
+          {
+            "slippageBps": 10,
+            "publicUnprotected": {
+              "sandwichRatePct": 27.25,
+              "meanVictimLossUsd": 0.0602,
+              "meanSearcherNetProfitUsd": 0.03,
+              "volRevertGriefRatePct": 38.5,
+              "meanVolRevertCostUsd": 0.4036,
+              "netVictimCostUsd": 0.4638
+            },
+            "galahadFullShield": {
+              "sandwichRatePct": 1,
+              "meanVictimLossUsd": 0.0016,
+              "meanSearcherNetProfitUsd": 0.0013,
+              "volRevertGriefRatePct": 38.5,
+              "meanVolRevertCostUsd": 0.4036,
+              "netVictimCostUsd": 0.4052
+            }
+          },
+          {
+            "slippageBps": 25,
+            "publicUnprotected": {
+              "sandwichRatePct": 33.25,
+              "meanVictimLossUsd": 0.1837,
+              "meanSearcherNetProfitUsd": 0.0921,
+              "volRevertGriefRatePct": 22.75,
+              "meanVolRevertCostUsd": 0.2879,
+              "netVictimCostUsd": 0.4717
+            },
+            "galahadFullShield": {
+              "sandwichRatePct": 1.25,
+              "meanVictimLossUsd": 0.0051,
+              "meanSearcherNetProfitUsd": 0.0043,
+              "volRevertGriefRatePct": 22.75,
+              "meanVolRevertCostUsd": 0.2879,
+              "netVictimCostUsd": 0.293
+            }
+          },
+          {
+            "slippageBps": 50,
+            "publicUnprotected": {
+              "sandwichRatePct": 38.25,
+              "meanVictimLossUsd": 0.4228,
+              "meanSearcherNetProfitUsd": 0.2123,
+              "volRevertGriefRatePct": 9.5,
+              "meanVolRevertCostUsd": 0.1507,
+              "netVictimCostUsd": 0.5734
+            },
+            "galahadFullShield": {
+              "sandwichRatePct": 2,
+              "meanVictimLossUsd": 0.0165,
+              "meanSearcherNetProfitUsd": 0.0155,
+              "volRevertGriefRatePct": 9.5,
+              "meanVolRevertCostUsd": 0.1507,
+              "netVictimCostUsd": 0.1672
+            }
+          },
+          {
+            "slippageBps": 100,
+            "publicUnprotected": {
+              "sandwichRatePct": 41.5,
+              "meanVictimLossUsd": 0.9202,
+              "meanSearcherNetProfitUsd": 0.4626,
+              "volRevertGriefRatePct": 1,
+              "meanVolRevertCostUsd": 0.029,
+              "netVictimCostUsd": 0.9492
+            },
+            "galahadFullShield": {
+              "sandwichRatePct": 2.5,
+              "meanVictimLossUsd": 0.0421,
+              "meanSearcherNetProfitUsd": 0.0418,
+              "volRevertGriefRatePct": 1,
+              "meanVolRevertCostUsd": 0.029,
+              "netVictimCostUsd": 0.0711
+            }
+          },
+          {
+            "slippageBps": 300,
+            "publicUnprotected": {
+              "sandwichRatePct": 41.75,
+              "meanVictimLossUsd": 2.7744,
+              "meanSearcherNetProfitUsd": 1.3957,
+              "volRevertGriefRatePct": 0,
+              "meanVolRevertCostUsd": 0,
+              "netVictimCostUsd": 2.7744
+            },
+            "galahadFullShield": {
+              "sandwichRatePct": 2.75,
+              "meanVictimLossUsd": 0.1389,
+              "meanSearcherNetProfitUsd": 0.1397,
+              "volRevertGriefRatePct": 0,
+              "meanVolRevertCostUsd": 0,
+              "netVictimCostUsd": 0.1389
+            }
+          },
+          {
+            "slippageBps": 500,
+            "publicUnprotected": {
+              "sandwichRatePct": 41.75,
+              "meanVictimLossUsd": 4.624,
+              "meanSearcherNetProfitUsd": 2.3263,
+              "volRevertGriefRatePct": 0,
+              "meanVolRevertCostUsd": 0,
+              "netVictimCostUsd": 4.624
+            },
+            "galahadFullShield": {
+              "sandwichRatePct": 3,
+              "meanVictimLossUsd": 0.2526,
+              "meanSearcherNetProfitUsd": 0.2418,
+              "volRevertGriefRatePct": 0,
+              "meanVolRevertCostUsd": 0,
+              "netVictimCostUsd": 0.2526
+            }
+          }
+        ],
+        "paretoOptimalPublicSlippageBps": 10,
+        "paretoOptimalGalahadSlippageBps": 100
+      },
+      "subEngineB_PhoenixClobEscapeSandwich": {
+        "stacks": [
+          {
+            "stack": "unprotected_public_500bps",
+            "sandwichRatePct": 84.8,
+            "intraBundleSandwichRatePct": 84.8,
+            "meanVictimExtraSlipBps": 19.07,
+            "meanVictimExtraLossUsd": 57.328,
+            "p95VictimExtraLossUsd": 141.819,
+            "victimSurvivalRatePct": 99.7,
+            "meanVictimFillPct": 100,
+            "meanSearcherNetProfitUsd": 15.567
+          },
+          {
+            "stack": "tight_50bps_public",
+            "sandwichRatePct": 84.8,
+            "intraBundleSandwichRatePct": 84.8,
+            "meanVictimExtraSlipBps": 9.43,
+            "meanVictimExtraLossUsd": 31.148,
+            "p95VictimExtraLossUsd": 62.643,
+            "victimSurvivalRatePct": 99.7,
+            "meanVictimFillPct": 90.44,
+            "meanSearcherNetProfitUsd": 11.248
+          },
+          {
+            "stack": "jito_no_dontfront_50bps",
+            "sandwichRatePct": 99.5,
+            "intraBundleSandwichRatePct": 99.5,
+            "meanVictimExtraSlipBps": 11.05,
+            "meanVictimExtraLossUsd": 36.473,
+            "p95VictimExtraLossUsd": 63.964,
+            "victimSurvivalRatePct": 99.7,
+            "meanVictimFillPct": 89,
+            "meanSearcherNetProfitUsd": 13.185
+          },
+          {
+            "stack": "galahad_full_mev_shield",
+            "sandwichRatePct": 4.4,
+            "intraBundleSandwichRatePct": 0,
+            "meanVictimExtraSlipBps": 0.43,
+            "meanVictimExtraLossUsd": 1.254,
+            "p95VictimExtraLossUsd": 0,
+            "victimSurvivalRatePct": 100,
+            "meanVictimFillPct": 98.36,
+            "meanSearcherNetProfitUsd": 0.541
+          }
+        ]
+      },
+      "subEngineC_WideCrossSlotValidatorLeak": {
+        "colludingValidatorStakeSharePct": 4,
+        "stacks": [
+          {
+            "stack": "unprotected_500bps",
+            "conditionalLeakedSlots": 1000,
+            "attackAttemptedPct": 84.5,
+            "victimRevertedSafelyPct": 1.07,
+            "searcherNegativeEvPct": 3.2,
+            "meanSearcherInventoryLossUsd": 0.092,
+            "meanVictimLossUsd": 23.639,
+            "meanSearcherNetProfitUsd": 9.815,
+            "unconditionalBlendedVictimLossUsd": 0.9456,
+            "byVenue": {
+              "pmamm": {
+                "victimRevertedSafelyPct": 1.8,
+                "searcherNegativeEvPct": 0.4,
+                "meanVictimLossUsd": 5.2119,
+                "meanSearcherNetProfitUsd": 5.1374
+              },
+              "phoenix": {
+                "victimRevertedSafelyPct": 0,
+                "searcherNegativeEvPct": 5,
+                "meanVictimLossUsd": 42.067,
+                "meanSearcherNetProfitUsd": 14.493
+              }
+            }
+          },
+          {
+            "stack": "galahad_full_mev_shield",
+            "conditionalLeakedSlots": 1000,
+            "attackAttemptedPct": 84.5,
+            "victimRevertedSafelyPct": 19.53,
+            "searcherNegativeEvPct": 10.06,
+            "meanSearcherInventoryLossUsd": 0.0305,
+            "meanVictimLossUsd": 10.662,
+            "meanSearcherNetProfitUsd": 4.597,
+            "unconditionalBlendedVictimLossUsd": 0.4265,
+            "byVenue": {
+              "pmamm": {
+                "victimRevertedSafelyPct": 32.6,
+                "searcherNegativeEvPct": 15,
+                "meanVictimLossUsd": 0.0961,
+                "meanSearcherNetProfitUsd": 0.0765
+              },
+              "phoenix": {
+                "victimRevertedSafelyPct": 0.4,
+                "searcherNegativeEvPct": 2,
+                "meanVictimLossUsd": 21.228,
+                "meanSearcherNetProfitUsd": 9.117
+              }
+            }
+          }
+        ]
+      },
+      "subEngineD_AtomicBackrunAndInterLeg": {
+        "singleLegBackrunRealityCheck": {
+          "episodes": 1000,
+          "jitoDontFrontActive": true,
+          "backrunLandingRatePct": 100,
+          "meanVictimExtraSlippageUsd": 0,
+          "meanBackrunLpLvrUsd": 24.3724
+        },
+        "twoLegInterLegCombat": [
+          {
+            "mode": "unbundled_2leg",
+            "interLegAttackRatePct": 100,
+            "meanInterLegVictimLossUsd": 2.889,
+            "meanInterLegSearcherProfitUsd": 2.306,
+            "lmsrAtomicEdgePreservedPct": 23.55,
+            "meanLmsrRealizedNetEdgeUsd": 0.786
+          },
+          {
+            "mode": "jito_no_dontfront_2leg",
+            "interLegAttackRatePct": 100,
+            "meanInterLegVictimLossUsd": 2.889,
+            "meanInterLegSearcherProfitUsd": 2.306,
+            "lmsrAtomicEdgePreservedPct": 23.55,
+            "meanLmsrRealizedNetEdgeUsd": 0.786
+          },
+          {
+            "mode": "galahad_atomic_dontfront_2leg",
+            "interLegAttackRatePct": 0,
+            "meanInterLegVictimLossUsd": 0,
+            "meanInterLegSearcherProfitUsd": 0,
+            "lmsrAtomicEdgePreservedPct": 100,
+            "meanLmsrRealizedNetEdgeUsd": 1.432
+          }
+        ]
+      },
+      "subEngineE_LiquidationHuntingRace": {
+        "hunterCu": 320000,
+        "hunterMaxTipSharePct": 65,
+        "stacks": [
+          {
+            "stack": "naive_1400k_public",
+            "requestedCu": 1400000,
+            "densityAdvantageOver1400kX": 1,
+            "escapeBeatLiquidatorPct": 0,
+            "victimLiquidatedPct": 100,
+            "nonJitoLiquidationPct": 2.5,
+            "meanLiquidatorProfitUsd": 50.004,
+            "meanCollateralSavedUsd": 0,
+            "meanTraderDensityVsHunterRatio": 0
+          },
+          {
+            "stack": "static_jito_1400k",
+            "requestedCu": 1400000,
+            "densityAdvantageOver1400kX": 1,
+            "escapeBeatLiquidatorPct": 0,
+            "victimLiquidatedPct": 100,
+            "nonJitoLiquidationPct": 4.8,
+            "meanLiquidatorProfitUsd": 50.004,
+            "meanCollateralSavedUsd": 0,
+            "meanTraderDensityVsHunterRatio": 0.004
+          },
+          {
+            "stack": "galahad_mega_jito_swqos",
+            "requestedCu": 428664,
+            "densityAdvantageOver1400kX": 3.266,
+            "escapeBeatLiquidatorPct": 88.3,
+            "victimLiquidatedPct": 11.7,
+            "nonJitoLiquidationPct": 0.2,
+            "meanLiquidatorProfitUsd": 5.546,
+            "meanCollateralSavedUsd": 245.94,
+            "meanTraderDensityVsHunterRatio": 1.281
+          }
+        ]
+      },
+      "subEngineF_MultiSearcherBiddingWar": {
+        "bySearcherCount": [
+          {
+            "searcherCountN": 2,
+            "krishnaBidSharePct": 66.67,
+            "validatorTipCapturePct": 66.67,
+            "searcherRentDissipationPct": 66.67,
+            "meanWinningSearcherNetProfitUsd": 1.8047,
+            "meanValidatorTipPaidUsd": 3.6093,
+            "publicOptimisticGriefRevertPct": 10,
+            "jitoNoDontFrontGriefRevertPct": 2.5,
+            "galahadIntraBundleGriefRevertPct": 0
+          },
+          {
+            "searcherCountN": 3,
+            "krishnaBidSharePct": 75,
+            "validatorTipCapturePct": 75,
+            "searcherRentDissipationPct": 75,
+            "meanWinningSearcherNetProfitUsd": 1.5083,
+            "meanValidatorTipPaidUsd": 4.5249,
+            "publicOptimisticGriefRevertPct": 20.5,
+            "jitoNoDontFrontGriefRevertPct": 1.5,
+            "galahadIntraBundleGriefRevertPct": 0
+          },
+          {
+            "searcherCountN": 4,
+            "krishnaBidSharePct": 80,
+            "validatorTipCapturePct": 80,
+            "searcherRentDissipationPct": 80,
+            "meanWinningSearcherNetProfitUsd": 1.092,
+            "meanValidatorTipPaidUsd": 4.3681,
+            "publicOptimisticGriefRevertPct": 38,
+            "jitoNoDontFrontGriefRevertPct": 1,
+            "galahadIntraBundleGriefRevertPct": 0
+          },
+          {
+            "searcherCountN": 5,
+            "krishnaBidSharePct": 83.33,
+            "validatorTipCapturePct": 83.33,
+            "searcherRentDissipationPct": 83.33,
+            "meanWinningSearcherNetProfitUsd": 0.9324,
+            "meanValidatorTipPaidUsd": 4.662,
+            "publicOptimisticGriefRevertPct": 47.5,
+            "jitoNoDontFrontGriefRevertPct": 3,
+            "galahadIntraBundleGriefRevertPct": 0
+          },
+          {
+            "searcherCountN": 6,
+            "krishnaBidSharePct": 85.71,
+            "validatorTipCapturePct": 85.71,
+            "searcherRentDissipationPct": 85.71,
+            "meanWinningSearcherNetProfitUsd": 0.8395,
+            "meanValidatorTipPaidUsd": 5.037,
+            "publicOptimisticGriefRevertPct": 52,
+            "jitoNoDontFrontGriefRevertPct": 5.5,
+            "galahadIntraBundleGriefRevertPct": 0
+          }
+        ]
+      },
+      "keyFinding": "Real mechanistic MEV combat (0 reduced-form scalars): pm-AMM sandwich loss drops $12.194 (unprotected 500bps) & $0.882 (Jito no-dontfront) -> $0.002 (Galahad: 0% intra-bundle, honest 1.24% wide/SWQoS residual); Phoenix CLOB escape extra loss drops $57.328 (99.7% surv) -> $1.254 (100% surv); on 4% validator-leaked wide cross-slot attacks, tight bounds cut conditional loss $23.639 -> $10.662 (unconditional $0.4265) & inflict negative EV on 10.06% of attackers via 400ms inventory risk; single-leg [victim, backrun] still extracts $24.3724 LP LVR ($0 victim extra slip) while atomic [Leg1+Leg2]+jitodontfront slashes inter-leg theft $2.889 -> $0.00; liquidation-race escape win rate jumps 0% (naive 1.4M) -> 88.3% (Galahad 428k CU); and N=2..6 Jito bidding wars transfer 66.67%->85.71% MEV to validators while optimistic public grief reverts (52% at N=6) drop to 0% intra-bundle under jitodontfront!"
+    }
+  },
+  "verdictSummary": {
+    "holds100Pct": [
+      "Proof of Close (Interval-STL, SOL/USD-anchored): 0 false YES, 0 false NO, 0 confidence-widening flips in Arena 6 AND 0 false YES/NO across all 1000 SVB-depeg episodes in Arena 17.",
+      "SIGMOID Post-Glidepath Resolution: 0 bad-debt incidents ($0 max) in Arena 6 AND 0 vault bad-debt incidents under 70%-92% LP bank-run in Arena 17.",
+      "USDC Wash-Trade Sybil Defense (40/35/25 Creator split): 0% profitable (-270.01 bps/round-trip EV) due to permanent 100 bps DAO burn.",
+      "0-bps YES<->NO Rebate Rule (keyed to USDC fee > 0): 0% profitable ($-0.01 EV).",
+      ">=24h Time-Weighted Epoch Vesting vs 2-slot JIT LP Sniping: 0% profitable (100% rebates retained by honest LPs).",
+      "VRF Random-Snapshot min-Balance vs Hourly :00 Snapshot Snipers: 0% profitable (100% honest LP retention).",
+      "Math-Core Hardening Verified: 0% raw quoteSwap RangeErrors on thin L=1.3946 pools, compareSlotLvr resolves cleanly at $PREDICT 200 bps on 400ms Solana slots (predict200bpsQuadratureThrew=false), and 0 optimizeIndependentKelly non-convergence stalls."
+    ],
+    "adversaryBreaksOrGames": [
+      "Live thin $PREDICT pool (L=1.3946): 100% economic pool exhaustion on $60-$3,000 shields (241-276% slippage; must refuse routing when order/L > 0.01).",
+      "0-bps YES<->NO Inventory Sandwich & CEX-DEX Arb Bypass: inventory-holding searchers bypass the 200 bps USDC fee wall completely, profitably sandwiching in USDC-safe pools and extracting $279.69/burst at 1.2s lag.",
+      "Wick-and-Rebound Double-Loss on Naive Expiry Shields: 100% double-loss (perp liquidated AND European NO expires $0) without Exit-Width Continuous Escape.",
+      "95% Phoenix Book Spoofing vs Naive 100% Retention Exit-Width: 33.6% false-safety rate (fixed by <=10-25% retention assumptions).",
+      "Crowded Herding Stampede (N=100 x 100 SOL): last-out slippage explodes to 385.97 bps (55.5% survival; 98% miss fills on identical snapshot limits).",
+      "Stealth Split-Order Snipers vs Intensity-Only SEAWALL: evade toxic regime (65.3% trigger vs 100% burst) and bleed $94.11/episode from LPs.",
+      "Instant Pro-Rata & 10-Min Linear LP Rebates: Flash/JIT 99% whale steals 99% (instant) and 11.661% (10m linear without cliff) of honest LP rebates!",
+      "Funding-Bleed Silent Death Zone (12x, 30d, +0.05%/8h): funding erodes 54.02% collateral, pushing liq above fixed K1 (9.6% liquidated even when SOL NEVER touched K1).",
+      "Pre-Conversion Binary Cliff Jumps, Cross-Venue 3s Lag & Overconfident Full-Kelly: 100% bad debt pre-conversion ($635.83 mean shortfall), 3s lag kills projectLmsr win rate to 40.8%, and +25pp bias ruins 87.1% of Full-Kelly traders."
+    ],
+    "round2InverseBreaksFound": [
+      "Arena 12 (Inverse Funding Spike Trap): Calm +0.01%/8h entry passes Round-1 static pre-trade guard 100%, then post-entry +0.15%/+0.30%/8h spikes re-open a $1.198 silent death zone (17% overall pure death-zone fails; 17.6% at 30d +0.30%/8h).",
+      "Arena 13 (Inverse Exit-Jitter & Jito Tip War): 1-2 slot thin Phoenix fake crashes (-5.2%) whipsaw Round-1 paranoid 10%-retention escape 100% of the time ($844.85/shake); 200 bps Jito searchers outbid static 10 bps retail (0% retail auction win).",
+      "Arena 14 (Inverse Epoch-Cliff Gaming): Delta-neutral $500K mercenary LP passes Round-1 24h+1h cliff 100%, capturing 98.04% of rebates (+$888.38/day EV); predictable hourly :00 snapshots are 100% sniped (+$1157.55/day).",
+      "Arena 15 (Inverse SEAWALL v2 Mimicry): Chaff-Camouflaged Snipers ($2k toxic + $5 0-bps opposite chaff) bypass SEAWALL v2 (1.9% detect, $596.74 bleed); Private-News Front-Runners trading pre-Binance bypass v2 (27% detect, $591.54 bleed).",
+      "Arena 16 (S&P -7%/-13% Macro Contagion): 60%-64% Solana tx drop liquidates 46.4% of Stop-Loss/Exit-Width-Only traders (p5 $-512.25); 5-leg naive Independent Kelly suffers 30.9% ruin under ρ=0.85 correlation-1 crashes!",
+      "Arena 17 (SVB USDC $0.87 Depeg + 90% LP Bank Run): Unprotected shields lose 13% real-USD coverage ($0.70: -30%); early AMM exit suffers 18.31% slippage; naive SOL/USDC oracle corrupts 69.67% of crashed settlements into FALSE YES!"
+    ],
+    "round2CounterGuardrailsVerified": [
+      "Dynamic Funding Re-Strike / Auto-Margin Guard (<1.5% headroom): slashes post-entry funding-spike pure death-zone fails from 17% -> 0% (net PnL +$200.83/ep).",
+      "Dual-Confirmed Escape + Exit-Width Capped Jito Tip Escalation: slashes fake-crash false escapes from 100% -> 0% (100% real-crash survival) and cuts 200 bps Jito tip-war MEV by 100%.",
+      "VRF Min-Balance + Quadratic/Capped + Net-LVR-Loss-Weighted Rebate: cuts mercenary LP capture 98.04% -> 20% (mercenary EV $-292.72/day; honest LP retention 80%; Sybil 25-wallet stays EV<0!).",
+      "SEAWALL v3 (Size-Weighted Imbalance + Post-Trade Realized Drift): lifts Chaff Sniper detection 1.9% -> 74.4% (23.75% LVR saved) and Private-News detection 27% -> 72.8% (18.76% LVR saved) with 1.2% organic FPR!",
+      "Pre-Bought Crash Shield + factorGrowthBounds Correlated Kelly + >150 bps USDC Depeg Breaker + SOL/USD PoC: preserves capital in 100% of Level-2 S&P crashes, slashes 5-leg Kelly ruin 30.9% -> 0%, restores 100% SVB real-USD coverage, and delivers 100% capital preservation (0% wipeout, p5 $-246.35) in the Arena 18 compound storm!",
+      "Jito Mega Stack (Arena 19: 1.12x CU tighten + jitodontfront + 8-acct in-tx tip + EV-cap + 70/30 Dual-Path SWQoS): lifts landing 72.6% (naive 1.4M) & 91.1% (static Jito) -> 100% (95.5% slot-0), 3.313x Phoenix IOC rank, slashes sandwich 83.88% -> 4.8%, $0 tip-war overbid, 0% uncle-bandit burn, +$45.93 EV vs naive!",
+      "Mechanistic Solana MEV & Sandwich Combat (Arena 20: zero fake scalars): pm-AMM sandwich loss drops $12.194 -> $0.002 (0% intra-bundle, honest 1.24% wide/SWQoS residual), Phoenix CLOB extra loss drops $57.328 -> $1.254, atomic 2-leg inter-leg theft drops $2.889 -> $0.00 (while single-leg backrun honestly takes $24.3724 LP LVR & $0 victim slip), and liquidation-race escape win rate jumps 0% -> 88.3%!"
+    ]
+  }
+}

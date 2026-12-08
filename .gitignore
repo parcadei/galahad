@@ -1,0 +1,32 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+
+# Caches, virtualenvs & Python artifacts
+.cache/
+.venv/
+packages/math-core/.cache/
+packages/math-core/.venv/
+__pycache__/
+*.pyc
+
+# Lean 4 Lake build cache
+lean/.lake/
+
+# Local tooling, internal research docs, QA scripts, reports & deployment metadata
+docs/
+apps/web/scripts/
+.tldr/
+.tldr-next/
+.claude/
+apps/web/.claude/
+apps/web/.tldr/
+reports/
+.vercel/
+
+# OS, logs & local environment secrets
+.DS_Store
+*.log
+.env
+.env.local
+.env.*.local

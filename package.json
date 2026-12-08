@@ -1,0 +1,27 @@
+{
+  "name": "galahad",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "npm --prefix packages/math-core run build && npm --prefix packages/solana-bus run build && npm --prefix packages/adversarial-sim run build && npm --prefix apps/web run build",
+    "build:vercel": "npm --prefix packages/math-core run build && npm --prefix packages/solana-bus run build && npm --prefix apps/web run build",
+    "test": "npm --prefix packages/math-core test && npm --prefix packages/solana-bus test && npm --prefix packages/adversarial-sim test",
+    "typecheck": "npm --prefix packages/math-core run build && npm --prefix packages/solana-bus run build && npm --prefix packages/adversarial-sim run typecheck && npm --prefix apps/web run typecheck && ./packages/solana-bus/node_modules/.bin/tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --verbatimModuleSyntax --skipLibCheck --typeRoots packages/solana-bus/node_modules/@types --types node api/handler.ts",
+    "dev:bus": "npm --prefix packages/solana-bus start",
+    "dev:web": "npm --prefix apps/web run dev"
+  },
+  "dependencies": {
+    "@pm-amm/sdk": "0.2.0",
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.98.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  }
+}

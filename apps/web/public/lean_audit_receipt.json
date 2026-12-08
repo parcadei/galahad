@@ -1,0 +1,420 @@
+{
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "compiledAtUtc": "2026-12-08T15:36:57Z",
+  "warningAsError": true,
+  "zeroSorry": true,
+  "zeroCustomAxioms": true,
+  "zeroNativeDecide": true,
+  "theoremCount": 41,
+  "theorems": [
+    {
+      "name": "range_weld_payoff_identity",
+      "module": "GalahadCore.RangeWeld",
+      "statementSummary": "For K1 < K2 and any S : Int, yesPayoff K1 S + noPayoff K2 S = 1 + bandPayoff K1 K2 S.",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "farkas_dual_infeasibility_sound",
+      "module": "GalahadCore.RangeWeld",
+      "statementSummary": "Nonnegative dual y with A^T y <= c and y . floor > budget certifies no nonnegative portfolio x satisfies A x >= floor within budget.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "range_weld_dominates_cash",
+      "module": "GalahadCore.RangeWeld",
+      "statementSummary": "When costYes + costNo < scale and q > 0, welded YES(K1)+NO(K2) costs strictly less than cash, pays >= q*scale everywhere, and pays 2*q*scale inside (K1, K2].",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "range_weld_dominates_separate_legs",
+      "module": "GalahadCore.RangeWeld",
+      "statementSummary": "With K1 < K2, q1 <= q2 and 0 < scale, payoff is monotone. If costYes + costNo - scale < bandCost, cost is strictly lower for 0 < q1; equal at q1 = 0.",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "long_mtm_telescopes",
+      "module": "GalahadCore.SigmoidSolvency",
+      "statementSummary": "Nechepurenko Eq. 5: pre-resolution mark-to-market price qMark telescopes identically out of terminal binary equity.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "naive_binary_perp_long_shortfall",
+      "module": "GalahadCore.SigmoidSolvency",
+      "statementSummary": "Nechepurenko Prop. 1: any leveraged long (L > 1, p0 > 0, x > 0) left open to Y = 0 incurs strictly positive terminal bad debt.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "naive_binary_perp_short_shortfall",
+      "module": "GalahadCore.SigmoidSolvency",
+      "statementSummary": "Nechepurenko Cor. 2: any leveraged short (L > 1, p0 < scale, x > 0) left open to Y = 1 incurs strictly positive terminal bad debt.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "galahad_leverage_glidepath_hits_one",
+      "module": "GalahadCore.SigmoidSolvency",
+      "statementSummary": "Galahad resolution-aware leverage glidepath is monotonically non-decreasing in steps-to-expiry and hits L_max = 1 at expiry.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "galahad_terminal_bad_debt_zero",
+      "module": "GalahadCore.SigmoidSolvency",
+      "statementSummary": "Under L_max = 1 spot conversion (x*p0 <= C0Long and x*(scale-p0) <= C0Short), terminal bad debt is identically 0 for BOTH 0 and 1 resolution outcomes.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "bregman_reserve_inductive_nonneg",
+      "module": "GalahadCore.SigmoidSolvency",
+      "statementSummary": "Inductive step invariant: any finite sequence of collateral-and-reserve-gated settlement events preserves reserve >= 0.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "coherent_ladder_coboundary_zero",
+      "module": "GalahadCore.Holonomy",
+      "statementSummary": "Coherent distributions over world states induce identically 0 coboundary energy on threshold ladders (E2 -> E1 => P1 >= P2).",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "coherent_exclusion_coboundary_zero",
+      "module": "GalahadCore.Holonomy",
+      "statementSummary": "Coherent distributions over world states induce identically 0 coboundary energy on mutual exclusion pairs (P1 + P2 <= D).",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "coherent_partition_coboundary_zero",
+      "module": "GalahadCore.Holonomy",
+      "statementSummary": "Coherent distributions over world states induce identically 0 partition residual energy (sum P_i = D).",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "dutch_book_certifies_incoherence",
+      "module": "GalahadCore.Holonomy",
+      "statementSummary": "Existence of a trade vector earning strictly positive payoff across every admissible world state certifies non-membership in the coherent marginal polytope.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "borromean_three_way_obstruction",
+      "module": "GalahadCore.Holonomy",
+      "statementSummary": "Kernel-verified (decide +kernel) 3-way Borromean witness (40, 40, 40) on scale 100: every pairwise exclusion residual is 0, yet shorting all 3 yields >= +20 guaranteed Dutch-book profit and proves non-coherence.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "istl_yes_sound",
+      "module": "GalahadCore.ProofOfClose",
+      "statementSummary": "Baird-Coogan I-STL YES soundness: closeVerdict = yes guarantees every sample is non-missing and every true price in [p_i - c_i, p_i + c_i] satisfies trueP > K.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "istl_no_sound",
+      "module": "GalahadCore.ProofOfClose",
+      "statementSummary": "Baird-Coogan I-STL NO soundness: closeVerdict = no guarantees existence of a non-missing sample whose entire confidence band satisfies trueP <= K.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "istl_widening_never_flips",
+      "module": "GalahadCore.ProofOfClose",
+      "statementSummary": "Confidence-widening monotonicity: widening confidence bands or degrading samples to missing can only move YES/NO toward INDETERMINATE, never flip YES <-> NO.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "istl_missing_sample_never_yes",
+      "module": "GalahadCore.ProofOfClose",
+      "statementSummary": "Missing-sample safety: any missing/unbounded sample in the window forces rhoLower = -inf and can never produce a false YES verdict.",
+      "axioms": [
+        "propext"
+      ],
+      "verified": true
+    },
+    {
+      "name": "sorted_bid_walk_nondecreasing_slippage",
+      "module": "GalahadCore.ExitWidth",
+      "statementSummary": "Walking L2 bid levels bounded by benchmark pBench produces monotonically non-decreasing cumulative slippage as sell size grows (0 <= q1 <= q2).",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "depth_retention_proceeds_monotone",
+      "module": "GalahadCore.ExitWidth",
+      "statementSummary": "Higher depth retention d1 <= d2 on sorted nonnegative L2 bids produces monotonically non-decreasing realized proceeds and filled quantity.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "worst_depth_headroom_dominates",
+      "module": "GalahadCore.ExitWidth",
+      "statementSummary": "If sell reduction qStar fills and maintains post-reduction equity headroom >= B at worst depth retention dMin, it fills and maintains headroom >= B for all d >= dMin.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "sorted_ask_walk_nondecreasing_slippage",
+      "module": "GalahadCore.ExitWidth",
+      "statementSummary": "Walking L2 ask levels priced at or above benchmark pBench with nonneg sizes produces monotonically non-decreasing cumulative buyback slippage as short-cover size grows (0 <= q1 <= q2).",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "ask_depth_retention_cost_monotone",
+      "module": "GalahadCore.ExitWidth",
+      "statementSummary": "Higher ask-depth retention 0 <= d1 <= d2 (dScale > 0) on SortedAsks with nonneg prices/sizes yields monotonically non-decreasing walkAskFilled, and whenever d1 fills q completely, walkAskCost at d2 is <= walkAskCost at d1.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "worst_ask_depth_headroom_dominates",
+      "module": "GalahadCore.ExitWidth",
+      "statementSummary": "On SortedAsks with nonneg prices/sizes, if short buyback qStar fills completely and maintains postReductionShortEquity >= B at worst ask retention dMin, it fills completely and maintains postReductionShortEquity >= B for all d >= dMin.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "kelly_jensen_discrete_concave",
+      "module": "GalahadCore.PmAmmKelly",
+      "statementSummary": "Exact discrete Jensen inequality: any discrete-concave log-growth utility u satisfies w1*u(x1) + w2*u(x2) <= (w1+w2)*u(xBar) at exact weighted average xBar.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "meister_kl_growth_lower_bound",
+      "module": "GalahadCore.PmAmmKelly",
+      "statementSummary": "Under LogPinskerBound u D scale and 0 < q, qHat < D, scale*D*(q-qHat)^2 <= 2*D^2*(U(q,q)-U(q,qHat)).",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "pmamm_dao_fee_preserves_lp_reserve",
+      "module": "GalahadCore.PmAmmKelly",
+      "statementSummary": "For 0 <= daoFee, 0 <= creatorFee and daoFee + creatorFee <= grossIn, totalAfter = totalBefore + grossIn; LP credit = grossIn - daoFee - creatorFee >= 0. Predict’s 200 bps is an on-chain parameter, not assumed.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "nezlobin_tassy_slot_scaling_monotone",
+      "module": "GalahadCore.PmAmmKelly",
+      "statementSummary": "Nezlobin-Tassy Cor. 3.1 exact rational slot-scaling monotonicity: for gamma > 0 and dt1 < dt2 (s1^2 < s2^2), faster block times strictly reduce LVR rate.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "solana_400ms_lt_eth_12s_lvr_witness",
+      "module": "GalahadCore.PmAmmKelly",
+      "statementSummary": "Kernel-verified (decide +kernel, 0 axioms) witness certifying Solana 400ms block-time LVR rate is strictly below Ethereum 12s LVR rate at identical volatility and fee.",
+      "axioms": [],
+      "verified": true
+    },
+    {
+      "name": "wash_sybil_ev_strictly_neg",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "For nonneg usdcVol, yesNoVol, slipCost, gasCost with usdcVol + yesNoVol > 0, daoBurnBps > 0, totalUsdcRebateBps + daoBurnBps <= usdcFeeBps, yesNoRebateBps <= 0, and (yesNoVol > 0 -> gasCost > 0), sybilWashPnl < 0.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "jit_dwell_snapshot_zero_capture",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "For 0 <= budget and any JIT LP record with dwellSlots < minDwell or minSnapshotStake <= 0, JIT lpRebateShareNum = 0, every passive LP has lpRebateShareNum >= 0, and adding JIT leaves the total eligibleStake denominator unchanged.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "funding_adjusted_strike_eliminates_death_zone",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "For q > 0, D > 0, m < D, cumulative funding F <= FMax, basis SIdx - SMark <= bAdv, liquidation D*(C0 - F + q*(SMark - S0)) <= m*q*SMark, and strike cushion D*(q*S0 - C0 + FMax) + q*(D - m)*bAdv <= q*(D - m)*K1, RangeWeld.noPayoff K1 SIdx = 1.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "spoof_and_crowd_exit_width_dominance",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "On SortedBids with nonneg prices/sizes, dScale > 0, RetentionDominates dsMin dsTrue, 0 <= aheadTrue <= aheadMax, and qStar >= 0, full fill and postReductionEquity >= B on consumePrefix (scaleBookVec dScale dsMin book) aheadMax guarantee full fill and postReductionEquity >= B on consumePrefix (scaleBookVec dScale dsTrue book) aheadTrue.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "usdc_sandwich_negative_ev",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "For qS > 0, pIn > 0, D > 0, feeBps < D, slippage cap pOut * D <= pIn * (D + sTolBps), and fee barrier sTolBps * (D - feeBps) < 2 * feeBps * D, sandwichNetScaled qS pIn pOut feeBps D < 0.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "trimmed_istl_byzantine_close_sound",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "For 2*f < xs.length, SamplesWidened xs ys, and nonneg confidences on xs: if countCertYes K xs >= xs.length - f then robustCloseVerdict K f xs = yes and robustCloseVerdict K f ys != no; and if robustCloseVerdict K f xs = no then robustCloseVerdict K f ys != yes.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "impossibility_wick_rebound_static_european_double_loss",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "Physical Wall V1: for S0 > 0, prem > 0, and liquidation price >= 1 tick (q*(D - m) <= D*(q*S0 - C0)), there exist positive sWick, sTerm liquidating the perp (D*(C0 + q*(sWick - S0)) <= m*q*sWick) while expiring the static NO shield at 0 (noPayoff K1 sTerm = 0), forcing strict double-loss C0 < C0 + prem - N * noPayoff K1 sTerm.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "impossibility_adl_solvency_fairness_wall",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "Physical Wall V3/V8 (Chitra ADL trilemma & liquidity-vacuum floor): for any capacity-bounded haircuts (forall i, h i <= cap i), (1) sumFin n cap + reserve < deficit implies uncollectible debt deficit - (sumFin n h + reserve) > 0, and (2) deficit > 0, reserve <= 0, and solvency deficit <= sumFin n h + reserve force some winner i with strict haircut h i > 0.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "spoof_and_crowd_short_exit_width_dominance",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "On SortedAsks with nonneg prices/sizes, dScale > 0, RetentionDominates dsMin dsTrue, 0 <= aheadTrue <= aheadMax, and qStar >= 0, full fill and postReductionShortEquity >= B on consumeAskPrefix (scaleAskBookVec dScale dsMin book) aheadMax guarantee full fill and postReductionShortEquity >= B on consumeAskPrefix (scaleAskBookVec dScale dsTrue book) aheadTrue.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "short_funding_adjusted_ceiling_eliminates_death_zone",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "For q > 0, D > 0, 0 <= m, negative funding paid F <= FMax, adverse basis SMark - SIdx <= bAdv, short liquidation D*(C0 - F + q*(S0 - SMark)) <= m*q*SMark, and strict ceiling cushion q*(D + m)*K1 + q*(D + m)*bAdv < D*(q*S0 + C0 - FMax), RangeWeld.yesPayoff K1 SIdx = 1.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    },
+    {
+      "name": "impossibility_short_upside_wick_static_european_double_loss",
+      "module": "GalahadCore.EvoGuardrails",
+      "statementSummary": "Physical Wall V1-Short: for q > 0, S0 > 0, K1 > 0, prem > 0, D > 0, and 0 <= m, there exist positive sWick, sTerm liquidating the short (D*(C0 + q*(S0 - sWick)) <= m*q*sWick) while expiring the static YES shield at 0 (yesPayoff K1 sTerm = 0), forcing strict double-loss C0 < C0 + prem - N * yesPayoff K1 sTerm.",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "verified": true
+    }
+  ]
+}

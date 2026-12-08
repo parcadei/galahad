@@ -1,0 +1,593 @@
+/* ---------- Odds that don't add up (Dojo Obsidian Arc / Network Diagram) ---------- */
+.odds {
+  container-type: inline-size;
+}
+.protect-bento .odds {
+  display: flex;
+  flex-direction: column;
+}
+.odds-graph {
+  position: relative;
+  margin-top: 12px;
+  border-radius: 18px;
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(244 246 248 / 0.045), transparent 70%),
+    var(--inset);
+  box-shadow: var(--cut);
+  overflow: hidden;
+}
+.odds-graph[data-has-arb] {
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(110 231 168 / 0.08), transparent 70%),
+    var(--inset);
+}
+.odds-graph[data-scenario] {
+  background:
+    radial-gradient(75% 65% at 50% 0%, rgb(192 179 255 / 0.09), transparent 70%),
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--scen) 4.5%, transparent) 0 8px, transparent 8px 16px),
+    var(--inset);
+}
+:root[data-theme='light'] .odds-graph {
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(20 24 22 / 0.03), transparent 70%),
+    var(--inset);
+}
+:root[data-theme='light'] .odds-graph[data-has-arb] {
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(6 98 59 / 0.05), transparent 70%),
+    var(--inset);
+}
+.odds-tag {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 1;
+}
+.odds-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.odds-svg[data-fit] {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.odds-tbl-wrap {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.odds-empty {
+  margin-top: 12px;
+  padding: 26px 20px;
+  border-radius: 18px;
+  background: var(--inset);
+  box-shadow: var(--cut);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.arb-region {
+  fill: var(--ink-2) !important;
+  font-size: 11.5px !important;
+  font-weight: 620;
+  letter-spacing: 0.02em;
+}
+.arb-divider {
+  stroke: var(--line-2);
+  stroke-dasharray: 3 5;
+}
+.arb-arch-halo {
+  stroke: none;
+  cursor: pointer;
+}
+.arb-face {
+  fill: rgb(255 255 255 / 0.025);
+  stroke: none;
+  cursor: pointer;
+}
+.arb-face:focus,
+.arb-face:focus-visible {
+  outline: none;
+}
+.arb-face[data-tone='warning'] {
+  fill: rgb(244 193 94 / 0.09);
+}
+.arb-face[data-tone='danger'] {
+  fill: rgb(110 231 168 / 0.12);
+}
+.arb-face[data-sel] {
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+:root[data-theme='light'] .arb-face[data-sel] {
+  stroke: rgb(19 20 23 / 0.55);
+}
+.arb-face[data-tone='danger'][data-sel] {
+  stroke: var(--up);
+  stroke-opacity: 0.72;
+}
+.arb-edge-glow {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 8;
+  stroke-linecap: round;
+  opacity: 0.22;
+  pointer-events: none;
+}
+.arb-edge-glow[data-sel] {
+  stroke: rgba(255, 255, 255, 0.62);
+  opacity: 0.22;
+}
+:root[data-theme='light'] .arb-edge-glow[data-sel] {
+  stroke: var(--ink);
+  opacity: 0.14;
+}
+.arb-edge-glow[data-tone='warning'] {
+  stroke: var(--watch);
+  opacity: 0.24;
+}
+.arb-edge-glow[data-tone='danger'] {
+  stroke: var(--up);
+  opacity: 0.3;
+}
+.arb-edge {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-opacity: 0.72;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.arb-edge[data-kind='equality'] {
+  stroke-dasharray: none;
+}
+.arb-edge[data-kind='ladder'] {
+  stroke-dasharray: 6 4;
+}
+.arb-edge[data-kind='exclusion'] {
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+}
+.arb-edge[data-sel] {
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+}
+:root[data-theme='light'] .arb-edge[data-sel] {
+  stroke: rgb(19 20 23 / 0.78);
+}
+.arb-edge[data-tone='warning'] {
+  stroke: var(--watch);
+  stroke-opacity: 0.95;
+}
+.arb-edge[data-tone='danger'] {
+  stroke: var(--up);
+  stroke-opacity: 1;
+}
+.arb-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+}
+.arb-delta-bg {
+  fill: var(--bezel);
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+.arb-delta-bg[data-tone='warning'] {
+  stroke: color-mix(in srgb, var(--watch) 55%, transparent);
+}
+.arb-delta-bg[data-tone='danger'] {
+  stroke: color-mix(in srgb, var(--up) 60%, transparent);
+}
+.arb-delta {
+  font-size: 10.5px !important;
+  font-weight: 660;
+  text-anchor: middle;
+}
+.arb-delta[data-tone='warning'],
+.arb-face-label[data-tone='warning'] {
+  fill: var(--watch) !important;
+}
+.arb-delta[data-tone='danger'],
+.arb-face-label[data-tone='danger'] {
+  fill: var(--up) !important;
+}
+.arb-face-badge {
+  cursor: pointer;
+}
+.arb-face-pill {
+  fill: var(--bezel);
+  stroke: var(--line-2);
+  stroke-width: 1.1;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.45));
+}
+:root[data-theme='light'] .arb-face-pill {
+  fill: var(--panel);
+  filter: drop-shadow(0 4px 10px rgb(20 40 30 / 0.14));
+}
+.arb-face-pill[data-tone='warning'] {
+  stroke: color-mix(in srgb, var(--watch) 60%, transparent);
+}
+.arb-face-pill[data-tone='danger'] {
+  stroke: color-mix(in srgb, var(--up) 65%, transparent);
+}
+.arb-face-label {
+  font-size: 12.5px !important;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.arb-node {
+  cursor: pointer;
+}
+/* Scrawl #2: never draw a harsh browser square outline on mouse click; render a rounded ring only on keyboard focus-visible. */
+.arb-node:focus,
+.arb-node:focus-visible {
+  outline: none;
+}
+.arb-node .arb-focus-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+.arb-node:focus-visible .arb-focus-ring {
+  opacity: 1;
+}
+/* Opaque Dojo Obsidian pill plates painted last, so no arc or face ever bleeds behind node text. */
+.arb-node .arb-plate {
+  fill: var(--bezel);
+  stroke: var(--line-2);
+  stroke-width: 1;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.42));
+}
+:root[data-theme='light'] .arb-node .arb-plate {
+  fill: var(--panel);
+  filter: drop-shadow(0 6px 12px rgb(20 40 30 / 0.12));
+}
+.arb-node:hover .arb-plate {
+  stroke: var(--ink-2);
+}
+.arb-node[data-sel] .arb-plate {
+  fill: #1f242b;
+  stroke: #f4f6f8;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 10px rgb(244 246 248 / 0.14)) drop-shadow(0 8px 14px rgb(0 0 0 / 0.45));
+}
+:root[data-theme='light'] .arb-node[data-sel] .arb-plate {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 6px 12px rgb(20 40 30 / 0.14));
+}
+.arb-node .arb-beacon {
+  fill: var(--ink-3);
+}
+.arb-node[data-sel] .arb-beacon {
+  fill: #f4f6f8;
+}
+:root[data-theme='light'] .arb-node[data-sel] .arb-beacon {
+  fill: var(--ink);
+}
+.arb-node .arb-beacon-halo {
+  fill: #f4f6f8;
+  opacity: 0;
+}
+:root[data-theme='light'] .arb-node .arb-beacon-halo {
+  fill: var(--ink);
+}
+.arb-node[data-sel] .arb-beacon-halo {
+  opacity: 0.18;
+}
+/* Unselected nodes dim their labels gently while keeping plates crisp and opaque. */
+.arb-node[data-dim] text {
+  opacity: 0.65;
+}
+.arb-node .v {
+  font-size: 10px !important;
+  fill: var(--ink-2) !important;
+  font-weight: 600;
+}
+.arb-node .p {
+  font-size: 12px !important;
+  fill: var(--ink) !important;
+  font-weight: 700;
+  text-anchor: end;
+}
+.arb-node .t {
+  font-size: 11px !important;
+  fill: var(--ink) !important;
+  font-weight: 540;
+}
+.arb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.arb-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.arb-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+.arb-legend i[data-tone='warning'] {
+  background: var(--watch);
+}
+.arb-legend i[data-tone='danger'] {
+  background: var(--up);
+}
+.arb-edge-key {
+  stroke-width: 2;
+}
+.odds-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+  align-items: start;
+}
+.protect-bento .odds-lower {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.protect-bento .odds[data-source='scenario'] {
+  grid-column: 1 / -1;
+}
+@container (min-width: 780px) {
+  .protect-bento .odds[data-source='scenario'] .odds-lower {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+}
+.protect-bento .odds-tag {
+  position: static;
+  display: inline-flex;
+  margin: 10px 12px 0;
+}
+.protect-bento .odds-lower .tbl thead th:nth-child(1) {
+  width: 44%;
+}
+.protect-bento .odds-lower .tbl thead th:nth-child(2) {
+  width: 20%;
+}
+.protect-bento .odds-lower .tbl thead th:nth-child(3) {
+  width: 18%;
+}
+.protect-bento .odds-lower .tbl thead th:nth-child(4) {
+  width: 18%;
+}
+@container (max-width: 720px) {
+  .odds-lower {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .odds-tag {
+    position: static;
+    display: inline-flex;
+    margin: 10px 12px 0;
+  }
+}
+.odds-lower > * {
+  min-width: 0;
+}
+.odds-lower .tbl {
+  width: 100%;
+  table-layout: fixed;
+}
+.odds-lower .tbl th,
+.odds-lower .tbl td {
+  padding: 8px 6px;
+}
+.odds-lower .tbl th:first-child,
+.odds-lower .tbl td:first-child {
+  padding-left: 4px;
+}
+.odds-lower .tbl th:last-child,
+.odds-lower .tbl td:last-child {
+  padding-right: 4px;
+}
+.odds-lower .tbl thead th:nth-child(1) {
+  width: 42%;
+}
+.odds-lower .tbl thead th:nth-child(2) {
+  width: 20%;
+}
+.odds-lower .tbl thead th:nth-child(3) {
+  width: 22%;
+}
+.odds-lower .tbl thead th:nth-child(4) {
+  width: 16%;
+}
+.odds-lower .tbl tbody td {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.odds-lower .tbl tbody td:first-child .row {
+  min-width: 0;
+}
+.odds-lower .tbl tbody td:nth-child(2),
+.odds-lower .tbl tbody td:nth-child(3) {
+  line-height: 1.3;
+}
+.odds-lower .tbl tbody td:nth-child(4) {
+  white-space: nowrap;
+  padding-left: 3px;
+  font-size: 12.5px;
+}
+/* Pill-rounded partition sum bar with clean under-bar 100% fair marker (never a harsh slash through the bar). */
+.sumbar-wrap {
+  margin-top: 10px;
+}
+.sumbar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--inset);
+  box-shadow: var(--cut);
+  overflow: hidden;
+}
+.sumbar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--watch) 55%, transparent), var(--watch));
+}
+.sumbar i[data-tone='danger'] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--up) 50%, transparent), var(--up));
+}
+.sumbar-axis {
+  position: relative;
+  height: 22px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.sumbar-mark {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  white-space: nowrap;
+}
+.sumbar-notch {
+  width: 7px;
+  height: 4px;
+  background: var(--ink-2);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+/* Crystal-clear 2-step worked arbitrage recipe callout */
+.odds-recipe {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 80% at 0% 0%, rgb(110 231 168 / 0.1), transparent 72%),
+    var(--inset);
+  box-shadow: var(--cut), inset 0 0 0 1px rgb(110 231 168 / 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+:root[data-theme='light'] .odds-recipe {
+  background:
+    radial-gradient(90% 80% at 0% 0%, rgb(6 98 59 / 0.06), transparent 72%),
+    var(--inset);
+  box-shadow: var(--cut), inset 0 0 0 1px rgb(6 98 59 / 0.2);
+}
+.odds-recipe-k {
+  font-size: 11px;
+  font-weight: 660;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--up);
+}
+.odds-recipe-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.odds-recipe-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.odds-step-n {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--raise-2);
+  color: var(--ink);
+}
+.odds-trades {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+}
+.odds-trades li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 1180px) {
+  .odds-lower {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .odds-tag {
+    position: static;
+    display: inline-flex;
+    margin: 10px 12px 0;
+  }
+  .odds-lower .tbl,
+  .protect-bento .odds-lower .tbl {
+    display: table;
+    width: 100%;
+  }
+  .odds-lower .tbl thead th:nth-child(1),
+  .protect-bento .odds-lower .tbl thead th:nth-child(1) {
+    width: 52%;
+  }
+  .odds-lower .tbl th:nth-child(2),
+  .odds-lower .tbl td:nth-child(2),
+  .protect-bento .odds-lower .tbl th:nth-child(2),
+  .protect-bento .odds-lower .tbl td:nth-child(2) {
+    display: none;
+  }
+  .odds-lower .tbl thead th:nth-child(3),
+  .protect-bento .odds-lower .tbl thead th:nth-child(3) {
+    width: 26%;
+  }
+  .odds-lower .tbl thead th:nth-child(4),
+  .protect-bento .odds-lower .tbl thead th:nth-child(4) {
+    width: 22%;
+  }
+}
+.odds-insp > .row:first-child {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.odds-insp > .row:first-child > .row {
+  flex: none;
+}
+
+/* The inspector is the raised surface; its two facts sit on it directly (no tile inside a tile). */
+.odds-insp .facts > div {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}

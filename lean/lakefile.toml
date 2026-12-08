@@ -1,0 +1,15 @@
+name = "galahad-lean"
+defaultTargets = ["GalahadSpec", "GalahadCore", "FrozenSpecs"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "GalahadSpec"
+
+[[lean_lib]]
+name = "GalahadCore"
+
+[[lean_lib]]
+name = "FrozenSpecs"
